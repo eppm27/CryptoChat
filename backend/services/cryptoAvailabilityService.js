@@ -8,7 +8,6 @@ const cryptoAPIs = require("../config/cryptoAPIs");
  */
 const ensurePopularCryptosAvailable = async () => {
   try {
-    console.log("🔄 Checking popular cryptocurrencies availability...");
 
     // Get list of crypto IDs currently in database
     const existingCryptos = await Crypto.find({}, "id").lean();
@@ -20,14 +19,9 @@ const ensurePopularCryptosAvailable = async () => {
     );
 
     if (missingCryptos.length === 0) {
-      console.log("✅ All popular cryptocurrencies are available");
       return;
     }
 
-    console.log(
-      `📥 Fetching ${missingCryptos.length} missing popular cryptocurrencies:`,
-      missingCryptos
-    );
 
     // Fetch missing popular cryptocurrencies
     const response = await axios.get(
@@ -82,11 +76,6 @@ const ensurePopularCryptosAvailable = async () => {
 
       // Log specific cryptocurrencies added
       cryptoData.forEach((crypto) => {
-        console.log(
-          `  • ${crypto.name} (${crypto.symbol.toUpperCase()}) - Rank #${
-            crypto.market_cap_rank || "N/A"
-          }`
-        );
       });
     }
   } catch (error) {
@@ -102,15 +91,11 @@ const ensurePopularCryptosAvailable = async () => {
  */
 const validateCryptoForCharts = async (cryptoId) => {
   try {
-    console.log(`🔍 Validating crypto availability for charts: ${cryptoId}`);
 
     // Check if crypto exists in database
     const crypto = await Crypto.findOne({ id: cryptoId }).lean();
 
     if (!crypto) {
-      console.log(
-        `⚠️ Cryptocurrency ${cryptoId} not found in database, attempting to fetch...`
-      );
 
       // Try to fetch from CoinGecko
       const response = await axios.get(
@@ -121,7 +106,6 @@ const validateCryptoForCharts = async (cryptoId) => {
       );
 
       if (response.data) {
-        console.log(`✅ Found ${cryptoId} data from CoinGecko API`);
         return {
           exists: true,
           inDatabase: false,

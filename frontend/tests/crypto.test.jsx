@@ -321,13 +321,11 @@ describe("Bitcoin crypto page", () => {
 
     watchlistButton.click();
 
-    await waitFor(async () => {
-      expect(deleteCryptoFromWatchlist).toHaveBeenCalledTimes(1);
-      const watchlistButton = await screen.findByRole("button", {
-        name: /Add To Watchlist/i,
-      });
-      expect(watchlistButton).toBeInTheDocument();
-    });
+    await waitFor(() => expect(deleteCryptoFromWatchlist).toHaveBeenCalledTimes(1));
+    // The page is heavy; give the button time to flip when the whole suite runs in parallel.
+    expect(
+      await screen.findByRole("button", { name: /Add To Watchlist/i }, { timeout: 5000 })
+    ).toBeInTheDocument();
   });
 
   it("render related news", async () => {

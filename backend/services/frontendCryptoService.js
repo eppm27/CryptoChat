@@ -7,7 +7,6 @@ const { setCryptoCache } = require("../cache");
 
 const fetchWithRetry = async (url, retries = 5, delay = 2000, headers = {}) => {
   try {
-    console.log(`🌐 Fetching: ${url}`);
     const response = await axios.get(url, {
       headers,
       timeout: 15000, // 15 second timeout
@@ -96,13 +95,9 @@ const findOldCryptos = async (newlyFetchedCryptos, existingCryptos) => {
 
       const oldCryptoData = response.data;
 
-      console.log(
-        "the fetched new data for old data not in top 500 ",
-        oldCryptoData
-      );
       return oldCryptoData;
     } catch (error) {
-      console.log(
+      console.error(
         "findOldCryptos fetfch failed - cant geet their data: ",
         error
       );
@@ -190,7 +185,7 @@ const findNewCryptos = async (newlyFetchedCryptos, existingCryptos) => {
 
     return updatedCryptos;
   } catch (error) {
-    console.log(
+    console.error(
       "failed to fetch for additional fields for new cryptos: ",
       error
     );
@@ -199,7 +194,6 @@ const findNewCryptos = async (newlyFetchedCryptos, existingCryptos) => {
 };
 
 const saveUpdatedData = async (cryptoData) => {
-  console.log("in saveUpdatedData");
   const updatedata = cryptoData.map((crypto) =>
     Crypto.findOneAndUpdate({ id: crypto.id }, crypto, {
       upsert: true,
@@ -213,7 +207,6 @@ const saveUpdatedData = async (cryptoData) => {
 
 // Fetching for the top 500 tickers
 const fetchTopCryptos = async () => {
-  console.log("in fetchTopCryptos");
   const perPage = 250; // Max items per page
   const totalCoins = 500;
   const totalPages = Math.ceil(totalCoins / perPage);
@@ -257,21 +250,19 @@ const fetchNewestCryptoData = async () => {
     if (additionalCryptoList && additionalCryptoList.length > 0) {
       topCoins.push(...additionalCryptoList);
     } else {
-      console.log("no old cryptos were found in this update"); // if there exists old ones, then flatten and push it in
     }
 
     const completeCryptoList = await findNewCryptos(topCoins, existingCryptos);
 
     return completeCryptoList;
   } catch (error) {
-    console.log("failed to update or fetch top 1000 cryptos: ", error);
+    console.error("failed to update or fetch top 1000 cryptos: ", error);
     return null;
   }
 };
 
 // cache version of updateing both the database and the cache
 const updateCryptoInfoMongo = async () => {
-  console.log("in updateCryptoInfoMongo");
 
   try {
     const newestCryptoData = await fetchNewestCryptoData();
@@ -300,7 +291,6 @@ const updateCryptoInfoMongo = async () => {
       );
       // const response = await axios.get("http://localhost:3000/api/crypto/cryptos-cache-update");
       setCryptoCache(response.data);
-      console.log(`✅ Also refreshed in-memory cache`);
     } catch (error) {
       console.error(
         "❌ Error during fetching the entire database for cache:",
@@ -336,9 +326,6 @@ const initializeCryptoService = async () => {
 
 const fetchCryptoGraphData = async (cryptoId, selectedPeriod = "7") => {
   try {
-    console.log(
-      `📊 Fetching graph data for ${cryptoId} (${selectedPeriod} days)`
-    );
 
     // Add delay to avoid rate limiting
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -369,9 +356,6 @@ const fetchCryptoGraphData = async (cryptoId, selectedPeriod = "7") => {
       throw new Error(`Invalid price data for ${cryptoId}`);
     }
 
-    console.log(
-      `✅ Successfully fetched graph data for ${cryptoId}: ${prices.length} price points`
-    );
 
     return {
       priceData: prices,
@@ -390,9 +374,6 @@ const fetchCryptoGraphData = async (cryptoId, selectedPeriod = "7") => {
 
 const fetchCryptoCandleData = async (cryptoId, selectedPeriod = "7") => {
   try {
-    console.log(
-      `🕯️ Fetching candle data for ${cryptoId} (${selectedPeriod} days)`
-    );
 
     // Add delay to avoid rate limiting
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -421,9 +402,6 @@ const fetchCryptoCandleData = async (cryptoId, selectedPeriod = "7") => {
       throw new Error(`Invalid OHLC data format for ${cryptoId}`);
     }
 
-    console.log(
-      `✅ Successfully fetched candle data for ${cryptoId}: ${ohlcData.length} candles`
-    );
 
     return {
       ohlcData: ohlcData,

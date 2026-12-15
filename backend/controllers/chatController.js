@@ -129,20 +129,7 @@ const addMessage = async (req, res) => {
       user.wallet
     );
 
-    console.log("🔍 Debug processed response:");
-    console.log(
-      "- LLM Response visualizations:",
-      llmResponse?.visualizations?.length || 0
-    );
-    console.log(
-      "- Processed Response visualizations:",
-      processedResponse?.visualizations?.length || 0
-    );
     if (processedResponse?.visualizations?.length > 0) {
-      console.log(
-        "- First visualization:",
-        JSON.stringify(processedResponse.visualizations[0], null, 2)
-      );
     }
 
     // Generate title if this is the first user message
@@ -213,7 +200,6 @@ const addMessage = async (req, res) => {
 
     // Send visualization event first if we have visualizations
     if (visualization.length > 0) {
-      console.log("📊 Sending visualization event:", visualization[0]);
       res.write(
         `data: ${JSON.stringify({
           type: "visualization",
@@ -221,7 +207,6 @@ const addMessage = async (req, res) => {
         })}\n\n`
       );
     } else {
-      console.log("❌ No visualizations to send");
     }
 
     // Send final completion event with all metadata
@@ -528,7 +513,6 @@ const deleteChat = async (req, res) => {
 // Get all chats
 const getAllChats = async (req, res) => {
   try {
-    console.log("Getting chats for user:", req.user);
 
     if (!req.user || !req.user._id) {
       return res.status(400).json({ error: "User ID not found in request" });
@@ -541,7 +525,6 @@ const getAllChats = async (req, res) => {
       .sort({ updatedAt: -1 })
       .select("title lastMessage updatedAt");
 
-    console.log("found cahts:", chats.length);
     res.status(200).json(chats);
   } catch (error) {
     console.error("chatController error:", error);

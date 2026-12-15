@@ -10,6 +10,7 @@ import {
   PriceChange,
 } from "../components/ui/index";
 import { cn } from "../utils/cn";
+import { formatAUD } from "../utils/currency";
 
 function CryptoExplorePage() {
   const [cryptoData, setCryptoData] = useState([]);
@@ -109,21 +110,8 @@ function CryptoExplorePage() {
     navigate(`/cryptoDetails/${cryptoId}`);
   };
 
-  const formatMarketCap = (value) => {
-    if (!value) return "N/A";
-    if (value >= 1e12) return `$${(value / 1e12).toFixed(2)}T`;
-    if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
-    if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
-    return `$${value.toLocaleString()}`;
-  };
-
-  const formatVolume = (value) => {
-    if (!value) return "N/A";
-    if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
-    if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
-    if (value >= 1e3) return `$${(value / 1e3).toFixed(2)}K`;
-    return `$${value.toLocaleString()}`;
-  };
+  const formatMarketCap = (value) => (value ? formatAUD(value, { compact: true }) : "N/A");
+  const formatVolume = (value) => (value ? formatAUD(value, { compact: true }) : "N/A");
 
   const CryptoSkeletonCard = () => (
     <Card className="p-6">
@@ -166,7 +154,7 @@ function CryptoExplorePage() {
             Explore Cryptocurrencies
           </h1>
           <p className="text-gray-600">
-            Discover and analyze the latest crypto market trends
+            Discover and analyze the latest crypto market trends. Prices in AUD.
           </p>
         </div>
 
@@ -329,7 +317,7 @@ function CryptoExplorePage() {
                   </div>
                   <div className="text-right">
                     <p className="text-xl font-bold text-gray-900">
-                      ${crypto.current_price?.toFixed(2) || "N/A"}
+                      {formatAUD(crypto.current_price)}
                     </p>
                     <PriceChange
                       value={crypto.price_change_percentage_24h_in_currency}

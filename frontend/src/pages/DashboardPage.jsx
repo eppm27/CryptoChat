@@ -7,6 +7,7 @@ import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
 import NewsPreview from "../components/NewsPreview";
 import { Button, Card, Skeleton, PriceChange } from "../components/ui";
 import { cn } from "../utils/cn";
+import { formatAUD } from "../utils/currency";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -201,19 +202,7 @@ const DashboardPage = () => {
     loadPortfolioData();
   }, [userData]);
 
-  const formatCurrency = useCallback((value, { compact = false } = {}) => {
-    if (!Number.isFinite(value)) return "—";
-    if (compact) {
-      return `$${new Intl.NumberFormat("en-US", {
-        notation: "compact",
-        maximumFractionDigits: 1,
-      }).format(value)}`;
-    }
-    return `$${value.toLocaleString(undefined, {
-      minimumFractionDigits: value < 1 ? 2 : 0,
-      maximumFractionDigits: value < 1000 ? 2 : 0,
-    })}`;
-  }, []);
+  const formatCurrency = useCallback((value, opts) => formatAUD(value, opts), []);
 
   const formatQuantity = useCallback((value) => {
     if (!Number.isFinite(value)) return "—";

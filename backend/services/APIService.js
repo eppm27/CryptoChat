@@ -201,11 +201,6 @@ const fetchTechnicalIndicators = async (symbol) => {
 
     // check for api errors
     if (rsiResponse.status === "error" || smaResponse.status === "error") {
-      console.log("API Error Response:", {
-        symbol: tradingSymbol,
-        rsi: rsiResponse,
-        sma: smaResponse,
-      });
       throw new Error(rsiResponse.message || smaResponse.message);
     }
 
@@ -216,11 +211,6 @@ const fetchTechnicalIndicators = async (symbol) => {
       !smaResponse.values ||
       !smaResponse.values.length
     ) {
-      console.log("Invalid API Response Structure:", {
-        symbol: tradingSymbol,
-        rsi: rsiResponse,
-        sma: smaResponse,
-      });
       throw new Error(
         "Invalid response structure from technical indicators API"
       );

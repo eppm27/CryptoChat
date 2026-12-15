@@ -1,16 +1,14 @@
 // Sample answers for the recruiter demo. They are built from the demo's own wallet, prices and
 // news, so visitors can see how the chat answers, with charts, without a server or AI key.
 // Every answer is labelled as a sample.
+import { formatAUD } from "../utils/currency";
 import { demoCryptos, demoMessagesFor, demoNews, demoUser } from "./demoStore";
 
 const NOTE =
   "\n\n_Sample answer from the demo, built from its sample data. The full app streams a live " +
   "Gemini answer. Educational information, not financial advice._";
 
-const usd = (n) =>
-  n >= 1000
-    ? `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`
-    : `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const aud = (n) => formatAUD(n);
 const pct = (n) => `${n > 0 ? "+" : ""}${n.toFixed(1)}%`;
 const coin = (id) => demoCryptos.find((c) => c.id === id);
 
@@ -50,18 +48,18 @@ const portfolio = () => {
   const total = rows.reduce((sum, r) => sum + r.value, 0);
   const top = [...rows].sort((a, b) => b.value - a.value)[0];
   const lines = rows
-    .map((r) => `- **${r.cryptoName}**: ${usd(r.value)} (${((r.value / total) * 100).toFixed(0)}% of the portfolio, ${pct(r.gainPct)} since purchase)`)
+    .map((r) => `- **${r.cryptoName}**: ${aud(r.value)} (${((r.value / total) * 100).toFixed(0)}% of the portfolio, ${pct(r.gainPct)} since purchase)`)
     .join("\n");
   return {
     content:
-      `Your sample portfolio is worth about **${usd(total)}** across ${rows.length} assets.\n\n${lines}\n\n` +
+      `Your sample portfolio is worth about **${aud(total)}** across ${rows.length} assets.\n\n${lines}\n\n` +
       `**${top.cryptoName}** is the largest position at ${((top.value / total) * 100).toFixed(0)}%, so the ` +
       `portfolio moves mostly with it. Ethereum adds exposure to smart-contract platforms, and Solana is ` +
       `the smallest but most volatile holding. If you wanted less concentration risk, you could set a ` +
       `maximum size for any one position.`,
     visualization: {
       type: "pie",
-      title: "Sample portfolio allocation (USD)",
+      title: "Sample portfolio allocation (AUD)",
       dataPoints: { labels: rows.map((r) => r.cryptoSymbol), datasets: [{ data: rows.map((r) => Math.round(r.value)) }] },
     },
   };
@@ -73,13 +71,13 @@ const coinAnswer = (id) => {
   const trend = c.price_change_percentage_7d_in_currency >= 0 ? "up" : "down";
   return {
     content:
-      `**${c.name} (${c.symbol.toUpperCase()})** is trading at **${usd(c.current_price)}** in the sample data.\n\n` +
-      `- 24 hours: ${pct(c.price_change_percentage_24h_in_currency)} (range ${usd(c.low_24h)} to ${usd(c.high_24h)})\n` +
+      `**${c.name} (${c.symbol.toUpperCase()})** is trading at **${aud(c.current_price)}** in the sample data.\n\n` +
+      `- 24 hours: ${pct(c.price_change_percentage_24h_in_currency)} (range ${aud(c.low_24h)} to ${aud(c.high_24h)})\n` +
       `- 7 days: ${pct(c.price_change_percentage_7d_in_currency)}\n` +
-      `- Market cap: ${usd(c.market_cap / 1e9)}B\n\n` +
+      `- Market cap: ${formatAUD(c.market_cap, { compact: true })}\n\n` +
       `The week's trend is ${trend}. ` +
       (held
-        ? `You hold ${held.amount} ${c.symbol.toUpperCase()}, now worth about ${usd(held.amount * c.current_price)}.`
+        ? `You hold ${held.amount} ${c.symbol.toUpperCase()}, now worth about ${aud(held.amount * c.current_price)}.`
         : `It's on your watchlist but not in your wallet.`),
     visualization: { type: "line", title: `${c.name} price, last 30 days (sample)`, dataPoints: priceHistory(c) },
   };
@@ -91,7 +89,7 @@ const compare = (ids) => {
     content:
       `Here's how they compare in the sample data:\n\n` +
       list
-        .map((c) => `- **${c.name}**: ${usd(c.current_price)}, ${pct(c.price_change_percentage_7d_in_currency)} this week, market cap ${usd(c.market_cap / 1e9)}B`)
+        .map((c) => `- **${c.name}**: ${aud(c.current_price)}, ${pct(c.price_change_percentage_7d_in_currency)} this week, market cap ${formatAUD(c.market_cap, { compact: true })}`)
         .join("\n") +
       `\n\nBitcoin is mainly held as a store of value with a fixed supply. Ethereum is a platform for ` +
       `smart contracts and apps, so its value depends more on how much the network is used.`,
@@ -110,7 +108,7 @@ const market = () => {
     content:
       `In the sample market, most large coins are up today. **${best.name}** leads with ` +
       `${pct(best.price_change_percentage_24h_in_currency)} in 24 hours.\n\n` +
-      sorted.map((c, i) => `${i + 1}. **${c.name}**: ${usd(c.current_price)} (${pct(c.price_change_percentage_24h_in_currency)})`).join("\n") +
+      sorted.map((c, i) => `${i + 1}. **${c.name}**: ${aud(c.current_price)} (${pct(c.price_change_percentage_24h_in_currency)})`).join("\n") +
       `\n\nBitcoin is still about ${((sorted[0].market_cap / sorted.reduce((s, c) => s + c.market_cap, 0)) * 100).toFixed(0)}% of the value of these four coins combined.`,
     visualization: {
       type: "bar",

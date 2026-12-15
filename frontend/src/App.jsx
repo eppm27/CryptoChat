@@ -62,7 +62,7 @@ function Main() {
       <div
         className={`${
           !noNavRoutes.includes(location.pathname) 
-            ? "pt-16 pb-20 md:pt-20 md:pb-4" 
+            ? "pt-0 pb-20 md:pt-20 md:pb-4"
             : ""
         }`}
       >

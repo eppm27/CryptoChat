@@ -1,4 +1,3 @@
-const jwt = require("jsonwebtoken");
 const User = require("../dbSchema/userSchema");
 const {
   transporter,
@@ -8,12 +7,7 @@ const {
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 
-const cookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-  maxAge: 3600000,
-});
+const { startSession, endSession } = require("../utils/session");
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
@@ -43,12 +37,7 @@ const register = async (req, res) => {
     const user = new User({ firstName, lastName, email, password });
     await user.save();
 
-    // Generate JWT token
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
-    });
-
-    res.cookie("token", token, cookieOptions());
+    startSession(res, user._id);
     res.status(201).json({ message: "Registration successful" });
   } catch (error) {
     console.error("Error:", error);
@@ -79,12 +68,7 @@ const login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
-    // Generate JWT token
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
-    });
-
-    res.cookie("token", token, cookieOptions());
+    startSession(res, user._id);
 
     res.status(200).json({ message: "Login successful" });
   } catch (error) {
@@ -95,8 +79,7 @@ const login = async (req, res) => {
 
 // Logout controller
 const logout = (req, res) => {
-  const { maxAge, ...clearOptions } = cookieOptions();
-  res.clearCookie("token", clearOptions);
+  endSession(res);
   res.json({ message: "Logged out successfully" });
 };
 

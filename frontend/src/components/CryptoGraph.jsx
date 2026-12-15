@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { fetchCryptoGraphData } from "../services/cryptoAPI";
 import { message } from "antd";
 import Chart from "react-apexcharts";
+import { formatAUD } from "../utils/currency";
 import PropTypes from "prop-types";
 
 import { styled } from "@mui/material/styles";
@@ -45,9 +46,6 @@ const CryptoGraph = ({ cryptoId }) => {
       setError(null);
 
       try {
-        console.log(
-          `🔄 Fetching graph data for ${cryptoId} (${selectedPeriod} days)`
-        );
         const graphData = await fetchCryptoGraphData(cryptoId, selectedPeriod);
 
         if (!graphData || (!graphData.priceData && !graphData.ohlcData)) {
@@ -59,7 +57,6 @@ const CryptoGraph = ({ cryptoId }) => {
           [selectedPeriod]: graphData,
         }));
         setCurrentData(graphData);
-        console.log(`✅ Successfully loaded graph data for ${cryptoId}`);
       } catch (error) {
         console.error(`❌ Error fetching graph data for ${cryptoId}:`, error);
         setError(error.message || "Failed to fetch crypto graph data");
@@ -237,10 +234,7 @@ const CryptoGraph = ({ cryptoId }) => {
         shared: false,
         y: {
           formatter: (val) =>
-            `$${val.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}`,
+            formatAUD(val, { cents: true }),
         },
         style: {
           fontSize: "12px",

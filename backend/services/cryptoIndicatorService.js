@@ -63,8 +63,6 @@ async function fetchRSI(symbol) {
 
 // Store RSI data in MongoDB
 async function storeRSIData(crypto, rsiData) {
-  console.log("rsi data for:", crypto._id);
-  console.log("rsi data for:", rsiData);
 
   // hardcorded values to fetch data since limited api calls
   try {
@@ -83,7 +81,6 @@ async function storeRSIData(crypto, rsiData) {
       updateDoc,
       { upsert: true, new: true }
     );
-    console.log(`Stored RSI data for ${crypto.symbol}`);
   } catch (error) {
     console.error(`Error storing RSI for ${rsiData.symbol}:`, error);
   }
@@ -117,18 +114,15 @@ async function needsUpdate(cryptoId) {
 // Main execution function
 async function fetchAndStoreRSIData() {
   const cryptos = await getTopCryptos();
-  console.log(`Fetching RSI for ${cryptos.length} cryptos...`);
 
   for (const [index, crypto] of cryptos.entries()) {
     // Add delay to avoid rate limiting
     if (index > 0) await delay(15000);
     const shouldUpdate = await needsUpdate(crypto._id);
     if (!shouldUpdate) {
-      console.log(`Skipping ${crypto.symbol} - no need to update yet`);
       continue;
     }
 
-    console.log(`Processing ${index + 1}/${cryptos.length}: ${crypto.symbol}`);
     const rsiData = await fetchRSI(crypto.symbol);
     if (rsiData) {
       await storeRSIData(crypto, rsiData);
@@ -139,6 +133,5 @@ async function fetchAndStoreRSIData() {
 }
 
 cron.schedule("0 2 * * *", () => {
-  console.log("Running scheduled RSI update...");
   fetchAndStoreRSIData();
 });

@@ -36,6 +36,11 @@ describe("sign up and log in", () => {
 
     const me = await agent.get("/user/user-data");
     expect(me.status).toBe(200);
+    expect(me.body.user.email).toBe("new.user@example.com");
+    // Secrets never reach the browser
+    expect(me.body.user).not.toHaveProperty("password");
+    expect(me.body.user).not.toHaveProperty("resetPasswordToken");
+    expect(JSON.stringify(me.body)).not.toMatch(/\$2[aby]\$/);
   });
 
   it("logs in with the right password only", async () => {

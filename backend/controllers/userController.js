@@ -1,285 +1,165 @@
 const User = require("../dbSchema/userSchema");
 const mongoose = require("mongoose");
 
-const addCryptoToWallet = async (req, res) => {
+// ---- Input checks ----------------------------------------------------------------------------
+
+const MAX_AMOUNT = 1e12;
+
+// A non-empty string of at most `max` characters, trimmed; otherwise null.
+const text = (value, max = 100) => {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed && trimmed.length <= max ? trimmed : null;
+};
+
+// A finite number in (0, MAX_AMOUNT], or null.
+const positiveAmount = (value) => {
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 && n <= MAX_AMOUNT ? n : null;
+};
+
+const isObjectId = (value) => typeof value === "string" && mongoose.Types.ObjectId.isValid(value);
+
+const bad = (res, message) => res.status(400).json({ message });
+
+// Runs a handler for a logged-in user, with one error reply for anything unexpected.
+const handler = (name, fn) => async (req, res) => {
+  if (!req.user?._id) return res.status(401).json({ message: "Unauthorized" });
   try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
+    await fn(req, res);
+  } catch (error) {
+    console.error(`Error in ${name}:`, error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+const update = (userId, change, options = {}) =>
+  User.findByIdAndUpdate(userId, change, { new: true, runValidators: true, ...options });
+
+// ---- Wallet ----------------------------------------------------------------------------------
+
+const addCryptoToWallet = handler("addCryptoToWallet", async (req, res) => {
+  const { amount, purchasePrice, purchaseDate, imageUrl } = req.body;
+  const cryptoName = text(req.body.cryptoName);
+  const cryptoSymbol = text(req.body.cryptoSymbol, 20);
+  const cryptoId = text(req.body.cryptoId);
+  if (!cryptoName || !cryptoSymbol || !cryptoId) return bad(res, "Choose a cryptocurrency to add");
+
+  const parsedAmount = positiveAmount(amount);
+  if (parsedAmount === null) return bad(res, "Enter an amount greater than zero");
+
+  let parsedPrice = null;
+  if (purchasePrice !== undefined && purchasePrice !== null && purchasePrice !== "") {
+    parsedPrice = positiveAmount(purchasePrice);
+    if (parsedPrice === null) return bad(res, "Enter a purchase price greater than zero");
+  }
+
+  let parsedDate = new Date();
+  if (purchaseDate) {
+    parsedDate = new Date(purchaseDate);
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+      return bad(res, "Enter a purchase date that isn't in the future");
     }
-    const {
-      cryptoName,
-      cryptoSymbol,
-      cryptoId,
-      amount,
-      purchasePrice,
-      purchaseDate,
-      imageUrl,
-    } = req.body;
+  }
 
-    const walletEntry = {
-      cryptoName,
-      cryptoSymbol,
-      cryptoId,
-      amount,
-      purchasePrice: purchasePrice || null,
-      purchaseDate: purchaseDate || new Date(),
-      imageUrl: imageUrl || null,
-      addedAt: new Date(),
-    };
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      {
-        $push: {
-          wallet: walletEntry,
-        },
+  const user = await update(req.user._id, {
+    $push: {
+      wallet: {
+        cryptoName,
+        cryptoSymbol,
+        cryptoId,
+        amount: parsedAmount,
+        purchasePrice: parsedPrice,
+        purchaseDate: parsedDate,
+        imageUrl: text(imageUrl, 500),
+        addedAt: new Date(),
       },
-      { new: true }
-    );
+    },
+  });
+  res.status(200).json({ message: "Crypto added to wallet", wallet: user.wallet });
+});
 
-    res
-      .status(200)
-      .json({ message: "Crypto added to wallet", wallet: updatedUser.wallet });
-  } catch (error) {
-    console.error("Error addingCryptoToWallet:", error);
-    res.status(500).json({ message: "Server error" });
+const updateCryptoAmountFromWallet = handler("updateCryptoAmountFromWallet", async (req, res) => {
+  const cryptoID = req.body.rowData?._id;
+  if (!isObjectId(cryptoID)) return bad(res, "Crypto ID is required");
+  const newAmount = positiveAmount(req.body.newAmount);
+  if (newAmount === null) return bad(res, "Enter an amount greater than zero");
+
+  const user = await update(
+    req.user._id,
+    { $set: { "wallet.$[crypto].amount": newAmount } },
+    { arrayFilters: [{ "crypto._id": new mongoose.Types.ObjectId(cryptoID) }] }
+  );
+  res.status(200).json({ message: "Crypto updated from wallet", wallet: user.wallet });
+});
+
+const deleteCryptoFromWallet = handler("deleteCryptoFromWallet", async (req, res) => {
+  const cryptoID = req.body.rowData?._id;
+  if (!isObjectId(cryptoID)) return bad(res, "Crypto ID is required");
+  const user = await update(req.user._id, { $pull: { wallet: { _id: cryptoID } } });
+  res.status(200).json({ message: "Crypto removed from wallet", wallet: user.wallet });
+});
+
+// ---- Watchlist -------------------------------------------------------------------------------
+
+const addCryptoToWatchlist = handler("addCryptoToWatchlist", async (req, res) => {
+  const cryptoName = text(req.body.cryptoName);
+  const cryptoSymbol = text(req.body.cryptoSymbol, 20);
+  const cryptoId = text(req.body.cryptoId);
+  if (!cryptoName || !cryptoSymbol || !cryptoId) return bad(res, "Choose a cryptocurrency to watch");
+
+  const user = await update(req.user._id, {
+    $push: { watchlist: { cryptoName, cryptoSymbol, cryptoId } },
+  });
+  res.status(200).json({ message: "Crypto added to watchlist", watchlist: user.watchlist });
+});
+
+const deleteCryptoFromWatchlist = handler("deleteCryptoFromWatchlist", async (req, res) => {
+  const cryptoID = req.body.rowData?._id;
+  if (!isObjectId(cryptoID)) return bad(res, "Crypto ID is required");
+  const user = await update(req.user._id, { $pull: { watchlist: { _id: cryptoID } } });
+  res.status(200).json({ message: "Crypto removed from watchlist", watchlist: user.watchlist });
+});
+
+// ---- Saved prompts ---------------------------------------------------------------------------
+
+const addPromptToSaved = handler("addPromptToSaved", async (req, res) => {
+  const prompt = text(req.body.savePrompt, 2000);
+  if (!prompt) return bad(res, "Enter a prompt of up to 2,000 characters");
+  const user = await update(req.user._id, { $push: { savedPrompts: { prompt } } });
+  res.status(200).json({ message: "Prompt added to Saved", savedPrompts: user.savedPrompts });
+});
+
+const deleteCryptoFromSaved = handler("deleteCryptoFromSaved", async (req, res) => {
+  const promptID = req.body.rowData?._id;
+  if (!isObjectId(promptID)) return bad(res, "Prompt ID is required");
+  const user = await update(req.user._id, { $pull: { savedPrompts: { _id: promptID } } });
+  res.status(200).json({ message: "Prompt removed from saved", savedPrompts: user.savedPrompts });
+});
+
+// ---- Profile ---------------------------------------------------------------------------------
+
+const getUserData = handler("getUserData", async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) return res.status(404).json({ message: "Account not found" });
+  res.status(200).json({ user });
+});
+
+const updateUserInfo = handler("updateUserInfo", async (req, res) => {
+  const firstName = text(req.body.firstName, 50);
+  const lastName = text(req.body.lastName, 50);
+  if (!firstName || !lastName) return bad(res, "Enter a first and last name of up to 50 characters");
+
+  const change = { firstName, lastName };
+  const { pfp } = req.body;
+  if (pfp !== undefined && pfp !== null) {
+    if (typeof pfp !== "string" || pfp.length > 200000) return bad(res, "That profile picture is too large");
+    change.pfp = pfp;
   }
-};
 
-const addCryptoToWatchlist = async (req, res) => {
-  console.log("i am in addCryptoToWatchlist--- before try");
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const { cryptoName, cryptoSymbol, cryptoId } = req.body;
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      {
-        $push: {
-          watchlist: {
-            cryptoName,
-            cryptoSymbol,
-            cryptoId,
-          },
-        },
-      },
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "Crypto added to watchlist",
-      watchlist: updatedUser.watchlist,
-    });
-  } catch (error) {
-    console.error("Error addCryptoToWatchlist:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
-
-const addPromptToSaved = async (req, res) => {
-  console.log("i am in addPromptToSaved--- before try");
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const { savePrompt } = req.body;
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $push: { savedPrompts: { prompt: savePrompt } } },
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "Prompt added to Saved",
-      savedPrompts: updatedUser.savedPrompts,
-    });
-  } catch (error) {
-    console.error("Error addPromptToSaved:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
-
-const getUserData = async (req, res) => {
-  console.log("i am in getUserData--- before try");
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    console.log("i am in getUserData");
-    const user = await User.findById(req.user._id);
-    res.status(200).json({ user });
-  } catch (error) {
-    console.log("i am in getUserData --- failed and the error is: ", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
-
-const deleteCryptoFromWallet = async (req, res) => {
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const { rowData } = req.body;
-    const cryptoID = rowData._id;
-
-    console.log("row Data in backend is: ", rowData);
-    console.log("crypto id is: ", cryptoID);
-
-    if (!cryptoID) {
-      return res.status(400).json({ message: "Crypto ID is required" });
-    }
-
-    // $pull to remove
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $pull: { wallet: { _id: cryptoID } } },
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "Crypto removed from wallet",
-      wallet: updatedUser.wallet,
-    });
-  } catch (error) {
-    console.error("Error deleteCryptoFromWallet:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
-
-const deleteCryptoFromWatchlist = async (req, res) => {
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const { rowData } = req.body;
-    const cryptoID = rowData._id;
-
-    if (!cryptoID) {
-      return res.status(400).json({ message: "Crypto ID is required" });
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $pull: { watchlist: { _id: cryptoID } } },
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "Crypto removed from watchlist",
-      watchlist: updatedUser.watchlist,
-    });
-  } catch (error) {
-    console.error("Error in deleteCryptoFromWatchlist:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
-
-const deleteCryptoFromSaved = async (req, res) => {
-  console.log("in deleteCryptoFromSaved");
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const { rowData } = req.body;
-    console.log("idk whawtever is passed in here: ", rowData);
-
-    const promptID = rowData._id;
-    console.log("prompt id is: ", promptID);
-
-    if (!promptID) {
-      return res.status(400).json({ message: "Prompt ID is required" });
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $pull: { savedPrompts: { _id: promptID } } },
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "Prompt removed from saved",
-      savedPrompts: updatedUser.savedPrompts,
-    });
-  } catch (error) {
-    console.error("Error in deleteCryptoFromSaved:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
-
-const updateCryptoAmountFromWallet = async (req, res) => {
-  console.log("in updateCryptoAmountFromWallet");
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const { rowData, newAmount } = req.body;
-    const cryptoID = rowData._id;
-    console.log("rowdata is: ", rowData);
-    console.log("new amount is: ", newAmount);
-    console.log("passed in crypto id is: ", cryptoID);
-    console.log("passed in crypto id type is: ", typeof rowData._id);
-
-    if (!cryptoID) {
-      return res.status(400).json({ message: "Crypto ID is required" });
-    }
-
-    const objectId = new mongoose.Types.ObjectId(cryptoID);
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $set: { "wallet.$[crypto].amount": newAmount } },
-      {
-        new: true,
-        arrayFilters: [{ "crypto._id": objectId }],
-      }
-    );
-
-    res.status(200).json({
-      message: "Crypto updated from wallet",
-      wallet: updatedUser.wallet,
-    });
-  } catch (error) {
-    console.error("Error updateCryptoAmountFromWallet:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
-
-const updateUserInfo = async (req, res) => {
-  console.log("in update user info backend");
-  try {
-    if (!req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const { firstName, lastName, pfp } = req.body;
-    // also update the pfp? - it could be an added function ig? - but then it involves default image and stuff
-    console.log("the name passed in here is: ", firstName, lastName);
-
-    const updateUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $set: { firstName, lastName, pfp } },
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "user info updated",
-      wallet: updateUser.firstName,
-    });
-  } catch (error) {
-    console.error("Error updateUserInfo:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-};
+  const user = await update(req.user._id, { $set: change });
+  res.status(200).json({ message: "user info updated", firstName: user.firstName });
+});
 
 module.exports = {
   addCryptoToWallet,

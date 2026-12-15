@@ -11,6 +11,7 @@ import {
   createChat,
   getChatMessages,
   addPromptToSaved,
+  serverError,
 } from "../services/userAPI";
 import { message } from "antd";
 import ChatChart from "../components/ChatChart";
@@ -227,15 +228,6 @@ const ChatPage = () => {
   const [isStreaming, setIsStreaming] = useState(false);
   const [activeBotMessageId, setActiveBotMessageId] = useState(null);
 
-  // Debug state changes
-  useEffect(() => {
-    console.log(
-      "🔄 State change - isLoading:",
-      isLoading,
-      "isStreaming:",
-      isStreaming
-    );
-  }, [isLoading, isStreaming]);
   const [showPrompts, setShowPrompts] = useState(false);
   const location = useLocation();
   const { chatId } = useParams();
@@ -402,7 +394,7 @@ const ChatPage = () => {
           body: JSON.stringify({ content: textToSend }),
         });
 
-        if (!response.ok) throw new Error("Failed to send message");
+        if (!response.ok) throw await serverError(response, "Failed to send message");
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -483,8 +475,6 @@ const ChatPage = () => {
                   updateBotMessage();
                   setIsStreaming(false);
                   setActiveBotMessageId(null);
-                } else if (data.type === "start") {
-                  console.log("LLM processing started");
                 }
               } catch (e) {
                 console.error("Error parsing SSE data:", e);
@@ -499,7 +489,9 @@ const ChatPage = () => {
           ...prev,
           {
             id: generateMessageId(),
-            content: "Sorry, I encountered an error. Please try again.",
+            content: error.showToUser
+              ? error.message
+              : "Sorry, I encountered an error. Please try again.",
             role: "chatBot",
             isError: true,
             timestamp: new Date().toISOString(),
@@ -591,7 +583,7 @@ const ChatPage = () => {
   }, [messages]);
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-gradient-to-b from-neutral-50 to-primary-50/20 z-10 pt-14 md:pt-16">
+    <div className="fixed inset-0 flex flex-col bg-gradient-to-b from-neutral-50 to-primary-50/20 z-10 pt-0 md:pt-16">
       {/* Chat Header */}
       <div className="flex-shrink-0 bg-white/95 backdrop-blur-md border-b border-neutral-200/50 px-4 py-3 shadow-sm">
         <div className="flex items-center justify-between">

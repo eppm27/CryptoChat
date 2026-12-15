@@ -672,7 +672,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-neutral-700 mb-2">
-                        Purchase Price (USD)
+                        Purchase Price (AUD)
                       </label>
                       <input
                         type="number"
