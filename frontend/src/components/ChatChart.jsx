@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { formatAUD } from "../utils/currency";
 import {
   LineChart,
   Line,
@@ -148,7 +149,7 @@ const ChatChart = React.memo(({ visualization }) => {
                 />
               ))}
             </Pie>
-            <Tooltip formatter={(value) => [`$${value.toFixed(2)}`, "Value"]} />
+            <Tooltip formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
           </PieChart>
         );
 
@@ -156,16 +157,16 @@ const ChatChart = React.memo(({ visualization }) => {
         return (
           <BarChart
             data={chartData}
-            margin={{ top: 5, right: 30, left: 50, bottom: 5 }}
+            margin={{ top: 5, right: 12, left: 12, bottom: 5 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="name" tick={{ fill: "#6b7280" }} tickMargin={10} />
+            <XAxis dataKey="name" tick={{ fill: "#6b7280", fontSize: 12 }} tickMargin={10} />
             <YAxis
-              tick={{ fill: "#6b7280" }}
-              tickFormatter={(value) => `$${value.toFixed(2)}`}
+              tick={{ fill: "#6b7280", fontSize: 12 }}
+              tickFormatter={(value) => formatAUD(value, { compact: true })}
               tickMargin={10}
             />
-            <Tooltip formatter={(value) => [`$${value.toFixed(2)}`, "Value"]} />
+            <Tooltip formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
             <Legend />
             <Bar dataKey="value" fill={COLORS[0]} />
           </BarChart>
@@ -176,18 +177,18 @@ const ChatChart = React.memo(({ visualization }) => {
         return (
           <LineChart
             data={chartData}
-            margin={{ top: 5, right: 30, left: 50, bottom: 5 }}
+            margin={{ top: 5, right: 12, left: 12, bottom: 5 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="time" tick={{ fill: "#6b7280" }} tickMargin={10} />
+            <XAxis dataKey="time" tick={{ fill: "#6b7280", fontSize: 12 }} tickMargin={10} />
             <YAxis
               domain={yAxisDomain}
-              tick={{ fill: "#6b7280" }}
-              tickFormatter={(value) => `$${value.toFixed(2)}`}
+              tick={{ fill: "#6b7280", fontSize: 12 }}
+              tickFormatter={(value) => formatAUD(value, { compact: true })}
               tickMargin={10}
             />
             <Tooltip
-              formatter={(value, name) => [`$${value.toFixed(2)}`, name]}
+              formatter={(value, name) => [formatAUD(value, { cents: true }), name]}
               labelFormatter={(label) => `Date: ${label}`}
             />
             <Legend />
@@ -230,19 +231,19 @@ const ChatChart = React.memo(({ visualization }) => {
         return (
           <LineChart
             data={chartData}
-            margin={{ top: 5, right: 30, left: 50, bottom: 5 }}
+            margin={{ top: 5, right: 12, left: 12, bottom: 5 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="time" tick={{ fill: "#6b7280" }} tickMargin={10} />
+            <XAxis dataKey="time" tick={{ fill: "#6b7280", fontSize: 12 }} tickMargin={10} />
             <YAxis
               domain={yAxisDomain}
-              tick={{ fill: "#6b7280" }}
-              tickFormatter={(value) => `$${value.toFixed(2)}`}
+              tick={{ fill: "#6b7280", fontSize: 12 }}
+              tickFormatter={(value) => formatAUD(value, { compact: true })}
               tickMargin={10}
               allowDataOverflow={true}
             />
             <Tooltip
-              formatter={(value, name) => [`$${value.toFixed(2)}`, name]}
+              formatter={(value, name) => [formatAUD(value, { cents: true }), name]}
               labelFormatter={(label) => `Time: ${label}`}
               contentStyle={{
                 backgroundColor: "#ffffff",
@@ -260,7 +261,7 @@ const ChatChart = React.memo(({ visualization }) => {
               activeDot={{ r: 3 }}
               dot={false}
               name={
-                chartData[0]?.volume !== undefined ? "Volume" : "Price(AUD)"
+                chartData[0]?.volume !== undefined ? "Volume" : "Price (AUD)"
               }
             />
           </LineChart>
@@ -275,8 +276,8 @@ const ChatChart = React.memo(({ visualization }) => {
           {visualization.title}
         </h3>
       )}
-      <div className="overflow-x-auto">
-        <div className="min-w-[900px] h-80">
+      <div>
+        <div className="h-64 sm:h-80">
           <ResponsiveContainer width="100%" height="100%">
             {renderChart()}
           </ResponsiveContainer>

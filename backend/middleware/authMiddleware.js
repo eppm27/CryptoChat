@@ -1,23 +1,28 @@
-// Middleware function to verify JWT tokens
-
+// Checks the login token and renews it while the session is in use.
 const jwt = require("jsonwebtoken");
+const { RENEW_AFTER_SECONDS, startSession } = require("../utils/session");
 
-const verifyToken = async (req, res, next) => {
+const verifyToken = (req, res, next) => {
   const cookieToken = req.cookies?.token;
   const headerToken = req.headers.authorization?.split(" ")[1];
   const token = cookieToken || headerToken;
 
   if (!token) {
-    return res.status(401).json({ message: "Unauthorized - token err" });
+    return res.status(401).json({ message: "Please log in" });
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = { _id: decoded.userId };
-    next();
-  } catch (error) {
-    res.status(401).json({ message: "Invalid token" });
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return res.status(401).json({ message: "Your session has ended. Please log in again." });
   }
+
+  req.user = { _id: decoded.userId };
+  if (cookieToken && Date.now() / 1000 - decoded.iat > RENEW_AFTER_SECONDS) {
+    startSession(res, decoded.userId);
+  }
+  next();
 };
 
 module.exports = { verifyToken };

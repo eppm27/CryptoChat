@@ -26,17 +26,14 @@ const getAllCryptoList = async (req, res) => {
 
   // check if cached data is still valid
   if (cache && now - lastFetched < CACHE_TTL) {
-    console.log("✅ Serving crypto list from cache");
     return res.json(cache);
   }
 
   // if not - fetch for fresh data from MongoDB
   try {
-    console.log("Fetching fresh crypto list from MongoDB...");
     const data = await Crypto.find({}); // here the crypto is being fetched from our database
 
     setCryptoCache(data);
-    console.log("Fetched from DB and stored in cache");
 
     return res.json(data);
   } catch (error) {
@@ -72,9 +69,7 @@ const getCryptoDetailsDatabase = async (req, res) => {
     // check if cache data is still valid - if not refetch
     if (cache && now - lastFetched < CACHE_TTL) {
       allCryptos = cache;
-      console.log("✅ cryptoDetails served from cache");
     } else {
-      console.log("Fetching cryptoDetails from DB...");
       allCryptos = await Crypto.find({});
 
       setCryptoCache(allCryptos);
@@ -145,7 +140,6 @@ const getCryptoGraphData = async (req, res) => {
   const { period = "7" } = req.query;
 
   try {
-    console.log(`📊 Graph data request for: ${cryptoId} (${period} days)`);
 
     // Validate that the cryptocurrency exists and can provide chart data
     const validation = await validateCryptoForCharts(cryptoId);
@@ -166,11 +160,6 @@ const getCryptoGraphData = async (req, res) => {
       });
     }
 
-    console.log(
-      `✅ Crypto validation passed for ${cryptoId}: ${
-        validation.name
-      } (${validation.symbol?.toUpperCase()})`
-    );
 
     const [lineData, candleData] = await Promise.all([
       fetchCryptoGraphData(cryptoId, period),
@@ -188,7 +177,6 @@ const getCryptoGraphData = async (req, res) => {
       },
     };
 
-    console.log(`✅ Successfully returning graph data for ${cryptoId}`);
     res.json(allData);
   } catch (error) {
     console.error(

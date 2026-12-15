@@ -196,7 +196,7 @@ const ExploreTable = () => {
         setChunkedData(chunked);
         setIsLoading(false);
       } catch (error) {
-        console.log("Failed to fetch all data from cache, ", error);
+        console.error("Failed to fetch all data from cache, ", error);
         setIsLoading(false);
       }
     };

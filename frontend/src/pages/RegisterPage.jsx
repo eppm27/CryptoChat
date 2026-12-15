@@ -32,8 +32,7 @@ const RegisterPage = () => {
     setError("");
 
     try {
-      const data = await registerUser(formData);
-      console.log("Registration successful:", data);
+      await registerUser(formData);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message);

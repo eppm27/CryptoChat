@@ -6,6 +6,7 @@ import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
 import { Card, Button, Skeleton, PriceChange, Input } from "../components/ui";
 import { cn } from "../utils/cn";
 import AddModal from "../components/AddModal.jsx";
+import { formatAUD } from "../utils/currency";
 
 const WalletPage = () => {
   const navigate = useNavigate();
@@ -233,7 +234,7 @@ const WalletPage = () => {
               </p>
               {purchasePrice !== currentPrice && (
                 <p className="text-xs text-neutral-500 mt-1">
-                  Avg. Cost: ${purchasePrice.toFixed(2)}
+                  Avg. Cost: {formatAUD(purchasePrice, { cents: true })}
                 </p>
               )}
             </div>
@@ -654,7 +655,7 @@ const WalletPage = () => {
               <h2 className="text-lg font-semibold mb-4">Portfolio Overview</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <p className="text-primary-100 text-sm mb-1">Total Value</p>
+                  <p className="text-primary-100 text-sm mb-1">Total Value (AUD)</p>
                   <p className="text-2xl font-bold">
                     $
                     {totalValue.toLocaleString(undefined, {

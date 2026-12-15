@@ -10,18 +10,15 @@ export const fetchCryptoDetailsDatabase = async (cryptos, type) => {
       : matches;
   }
   try {
-    console.log("cryptoAPI: Preparing API call with params:", { cryptos, type });
     const params = {};
     if (cryptos) params.cryptos = cryptos;
     if (type) params.type = type;
 
-    console.log("cryptoAPI: Making request to /api/crypto/cryptos-fetch-details");
     const response = await axios.get("/api/crypto/cryptos-fetch-details", {
       params,
       withCredentials: true,
     });
 
-    console.log("cryptoAPI: Response received:", response.status, response.data?.length || 0, "items");
     return response.data;
   } catch (error) {
     console.error("cryptoAPI: Error fetching data from backend:", error);

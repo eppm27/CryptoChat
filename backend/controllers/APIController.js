@@ -16,12 +16,10 @@ async function populateEmptyDatabase(
     const anyEntry = await DataModel.findOne();
 
     if (!anyEntry) {
-      console.log("Database empty... populating...");
       await updateAllData();
       // return
       res.status(201).json({ message: "Database populated." });
     } else {
-      console.log("Database is populated.");
       // return
       res.status(200).json({ message: "Database is not empty" });
     }

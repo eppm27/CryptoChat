@@ -10,31 +10,14 @@ import {
 import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
 import { ExternalLink, BookmarkPlus, BookmarkMinus, Clock3 } from "lucide-react";
 import PropTypes from "prop-types";
+import { formatAUD } from "../utils/currency";
 import { demoNews, isDemoMode } from "../demo/demoStore";
 
 const CryptoGraph = lazy(() => import("../components/CryptoGraph.jsx"));
 const RSIGraph = lazy(() => import("../components/CryptoIndicatorGraph.jsx"));
 const ChartLoading = () => <Skeleton className="h-80 w-full" />;
 
-const formatCurrency = (value, { compact = false, currency = "USD" } = {}) => {
-  if (!Number.isFinite(value)) return "—";
-
-  if (compact && Math.abs(value) >= 1000) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      notation: "compact",
-      maximumFractionDigits: 2,
-    }).format(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: Math.abs(value) < 1 ? 2 : 0,
-    maximumFractionDigits: Math.abs(value) < 1000 ? 2 : 0,
-  }).format(value);
-};
+const formatCurrency = (value, { compact = false } = {}) => formatAUD(value, { compact });
 
 const formatNumber = (value, { compact = false, suffix = "" } = {}) => {
   if (!Number.isFinite(value)) return "—";

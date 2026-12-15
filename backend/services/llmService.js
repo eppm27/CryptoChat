@@ -98,6 +98,7 @@ const sanitize = (s) =>
 
 const SYSTEM_PROMPT =
   "You are CryptoGPT, an expert cryptocurrency analyst and portfolio advisor with deep knowledge of blockchain technology, DeFi protocols, market dynamics, and trading strategies. " +
+  "All prices and values in the data you are given are in Australian dollars (AUD); quote them as AUD. " +
   "\n\nYour expertise includes:" +
   "\n• Technical analysis of price movements, support/resistance levels, and chart patterns" +
   "\n• Fundamental analysis of tokenomics, utility, adoption, and project fundamentals" +
@@ -209,14 +210,10 @@ Respond in JSON format only:
       .sort({ market_cap_rank: 1 })
       .limit(500);
 
-    console.log(
-      `[LLM] Loaded ${allCryptos.length} cryptocurrencies from main database`
-    );
 
     if (allCryptos && allCryptos.length > 0) {
       // Sanitize user-extracted coin tokens
       const extracted = intentResult.coins.map(sanitize).filter(Boolean);
-      console.log("Tokens after sanitization:", extracted);
 
       const walletCoinNames = Array.isArray(userWallet)
         ? userWallet
@@ -249,23 +246,13 @@ Respond in JSON format only:
           return isSpecificMatch || isWalletMatch;
         });
 
-        console.log(
-          `[LLM] Filtered to ${apiDataContext.crypto.length} specific cryptocurrencies`
-        );
       } else {
         // For general queries, include comprehensive crypto data (top 100 for context efficiency)
         apiDataContext.crypto = allCryptos.slice(0, 100);
-        console.log(
-          `[LLM] Using top ${apiDataContext.crypto.length} cryptocurrencies for general analysis`
-        );
       }
     } else {
       console.error(
         "No crypto data found in main database – falling back to general response."
-      );
-      console.log(
-        "[LLM] Falling back to general response for query:",
-        userQuery
       );
       // Simple fallback response without web search
       const fallbackPrompt = `${SYSTEM_PROMPT}\n\n${queryBlock}\n\nNo current market data available. Provide expert cryptocurrency analysis based on your knowledge of:\n• Market fundamentals and historical trends\n• Technical analysis principles\n• Risk management strategies\n• Current industry developments\n\nFocus on educational content and general best practices for crypto investing and trading.`;
@@ -283,7 +270,6 @@ Respond in JSON format only:
           }
         }
       }
-      console.log();
       return { text: searchText.trim(), visualizations: [] };
     }
   } catch (e) {
@@ -296,10 +282,6 @@ Respond in JSON format only:
     intentResult.intent === "specific" &&
     (!apiDataContext.crypto || apiDataContext.crypto.length === 0)
   ) {
-    console.log(
-      "[LLM] No specific coin data found – providing general response for:",
-      userQuery
-    );
     const fallbackPrompt = `${SYSTEM_PROMPT}\n\n${queryBlock}\n\nThe requested cryptocurrency data is not currently available in our database. This could be due to:\n• The token being newly launched or delisted\n• Low trading volume or illiquid markets\n• API limitations or data sourcing issues\n\nProvide general information about the cryptocurrency if you know it, including:\n• Project overview and use case\n• Key features and technology\n• Market positioning and competitors\n• Potential risks and considerations\n\nIf it's an unknown token, explain how to research new cryptocurrencies safely.`;
 
     const result = await model.generateContentStream(fallbackPrompt);
@@ -315,7 +297,6 @@ Respond in JSON format only:
         }
       }
     }
-    console.log();
     return { text: searchText.trim(), visualizations: [] };
   }
 
@@ -323,10 +304,6 @@ Respond in JSON format only:
   const cryptoKeywords =
     /bitcoin|crypto|cryptocurrency|coin|blockchain|market|price/i;
   if (intentResult.intent === "general" && !cryptoKeywords.test(`${userQuery}\n${historyText}`)) {
-    console.log(
-      "[LLM] General query without crypto keywords – providing general response for:",
-      userQuery
-    );
     const generalPrompt = `You are CryptoGPT, but the user's query "${userQuery}" appears to be non-crypto related. Provide a helpful response while maintaining your cryptocurrency expertise identity. If appropriate, you may briefly relate the topic to crypto/blockchain applications, but focus on directly answering their question first.`;
 
     const result = await model.generateContentStream(generalPrompt);
@@ -342,7 +319,6 @@ Respond in JSON format only:
         }
       }
     }
-    console.log();
     return { text: searchText.trim(), visualizations: [] };
   }
 
@@ -420,15 +396,10 @@ Respond in JSON format only:
       }
     }
   }
-  console.log();
 
   // Parse and structure the response normally
   const graphMatch = fullText.match(/```graph-data\n([\s\S]*?)\n```/);
-  console.log("🔍 Graph detection debug:");
-  console.log("- Full text length:", fullText.length);
-  console.log("- Graph match found:", !!graphMatch);
   if (graphMatch) {
-    console.log("- Graph data:", graphMatch[1]);
   }
 
   return {

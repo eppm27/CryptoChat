@@ -245,6 +245,15 @@ export const updateCryptoAmount = async (rowData, amount) => {
   }
 };
 
+// Errors the person should read (the hourly AI limit, an ended session) carry the server's message.
+export const serverError = async (response, fallback) => {
+  const body = await response.json().catch(() => ({}));
+  const known = response.status === 429 || response.status === 401;
+  const error = new Error(known && body.message ? body.message : fallback);
+  error.showToUser = known && Boolean(body.message);
+  return error;
+};
+
 export const createChat = async (initialContent = "") => {
   if (isDemoMode()) return { chat: createDemoChat(initialContent) };
   const response = await fetch("/api/chat", {
@@ -254,7 +263,7 @@ export const createChat = async (initialContent = "") => {
     body: JSON.stringify({ content: initialContent }),
   });
 
-  if (!response.ok) throw new Error("Failed to create chat");
+  if (!response.ok) throw await serverError(response, "Failed to create chat");
   return response.json();
 };
 

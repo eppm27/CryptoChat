@@ -5,7 +5,6 @@ const graphService = require("../services/graphService");
 exports.askLLM = async (req, res) => {
   try {
     req.on("close", () => {
-      console.log("Client closed connection");
     });
     const { query } = req.body;
     if (!query) {
@@ -52,10 +51,6 @@ exports.askLLM = async (req, res) => {
       })}\n\n`
     );
 
-    console.log(
-      "→ processedResponse:",
-      JSON.stringify(processedResponse, null, 2)
-    );
     res.end();
   } catch (e) {
     console.error("Error in askLLM: ", e);
@@ -77,7 +72,6 @@ exports.askLLM = async (req, res) => {
 exports.chatLLM = async (req, res) => {
   try {
     req.on("close", () => {
-      console.log("Client closed connection");
     });
 
     const { message } = req.body;
@@ -138,7 +132,6 @@ exports.chatLLM = async (req, res) => {
       })}\n\n`
     );
 
-    console.log("→ Chat LLM response processed for chatId:", chatId);
     res.end();
   } catch (e) {
     console.error("Error in chatLLM: ", e);

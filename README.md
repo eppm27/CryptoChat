@@ -46,9 +46,11 @@ React (Vite) ──► Express API ──► MongoDB (users, chats, cached marke
 - **Charts**: Gemini describes any chart it wants in a small JSON block. The server fills it with
   real price data and the frontend draws it.
 - **Background refresh**: market data and news refresh hourly into MongoDB, so pages don't wait
-  on outside APIs.
-- **Security**: passwords are hashed with bcrypt. Sessions use httpOnly cookies. Logins and
-  sign-ups are rate-limited. Password-reset links are single-use and expire after an hour.
+  on outside APIs. All prices are in Australian dollars.
+- **Security**: passwords are hashed with bcrypt and never leave the server. Sessions use
+  httpOnly cookies and renew while you use the app. Logins and sign-ups are rate-limited, and
+  each account gets an hourly allowance of AI messages. Wallet and profile input is validated.
+  Password-reset links are single-use and expire after an hour.
 
 ## Run it locally
 
@@ -82,6 +84,8 @@ npm run start:frontend    # app on http://localhost:5173 (in a second terminal)
 | `TWELVE_DATA_API_KEY` | The maintenance data refresh |
 | `EMAIL_LOGIN`, `EMAIL_PASSWORD` | Password-reset emails |
 | `ADMIN_TOKEN` | Optional. Turns on the `/api/update-data` maintenance routes |
+| `CHAT_LIMIT_PER_HOUR` | Optional. AI messages per account per hour (default 40) |
+| `SESSION_HOURS` | Optional. How long a login lasts without activity (default 12) |
 
 If a key is missing, the feature that needs it won't work, but the rest of the app still runs.
 The demo needs none of them.
@@ -95,7 +99,7 @@ npm run build
 ```
 
 The backend tests include sign-up and login through the real server and database model, chat
-memory, and the admin-only routes. GitHub Actions runs lint, tests and build on every push to
+memory, the admin-only routes, wallet input checks, session renewal and the hourly AI limit. GitHub Actions runs lint, tests and build on every push to
 `main` and every pull request.
 
 ## Deployment

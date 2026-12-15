@@ -17,7 +17,6 @@ const extractGraphSpecs = (text) => {
           .replace(/\/\*[\s\S]*?\*\//g, "") // Remove multi-line comments
           .replace(/,(\s*[\]}])/g, "$1"); // Remove trailing commas
 
-        console.log("Cleaned JSON string:", jsonStr);
         return JSON.parse(jsonStr);
       } catch (e) {
         console.error("Error parsing graph data JSON:", e);
@@ -32,9 +31,6 @@ const extractGraphSpecs = (text) => {
 // Enhanced function to fetch rich price history data from CoinGecko API
 const generatePriceHistoryData = async (cryptoId, timeframe = "7") => {
   try {
-    console.log(
-      `Fetching price history for ${cryptoId} with timeframe ${timeframe}`
-    );
 
     // Map timeframe to API days parameter
     const daysMap = {
@@ -78,11 +74,6 @@ const generateComparisonData = async (
   timeframe = "7"
 ) => {
   try {
-    console.log(
-      `Generating comparison data for ${cryptoIds.join(
-        ", "
-      )} - metric: ${metric}`
-    );
 
     const comparisonData = [];
 
@@ -152,9 +143,6 @@ const generateComparisonData = async (
 // Enhanced function to generate volume data
 const generateVolumeData = async (cryptoId, timeframe = "7") => {
   try {
-    console.log(
-      `Fetching volume data for ${cryptoId} with timeframe ${timeframe}`
-    );
 
     const daysMap = {
       "1d": "1",
@@ -193,9 +181,6 @@ const generateVolumeData = async (cryptoId, timeframe = "7") => {
 // Enhanced function to generate OHLC candlestick data
 const generateCandlestickData = async (cryptoId, timeframe = "7") => {
   try {
-    console.log(
-      `Fetching candlestick data for ${cryptoId} with timeframe ${timeframe}`
-    );
 
     const daysMap = {
       "1d": "1",
@@ -271,12 +256,6 @@ const generatePortfolioData = (wallet, cryptoData) => {
 };
 
 const processGraphsInResponse = async (llmResponse) => {
-  console.log("🔍 GraphService: Processing LLM response");
-  console.log("- LLM Response type:", typeof llmResponse);
-  console.log(
-    "- LLM Response visualizations:",
-    llmResponse?.visualizations?.length || 0
-  );
 
   // Support both raw string and { text, visualizations } object
   const rawText =
@@ -287,14 +266,11 @@ const processGraphsInResponse = async (llmResponse) => {
       ? llmResponse.visualizations
       : extractGraphSpecs(rawText);
 
-  console.log("- Graph specs found:", graphSpecs?.length || 0);
   if (graphSpecs?.length > 0) {
-    console.log("- First graph spec:", JSON.stringify(graphSpecs[0], null, 2));
   }
 
   if (!graphSpecs || !graphSpecs.length) {
     // No graphs requested, just return the raw text without graph data
-    console.log("❌ No graph specs found, returning empty visualizations");
     return { text: rawText, visualizations: [] };
   }
 
@@ -316,7 +292,6 @@ const processGraphsInResponse = async (llmResponse) => {
             ) {
               // Format 1: Parse "cryptoId_metric_timeframe" format
               const [cryptoId, metric, timeframe] = datapoints[0].split("_");
-              console.log(`Processing ${cryptoId} ${metric} for ${timeframe}`);
 
               if (metric === "price") {
                 graphData = await generatePriceHistoryData(cryptoId, timeframe);
@@ -324,10 +299,6 @@ const processGraphsInResponse = async (llmResponse) => {
                 graphData = await generateVolumeData(cryptoId, timeframe);
               }
 
-              console.log(
-                "Generated price history data:",
-                graphData ? `${graphData.length} points` : "null"
-              );
             } else if (
               Array.isArray(datapoints) &&
               typeof datapoints[0] === "number"
@@ -360,9 +331,6 @@ const processGraphsInResponse = async (llmResponse) => {
               datapoints[0].includes("_")
             ) {
               const [cryptoId, , timeframe] = datapoints[0].split("_");
-              console.log(
-                `Processing candlestick data for ${cryptoId} - ${timeframe}`
-              );
               graphData = await generateCandlestickData(cryptoId, timeframe);
             } else if (title && title.toLowerCase().includes("bitcoin")) {
               graphData = await generateCandlestickData("bitcoin", "7");
@@ -388,7 +356,6 @@ const processGraphsInResponse = async (llmResponse) => {
           if (datapoints && datapoints.includes("portfolio")) {
             // For portfolio data, we still need some database fallback
             // But let's enhance it later - for now, skip portfolio charts
-            console.log("Portfolio charts not yet enhanced with API data");
             graphData = null;
           }
           break;
@@ -398,18 +365,10 @@ const processGraphsInResponse = async (llmResponse) => {
       }
 
       if (graphData) {
-        console.log(
-          "Graph data generated successfully:",
-          Array.isArray(graphData)
-            ? `Array with ${graphData.length} elements`
-            : "Object with structure"
-        );
 
         // Add structure info for debugging
         if (Array.isArray(graphData) && graphData.length > 0) {
-          console.log("First element structure:", JSON.stringify(graphData[0]));
         } else if (typeof graphData === "object") {
-          console.log("Object keys:", Object.keys(graphData));
         }
         visualizations.push({
           type,
