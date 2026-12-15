@@ -107,9 +107,15 @@ const generateResetToken = async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
     // Find user by email
+    // Same answer whether or not the email has an account, so the form can't be used
+    // to find out who is registered.
+    const sent = { message: "If that email has an account, a reset link is on its way" };
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ message: "Enter a valid email" });
+    }
     const user = await User.findOne({ email });
     if (!user) {
-      return res.status(400).json({ message: "no such user" });
+      return res.status(200).json(sent);
     }
 
     // Generate token
@@ -125,16 +131,12 @@ const generateResetToken = async (req, res) => {
     const resetURL = getPasswordResetURL(user, token);
     const emailTemplate = resetPasswordTemplate(user, resetURL);
 
-    console.log("Sending email to:", user.email);
     await transporter.sendMail(emailTemplate);
-    console.log("Email sent successfully!");
 
-    res.status(200).json({ message: "Password reset link sent to email" });
+    res.status(200).json(sent);
   } catch (error) {
     console.error("Email send error:", error);
-    res
-      .status(500)
-      .json({ message: "Error sending reset email", error: error.message });
+    res.status(500).json({ message: "Error sending reset email" });
   }
 };
 
@@ -162,9 +164,8 @@ const verifyResetToken = async (req, res) => {
 
     res.status(200).json({ message: "Token verified", userId });
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error verifying token", error: error.message });
+    console.error("Verify reset token error:", error);
+    res.status(500).json({ message: "Error verifying token" });
   }
 };
 
@@ -175,6 +176,9 @@ const updatePassword = async (req, res) => {
 
     if (!userId || !token || !password) {
       return res.status(400).json({ message: "All input is required" });
+    }
+    if (String(password).length < 8) {
+      return res.status(400).json({ message: "Use a password of at least 8 characters" });
     }
 
     const user = await User.findOne({
@@ -205,9 +209,8 @@ const updatePassword = async (req, res) => {
 
     res.status(200).json({ message: "Password updated successfully" });
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error updating password", error: error.message });
+    console.error("Update password error:", error);
+    res.status(500).json({ message: "Error updating password" });
   }
 };
 

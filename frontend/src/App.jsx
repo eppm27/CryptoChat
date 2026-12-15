@@ -1,9 +1,11 @@
 import "./App.css";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import React, { lazy, Suspense, useEffect } from "react";
 import Navigation from "./components/Navigation.jsx";
 import ScrollToTop from "./components/ScrollToTop";
+import ErrorBoundary from "./components/ErrorBoundary";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { DEMO_ONLY } from "./demo/demoStore";
 
 const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
 const Dashboard = lazy(() => import("./pages/DashboardPage.jsx"));
@@ -23,6 +25,8 @@ const CryptoExplorePage = lazy(() => import("./pages/CryptoExplorePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 const protectedPage = (page) => <ProtectedRoute>{page}</ProtectedRoute>;
+// Account pages need the API server, so a demo-only deployment sends them back to the start.
+const accountPage = (page) => (DEMO_ONLY ? <Navigate to="/" replace /> : page);
 
 const PageLoading = () => (
   <div
@@ -62,19 +66,22 @@ function Main() {
             : ""
         }`}
       >
+        {/* Keyed by address: a page that fails shows the error card, but the menu stays and
+            moving to another page starts fresh. */}
+        <ErrorBoundary key={location.pathname}>
         <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<LoginPage />} />
             <Route path="/dashboard" element={protectedPage(<Dashboard />)} />
             <Route path="/watchlist" element={protectedPage(<WatchlistPage />)} />
-            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/register" element={accountPage(<RegisterPage />)} />
             <Route path="/saved" element={protectedPage(<SavedPage />)} />
             <Route path="/chat" element={protectedPage(<ChatListPage />)} />
             <Route path="/chat/:chatId" element={protectedPage(<ChatPage />)} />
-            <Route path="/forgot" element={<ForgotPasswordPage />} />
+            <Route path="/forgot" element={accountPage(<ForgotPasswordPage />)} />
             <Route
               path="/password/reset/:userId/:token"
-              element={<ResetPasswordPage />}
+              element={accountPage(<ResetPasswordPage />)}
             />
             <Route path="/profile" element={protectedPage(<ProfilePage />)} />
             <Route path="/editProfile" element={protectedPage(<EditProfile />)} />
@@ -88,6 +95,7 @@ function Main() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </div>
     </div>
   );

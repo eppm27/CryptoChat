@@ -1,147 +1,118 @@
-# Crypto Chat Project
+# CryptoChat
 
-A full-stack cryptocurrency research and portfolio application built with React, Node.js, and MongoDB. It combines market data, financial news, portfolio tracking, and a Gemini-powered assistant.
+An AI research assistant for crypto markets. Ask questions in plain English and get answers that
+use live prices, news and your own portfolio, with charts drawn into the conversation.
 
-## ✨ Features
+Built with React, Node.js (Express), MongoDB and Google Gemini.
 
-- **Real-time Cryptocurrency Data**: Live price tracking and market information
-- **AI-Powered Chat**: Interactive chat system with intelligent responses
-- **User Authentication**: Secure login and registration system
-- **News Aggregation**: Latest cryptocurrency news from multiple sources
-- **Portfolio Management**: Track your crypto investments
-- **Responsive Design**: Works on desktop and mobile devices
+![The AI chat answering a question about Bitcoin with a 30-day price chart](docs/screenshots/ai-chat.png)
 
-## 🛠️ Tech Stack
+## What it does
 
-### Frontend
+- **AI chat**: answers stream in word by word from Gemini. The assistant remembers the
+  conversation, knows what's in your wallet, and adds line, bar, pie or candlestick charts when
+  they help.
+- **Markets**: an explorer for the top coins by market cap, plus a page per coin with price and
+  market-cap history.
+- **Portfolio**: a wallet with gains and losses since purchase, a watchlist and saved prompts.
+- **News**: crypto headlines, filterable by coin.
+- **Accounts**: sign-up, login and email password reset.
 
-- React 18
-- Vite
-- Tailwind CSS
-- Axios for API calls
+| Dashboard | Wallet | Coin page |
+| --- | --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Wallet](docs/screenshots/wallet.png) | ![Bitcoin page](docs/screenshots/coin-details.png) |
 
-### Backend
+## Try the demo
 
-- Node.js with Express
-- MongoDB with Mongoose
-- JWT Authentication
-- RESTful API design
+The login page has an **Explore recruiter demo** button. It runs entirely in the browser with
+sample data, so no account, database or API keys are needed. In the demo, chat answers are
+prepared samples built from that data and are labelled as samples.
 
-### External APIs
+The frontend can also be deployed on its own as a demo-only site (see
+[Deployment](#deployment)).
 
-- Alpha Vantage (Financial News)
-- Twelve Data (Crypto Prices)
-- Google Gemini (chat functionality)
-- CoinGecko (market data)
+## How it works
 
-## 📋 Prerequisites
+```
+React (Vite) ──► Express API ──► MongoDB (users, chats, cached market data)
+                      ├──────────► Google Gemini (answers, chart specs, chat titles)
+                      ├──────────► CoinGecko (prices, history)
+                      └──────────► Alpha Vantage, RapidAPI (news)
+```
 
-- Node.js 20 or higher
-- MongoDB (local or Docker)
-- Docker (optional, for containerized deployment)
+- **Streaming**: the API sends Gemini's answer to the browser as server-sent events.
+- **Context**: each question is sent with the user's wallet, the last few messages of the chat,
+  and market data for the coins it mentions.
+- **Charts**: Gemini describes any chart it wants in a small JSON block. The server fills it with
+  real price data and the frontend draws it.
+- **Background refresh**: market data and news refresh hourly into MongoDB, so pages don't wait
+  on outside APIs.
+- **Security**: passwords are hashed with bcrypt. Sessions use httpOnly cookies. Logins and
+  sign-ups are rate-limited. Password-reset links are single-use and expire after an hour.
 
-## 🔧 Installation
+## Run it locally
 
-### Local Development
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/eppm27/CryptoChat.git
-   cd CryptoChat
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   cd backend && npm install
-   cd ../frontend && npm install
-   ```
-
-3. **Set up environment variables**
-
-   ```bash
-   cp backend/.env.example backend/.env
-   ```
-
-   Update `backend/.env` with your own database URL, secrets, and API keys.
-
-4. **Start MongoDB**
-
-   ```bash
-   docker run -d --name mongodb -p 27017:27017 mongo:6
-   ```
-
-5. **Run the application**
-
-   ```bash
-   # Backend
-   npm run start:backend
-
-   # Frontend (new terminal)
-   npm run start:frontend
-   ```
-
-## 🌐 Environment Variables
-
-Required API keys in `.env`:
-
-- MONGODB_URI
-- JWT_SECRET
-- GEMINI_API_KEY
-- ALPHA_VANTAGE_API_KEY
-- TWELVE_DATA_API_KEY
-
-See `backend/.env.example` for the complete configuration. For deployment, set `NODE_ENV=production` and `FRONTEND_URL` to the deployed frontend origin.
-
-## ✅ Quality checks
+You need Node.js 22 or later, and MongoDB (local or Docker).
 
 ```bash
-npm test
+git clone https://github.com/eppm27/CryptoChat.git
+cd CryptoChat
+npm install
+npm --prefix backend install
+npm --prefix frontend install
+
+cp backend/.env.example backend/.env    # then fill in your own values
+docker run -d --name mongodb -p 27017:27017 mongo:7
+
+npm run start:backend     # API on http://localhost:3000
+npm run start:frontend    # app on http://localhost:5173 (in a second terminal)
+```
+
+### Environment variables
+
+| Variable | Needed for |
+| --- | --- |
+| `MONGODB_URI`, `MONGODB_URI_CRYPTO` | Database (required) |
+| `JWT_SECRET` | Sessions (required) |
+| `FRONTEND_URL` | Allowed browser origin(s), comma-separated |
+| `GEMINI_API_KEY` | The AI chat |
+| `COINGECKO_API_KEY` | Market data |
+| `ALPHA_VANTAGE_API_KEY`, `RAPIDAPI_KEY` | News (Alpha Vantage, plus a RapidAPI news source) |
+| `ALPHA_VANTAGE_IND_KEY` | Technical indicators (RSI) |
+| `TWELVE_DATA_API_KEY` | The maintenance data refresh |
+| `EMAIL_LOGIN`, `EMAIL_PASSWORD` | Password-reset emails |
+| `ADMIN_TOKEN` | Optional. Turns on the `/api/update-data` maintenance routes |
+
+If a key is missing, the feature that needs it won't work, but the rest of the app still runs.
+The demo needs none of them.
+
+## Tests
+
+```bash
 npm run lint
+npm test          # backend (Jest + an in-memory MongoDB) and frontend (Vitest)
 npm run build
 ```
 
-## Project context
+The backend tests include sign-up and login through the real server and database model, chat
+memory, and the admin-only routes. GitHub Actions runs lint, tests and build on every push to
+`main` and every pull request.
 
-CryptoChat began as a UNSW COMP3900 team capstone project. This repository is maintained by Ellis Mon as a portfolio version of the application.
+## Deployment
 
-## 📱 Usage
+**Full app** (one service): the root `Dockerfile` builds the frontend and serves it from the
+Express API, so the app and its API share one address. `render.yaml` sets this up on Render.
+Add a MongoDB Atlas connection string and your API keys, then check that `/health` returns
+`{"status":"ok"}`.
 
-1. Register/Login to create an account, or choose **Explore recruiter demo** to use sample data without credentials
-2. Explore real-time cryptocurrency markets
-3. Use the AI-powered chat system
-4. Read the latest crypto news
-5. Manage your portfolio
+**Demo only** (no server): deploy the `frontend` folder to Vercel or any static host with
+`VITE_DEMO_ONLY=true` set at build time. The sample-data demo is then always on, and the
+sign-in, sign-up and password-reset screens are hidden. `frontend/vercel.json` sends every
+address to the app.
 
-## 🚀 Deployment
+## Background
 
-The root `Dockerfile` produces one deployable image containing the Express API and compiled React frontend. This keeps authentication and API requests on the same origin and requires one web service plus MongoDB Atlas.
+CryptoChat began as a team capstone project for COMP3900 at UNSW. This repository is Ellis Mon's
+portfolio version, which continues the project.
 
-### Render Blueprint
-
-1. Create a MongoDB Atlas cluster and obtain its connection string.
-2. Create a Render Blueprint from this repository using `render.yaml`.
-3. Set `MONGODB_URI` and `MONGODB_URI_CRYPTO` to the Atlas connection strings.
-4. Set `FRONTEND_URL` to the final Render URL, such as `https://cryptochat.onrender.com`.
-5. Add credentials for the live integrations you want enabled.
-6. Deploy and confirm `/health` returns `{ "status": "ok" }`.
-
-The recruiter demo remains usable when optional market, news, AI, and email credentials are not configured.
-
-### Portfolio checklist
-
-- Link directly to the deployed app and label it **Live demo**.
-- State that recruiter-demo data is intentionally simulated.
-- Include one dashboard screenshot and one AI-chat screenshot.
-- Describe it as a team capstone and state your own contributions precisely.
-- Never commit `.env`, Atlas credentials, email passwords, or API keys.
-
-## 🤝 Made by
-
-Created by Ellis Mon as a personal cryptocurrency trading and chat application.
-
----
-
-**Made with ❤️ using React, Node.js, and MongoDB**
+Crypto information in the app is educational, not financial advice.

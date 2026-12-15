@@ -183,7 +183,22 @@ export const Skeleton = ({ className, ...props }) => {
 };
 
 // Price Change Component
-export const PriceChange = ({ value, className, ...props }) => {
+export const PriceChange = ({ value: raw, className, ...props }) => {
+  // Missing or non-numeric data shows as a neutral dash instead of crashing the page.
+  const value = Number(raw);
+  if (raw === null || raw === undefined || raw === "" || !Number.isFinite(value)) {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center px-2 py-1 rounded-lg text-sm font-semibold text-neutral-500 bg-neutral-50",
+          className
+        )}
+        {...props}
+      >
+        —
+      </span>
+    );
+  }
   const isPositive = value > 0;
   const isNegative = value < 0;
 

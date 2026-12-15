@@ -29,17 +29,13 @@ const COLORS = [
 ];
 
 const ChatChart = React.memo(({ visualization }) => {
-  console.log("📊 ChatChart received visualization:", visualization);
 
-  if (!visualization || !visualization.dataPoints?.length) {
-    console.log("❌ ChatChart: No visualization or dataPoints");
-    return null;
-  }
+  // Line and candlestick data is a list of points; pie and bar data is { labels, datasets }.
+  const points = visualization?.dataPoints;
+  const hasData = Array.isArray(points) ? points.length > 0 : points?.labels?.length > 0;
+  if (!hasData) return null;
 
   const { type = "line", dataPoints } = visualization;
-  console.log("📊 Chart type:", type, "DataPoints count:", dataPoints.length);
-  console.log("📊 First few dataPoints:", dataPoints.slice(0, 3));
-  console.log("📊 Last few dataPoints:", dataPoints.slice(-3));
 
   // Handle different data formats based on chart type
   const prepareChartData = () => {
@@ -91,21 +87,12 @@ const ChatChart = React.memo(({ visualization }) => {
     if (processedData.length > 100) {
       const step = Math.ceil(processedData.length / 100);
       processedData = processedData.filter((_, index) => index % step === 0);
-      console.log(
-        "📊 Sampled data from",
-        dataPoints.length,
-        "to",
-        processedData.length,
-        "points"
-      );
     }
 
     return processedData;
   };
 
   const chartData = prepareChartData();
-  console.log("📊 Final chartData:", chartData.length, "points");
-  console.log("📊 Sample chartData:", chartData.slice(0, 2));
 
   // Calculate padding for Y-axis
   const getYAxisDomain = () => {

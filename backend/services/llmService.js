@@ -123,7 +123,29 @@ const SYSTEM_PROMPT =
   "\n• Use clear, professional language without excessive formatting" +
   "\n• Focus on practical insights that help users make informed decisions";
 
-exports.processQuery = async (userQuery, userWallet, streamCallback = null) => {
+// Earlier messages in the chat, oldest first, as plain text the model can read.
+// Charts' graph-data blocks are dropped and long answers are cut to keep the prompt small.
+const formatHistory = (history = []) =>
+  history
+    .filter((m) => m && m.content)
+    .map((m) => {
+      const text = String(m.content)
+        .replace(/```graph-data[\s\S]*?```/g, "")
+        .trim()
+        .slice(0, 600);
+      return `${m.role === "user" ? "User" : "Assistant"}: ${text}`;
+    })
+    .join("\n");
+
+exports.formatHistory = formatHistory;
+
+exports.processQuery = async (userQuery, userWallet, streamCallback = null, history = []) => {
+  // Recent conversation, so follow-ups like "what about Ethereum?" make sense.
+  const historyText = formatHistory(history);
+  const queryBlock = historyText
+    ? `Conversation so far (for context):\n${historyText}\n\nUser query: ${userQuery}`
+    : `User query: ${userQuery}`;
+
   // Determine if the query is general or coin-specific and extract coin symbols via the LLM
   let intentResult = { intent: "general", coins: [] };
 
@@ -133,7 +155,7 @@ exports.processQuery = async (userQuery, userWallet, streamCallback = null) => {
 1. Intent: "specific" (asks about particular coins) or "general" (market trends, concepts, strategies)
 2. Coins: List any mentioned cryptocurrency names, symbols, or tickers
 
-Query: "${userQuery}"
+${historyText ? `Recent conversation (for context):\n${historyText}\n\n` : ""}Query: "${userQuery}"
 
 Respond in JSON format only:
 {"intent": "specific|general", "coins": ["coin1", "coin2"]}`;
@@ -246,7 +268,7 @@ Respond in JSON format only:
         userQuery
       );
       // Simple fallback response without web search
-      const fallbackPrompt = `${SYSTEM_PROMPT}\n\nUser query: ${userQuery}\n\nNo current market data available. Provide expert cryptocurrency analysis based on your knowledge of:\n• Market fundamentals and historical trends\n• Technical analysis principles\n• Risk management strategies\n• Current industry developments\n\nFocus on educational content and general best practices for crypto investing and trading.`;
+      const fallbackPrompt = `${SYSTEM_PROMPT}\n\n${queryBlock}\n\nNo current market data available. Provide expert cryptocurrency analysis based on your knowledge of:\n• Market fundamentals and historical trends\n• Technical analysis principles\n• Risk management strategies\n• Current industry developments\n\nFocus on educational content and general best practices for crypto investing and trading.`;
 
       const result = await model.generateContentStream(fallbackPrompt);
       let searchText = "";
@@ -278,7 +300,7 @@ Respond in JSON format only:
       "[LLM] No specific coin data found – providing general response for:",
       userQuery
     );
-    const fallbackPrompt = `${SYSTEM_PROMPT}\n\nUser query: ${userQuery}\n\nThe requested cryptocurrency data is not currently available in our database. This could be due to:\n• The token being newly launched or delisted\n• Low trading volume or illiquid markets\n• API limitations or data sourcing issues\n\nProvide general information about the cryptocurrency if you know it, including:\n• Project overview and use case\n• Key features and technology\n• Market positioning and competitors\n• Potential risks and considerations\n\nIf it's an unknown token, explain how to research new cryptocurrencies safely.`;
+    const fallbackPrompt = `${SYSTEM_PROMPT}\n\n${queryBlock}\n\nThe requested cryptocurrency data is not currently available in our database. This could be due to:\n• The token being newly launched or delisted\n• Low trading volume or illiquid markets\n• API limitations or data sourcing issues\n\nProvide general information about the cryptocurrency if you know it, including:\n• Project overview and use case\n• Key features and technology\n• Market positioning and competitors\n• Potential risks and considerations\n\nIf it's an unknown token, explain how to research new cryptocurrencies safely.`;
 
     const result = await model.generateContentStream(fallbackPrompt);
     let searchText = "";
@@ -300,7 +322,7 @@ Respond in JSON format only:
   // Fallback 3: user asked a *general* question that is not crypto‑related
   const cryptoKeywords =
     /bitcoin|crypto|cryptocurrency|coin|blockchain|market|price/i;
-  if (intentResult.intent === "general" && !cryptoKeywords.test(userQuery)) {
+  if (intentResult.intent === "general" && !cryptoKeywords.test(`${userQuery}\n${historyText}`)) {
     console.log(
       "[LLM] General query without crypto keywords – providing general response for:",
       userQuery
@@ -380,7 +402,7 @@ Respond in JSON format only:
   }
 
   // Use Gemini streaming
-  const prompt = `${systemContext}\n\nUser query: ${userQuery}`;
+  const prompt = `${systemContext}\n\n${queryBlock}`;
   const result = await model.generateContentStream(prompt);
 
   let fullText = "";
