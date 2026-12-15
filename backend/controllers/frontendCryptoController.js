@@ -197,7 +197,7 @@ const getCryptoGraphData = async (req, res) => {
     );
     res.status(500).json({
       message: `Failed to fetch crypto graph data for '${cryptoId}'`,
-      error: error.message,
+      error: "Something went wrong. Please try again.",
       cryptoId: cryptoId,
     });
   }
@@ -260,7 +260,7 @@ const getCryptoChartSupport = async (req, res) => {
     console.error("Error fetching cryptos with chart support:", error);
     res.status(500).json({
       message: "Failed to fetch cryptocurrencies with chart support",
-      error: error.message,
+      error: "Something went wrong. Please try again.",
     });
   }
 };

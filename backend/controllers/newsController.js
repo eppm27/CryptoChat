@@ -18,7 +18,8 @@ const getLatestNews = async (req, res) => {
     const news = await query.limit(parsedLimit);
     res.json(news);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("newsController error:", error);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 
@@ -53,7 +54,8 @@ const getNewsByTicker = async (req, res) => {
 
     res.json(news);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("newsController error:", error);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 

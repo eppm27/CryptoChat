@@ -58,7 +58,7 @@ describe('News Controller', () => {
       await newsController.getLatestNews(req, res);
 
       expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({ error: errorMessage });
+      expect(res.json).toHaveBeenCalledWith({ error: "Something went wrong. Please try again." });
     });
   });
 
@@ -131,7 +131,7 @@ describe('News Controller', () => {
       await newsController.getNewsByTicker(req, res);
 
       expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({ error: errorMessage });
+      expect(res.json).toHaveBeenCalledWith({ error: "Something went wrong. Please try again." });
     });
   });
 });

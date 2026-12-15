@@ -34,7 +34,7 @@ const createChat = async (req, res) => {
     });
   } catch (error) {
     console.error("Error in createChat:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 
@@ -63,6 +63,14 @@ const addMessage = async (req, res) => {
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     });
+
+    // The last few messages before this one, oldest first, so the AI can follow the conversation
+    const history = (
+      await Message.find({ chat: req.params.chatId })
+        .sort({ createdAt: -1 })
+        .limit(6)
+        .lean()
+    ).reverse();
 
     // Save user message
     const userMessage = new Message({
@@ -111,7 +119,8 @@ const addMessage = async (req, res) => {
     const llmResponse = await llmService.processQuery(
       content,
       user.wallet,
-      streamHandler
+      streamHandler,
+      history
     );
 
     // Process visualizations after streaming is complete
@@ -246,7 +255,7 @@ const addMessage = async (req, res) => {
       res.write(
         `data: ${JSON.stringify({
           type: "error",
-          error: error.message || "An error occurred",
+          error: "Something went wrong. Please try again.",
         })}\n\n`
       );
 
@@ -266,7 +275,7 @@ const addMessage = async (req, res) => {
       // If we can't send as SSE, try normal error response
       if (!res.headersSent) {
         res.status(500).json({
-          error: error.message,
+          error: "Something went wrong. Please try again.",
           message: "issue with addMessage",
         });
       }
@@ -303,6 +312,14 @@ const streamMessage = async (req, res) => {
       Connection: "keep-alive",
       "X-Accel-Buffering": "no", // Important for Nginx proxying
     });
+
+    // The last few messages before this one, oldest first, so the AI can follow the conversation
+    const history = (
+      await Message.find({ chat: req.params.chatId })
+        .sort({ createdAt: -1 })
+        .limit(6)
+        .lean()
+    ).reverse();
 
     // Save user message
     const userMessage = new Message({
@@ -347,7 +364,8 @@ const streamMessage = async (req, res) => {
     const llmResponse = await llmService.processQuery(
       content,
       user.wallet,
-      streamHandler
+      streamHandler,
+      history
     );
 
     // Clear the ping interval
@@ -456,7 +474,7 @@ const streamMessage = async (req, res) => {
       res.write(
         `data: ${JSON.stringify({
           type: "error",
-          error: error.message || "An error occurred",
+          error: "Something went wrong. Please try again.",
         })}\n\n`
       );
 
@@ -476,7 +494,7 @@ const streamMessage = async (req, res) => {
       // If we can't send as SSE, try normal error response
       if (!res.headersSent) {
         res.status(500).json({
-          error: error.message,
+          error: "Something went wrong. Please try again.",
           message: "issue with streamMessage",
         });
       }
@@ -502,7 +520,8 @@ const deleteChat = async (req, res) => {
 
     res.sendStatus(204);
   } catch (error) {
-    res.status(500).json({ error: error.message + "issue with deleteChat" });
+    console.error("chatController error:", error);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 
@@ -525,7 +544,8 @@ const getAllChats = async (req, res) => {
     console.log("found cahts:", chats.length);
     res.status(200).json(chats);
   } catch (error) {
-    res.status(500).json({ error: error.message + "issue with getAllChats" });
+    console.error("chatController error:", error);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 
@@ -550,7 +570,7 @@ const getMessages = async (req, res) => {
     res.status(200).json({ messages });
   } catch (error) {
     console.error("Error in getMessages:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 

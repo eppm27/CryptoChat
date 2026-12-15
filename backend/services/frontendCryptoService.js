@@ -333,13 +333,6 @@ const initializeCryptoService = async () => {
   console.log("✅ Crypto service initialization complete");
 };
 
-// Set up periodic updates
-setInterval(updateCryptoInfoMongo, REFRESH_INTERVAL);
-
-// Initialize the service
-initializeCryptoService().catch((error) => {
-  console.error("❌ Error during crypto service initialization:", error);
-});
 
 const fetchCryptoGraphData = async (cryptoId, selectedPeriod = "7") => {
   try {
@@ -447,6 +440,8 @@ const fetchCryptoCandleData = async (cryptoId, selectedPeriod = "7") => {
 };
 
 module.exports = {
+  REFRESH_INTERVAL,
+  initializeCryptoService,
   fetchCryptoGraphData,
   fetchCryptoCandleData,
   updateCryptoInfoMongo,

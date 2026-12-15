@@ -17,7 +17,8 @@ import ChatChart from "../components/ChatChart";
 import promptList from "../components/PromptList";
 import { Button, Card, Skeleton, BottomSheet } from "../components/ui/index";
 import { cn } from "../utils/cn";
-import { isDemoMode } from "../demo/demoStore";
+import { isDemoMode, recordDemoMessages } from "../demo/demoStore";
+import { demoReply } from "../demo/demoChat";
 
 // Icons - moved outside component to prevent recreation
 const SendIcon = () => (
@@ -159,7 +160,7 @@ const MessageBubble = React.memo(
 
           <div
             className={cn(
-              "prose prose-sm max-w-none",
+              "chat-markdown max-w-none",
               isUser ? "prose-invert" : "",
               message.isError ? "text-danger-600" : ""
             )}
@@ -353,14 +354,44 @@ const ChatPage = () => {
         hasUserSentMessage.current = true;
 
         if (isDemoMode()) {
+          // Sample answer, revealed a few words at a time like the live stream.
+          const { content, visualization } = demoReply(textToSend);
+          const botMessageId = generateMessageId();
+          const words = content.split(/(\s+)/);
+          setActiveBotMessageId(botMessageId);
+          setIsStreaming(true);
           setMessages((prev) => [...prev, {
-            id: generateMessageId(),
-            content: "This recruiter demo uses sample data, so no live AI request was made. In the deployed application, CryptoChat streams a Gemini response and can use wallet context to explain market data. **This is educational information, not financial advice.**",
+            id: botMessageId,
+            content: "",
             role: "chatBot",
             isError: false,
             visualization: null,
             timestamp: new Date().toISOString(),
           }]);
+          for (let i = 0; i < words.length; i += 6) {
+            await new Promise((resolve) => setTimeout(resolve, 40));
+            const shown = words.slice(0, i + 6).join("");
+            setMessages((prev) => prev.map((m) => (m.id === botMessageId ? { ...m, content: shown } : m)));
+          }
+          setMessages((prev) => prev.map((m) => (
+            m.id === botMessageId
+              ? { ...m, content, visualization, isVisualization: Boolean(visualization) }
+              : m
+          )));
+          recordDemoMessages(
+            chatIdToUse,
+            { ...userMessage, _id: userMessage.id, createdAt: userMessage.timestamp },
+            {
+              _id: botMessageId,
+              role: "chatBot",
+              content,
+              visualization,
+              isVisualization: Boolean(visualization),
+              createdAt: new Date().toISOString(),
+            }
+          );
+          setIsStreaming(false);
+          setActiveBotMessageId(null);
           return;
         }
 

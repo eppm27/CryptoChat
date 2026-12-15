@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { loginUser } from "../services/userAPI";
 import { Button, Input, GlassCard } from "../components/ui/index";
-import { enableDemoMode } from "../demo/demoStore";
+import { DEMO_ONLY, enableDemoMode } from "../demo/demoStore";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
@@ -98,16 +98,45 @@ const LoginPage = () => {
             </div>
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-2">
-            Welcome Back
+            {DEMO_ONLY ? "CryptoChat" : "Welcome Back"}
           </h1>
           <p className="text-neutral-600 text-lg">
-            Sign in to{" "}
-            <span className="font-semibold text-primary-600">CryptoChat</span>
+            {DEMO_ONLY ? (
+              "An AI research assistant for crypto markets"
+            ) : (
+              <>
+                Sign in to{" "}
+                <span className="font-semibold text-primary-600">CryptoChat</span>
+              </>
+            )}
           </p>
         </div>
 
         {/* Login Form */}
         <GlassCard className="p-6 md:p-8">
+          {DEMO_ONLY ? (
+            <div className="space-y-5 text-center">
+              <p className="text-neutral-700">
+                Explore the dashboard, wallet, market pages, news and AI chat with sample data. No
+                account needed.
+              </p>
+              <Button type="button" size="lg" className="w-full" onClick={handleDemo}>
+                Enter the demo
+              </Button>
+              <p className="text-xs text-neutral-500">
+                This hosted copy runs without a server, so prices, news and AI answers are
+                samples. Sign-in, live data and live AI run in the full app:{" "}
+                <a
+                  href="https://github.com/eppm27/CryptoChat"
+                  className="font-medium text-primary-600 hover:text-primary-700"
+                >
+                  code on GitHub
+                </a>
+                .
+              </p>
+            </div>
+          ) : (
+          <>
           <form onSubmit={handleLogin} className="space-y-6">
             {error && (
               <div className="p-4 bg-danger-50 border border-danger-200 text-danger-700 rounded-xl text-sm animate-slide-down">
@@ -189,6 +218,8 @@ const LoginPage = () => {
               </Link>
             </p>
           </div>
+          </>
+          )}
         </GlassCard>
 
         {/* Footer */}

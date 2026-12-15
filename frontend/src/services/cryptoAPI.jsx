@@ -32,12 +32,28 @@ export const fetchCryptoDetailsDatabase = async (cryptos, type) => {
 
 export const fetchCryptoGraphData = async (cryptoId, selectedPeriod = "7") => {
   if (isDemoMode()) {
-    const days = Number(selectedPeriod) || 7;
-    const base = demoCryptos.find((crypto) => crypto.id === cryptoId)?.current_price || 100;
-    return Array.from({ length: Math.min(days, 30) }, (_, index) => ({
-      timestamp: new Date(Date.now() - (days - index) * 86400000).toISOString(),
-      price: base * (0.94 + index * 0.004 + Math.sin(index) * 0.012),
-    }));
+    // Sample series in the same shape the API returns (CoinGecko style):
+    // [time, value] pairs, plus [time, open, high, low, close] candles.
+    const days = Math.min(Number(selectedPeriod) || 7, 365);
+    const sample = demoCryptos.find((crypto) => crypto.id === cryptoId) || demoCryptos[0];
+    const points = Math.max(days, 7);
+    const step = (days * 86400000) / points;
+    const now = Date.now();
+    const priceAt = (i) =>
+      sample.current_price * (0.9 + (0.1 * i) / points + Math.sin(i * 0.9) * 0.015);
+    const priceData = Array.from({ length: points + 1 }, (_, i) => [
+      now - (points - i) * step,
+      i === points ? sample.current_price : priceAt(i),
+    ]);
+    const supply = sample.circulating_supply || sample.market_cap / sample.current_price;
+    return {
+      priceData,
+      marketCapData: priceData.map(([time, price]) => [time, price * supply]),
+      ohlcData: priceData.slice(1).map(([time, close], i) => {
+        const open = priceData[i][1];
+        return [time, open, Math.max(open, close) * 1.01, Math.min(open, close) * 0.99, close];
+      }),
+    };
   }
   try {
     const response = await axios.get(`/api/crypto/${cryptoId}/graph-details`, {

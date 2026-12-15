@@ -1,7 +1,7 @@
 {
   "name": "crypto-chat-project",
   "version": "1.0.0",
-  "description": "A full-stack cryptocurrency trading and chat application",
+  "description": "An AI research assistant for crypto markets",
   "main": "index.js",
   "scripts": {
     "test": "npm run test:backend && npm run test:frontend",

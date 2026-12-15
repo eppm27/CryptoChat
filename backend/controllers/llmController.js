@@ -64,7 +64,7 @@ exports.askLLM = async (req, res) => {
     } else {
       try {
         res.write(
-          `data: ${JSON.stringify({ type: "error", error: e.message })}\n\n`
+          `data: ${JSON.stringify({ type: "error", error: "Something went wrong. Please try again." })}\n\n`
         );
         res.end();
       } catch (finalErr) {
@@ -147,7 +147,7 @@ exports.chatLLM = async (req, res) => {
     } else {
       try {
         res.write(
-          `data: ${JSON.stringify({ type: "error", error: e.message })}\n\n`
+          `data: ${JSON.stringify({ type: "error", error: "Something went wrong. Please try again." })}\n\n`
         );
         res.end();
       } catch (finalErr) {

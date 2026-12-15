@@ -1,10 +1,11 @@
 import {
-  demoChats,
-  demoMessages,
+  createDemoChat,
+  demoChatList,
   demoUser,
   disableDemoMode,
   isDemoMode,
 } from "../demo/demoStore";
+import { demoConversation } from "../demo/demoChat";
 
 export const fetchUserData = async () => {
   if (isDemoMode()) return structuredClone(demoUser);
@@ -245,7 +246,7 @@ export const updateCryptoAmount = async (rowData, amount) => {
 };
 
 export const createChat = async (initialContent = "") => {
-  if (isDemoMode()) return { chat: { _id: "demo-new", title: initialContent || "New demo chat" } };
+  if (isDemoMode()) return { chat: createDemoChat(initialContent) };
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -258,7 +259,7 @@ export const createChat = async (initialContent = "") => {
 };
 
 export const getAllChats = async () => {
-  if (isDemoMode()) return structuredClone(demoChats);
+  if (isDemoMode()) return structuredClone(demoChatList());
   const response = await fetch("/api/chat", {
     method: "GET",
     headers: { "Content-Type": "application/json" },
@@ -270,7 +271,7 @@ export const getAllChats = async () => {
 };
 
 export const getChatMessages = async (chatId) => {
-  if (isDemoMode()) return { messages: structuredClone(demoMessages) };
+  if (isDemoMode()) return { messages: structuredClone(demoConversation(chatId)) };
   const response = await fetch(`/api/chat/${chatId}/messages`, {
     method: "GET",
     headers: { "Content-Type": "application/json" },

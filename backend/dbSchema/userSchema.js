@@ -77,11 +77,11 @@ const userSchema = new mongoose.Schema({
 });
 
 // Hash password
-userSchema.pre("save", async function (next) {
+// Mongoose 9 runs async hooks without a `next` callback: returning (or throwing) is enough.
+userSchema.pre("save", async function () {
   // Only run this if the password was modified
-  if (!this.isModified("password")) return next();
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 // Compare password for login

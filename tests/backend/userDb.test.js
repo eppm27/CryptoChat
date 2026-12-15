@@ -1,53 +1,7 @@
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+// Tests the real user model (not a copy), so schema hooks are exercised as the app runs them.
 const { MongoMemoryServer } = require("mongodb-memory-server");
-
-// User Schema
-const UserSchema = new mongoose.Schema({
-  firstName: {
-    type: String,
-    required: true,
-  },
-  lastName: {
-    type: String,
-    required: true,
-  },
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-    lowercase: true,
-  },
-  password: {
-    type: String,
-    required: true,
-  },
-  searchHistory: [
-    {
-      prompt: String,
-      response: String,
-    },
-  ],
-});
-
-// Add pre-save hook for password hashing
-UserSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
-  try {
-    this.password = await bcrypt.hash(this.password, 10);
-    next();
-  } catch (err) {
-    next(err);
-  }
-});
-
-// Add password comparison method
-UserSchema.methods.comparePassword = async function (candidatePassword) {
-  return bcrypt.compare(candidatePassword, this.password);
-};
-
-// Create model
-const User = mongoose.model("User", UserSchema);
+const { mongoose } = require("../../backend/config/db");
+const User = require("../../backend/dbSchema/userSchema");
 
 // Tests
 describe("User Database Tests", () => {

@@ -72,7 +72,8 @@ const updateAllData = async (req, res) => {
     }
     res.status(201).json({ message: "Crypto data saved successfully!" });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("APIController error:", error);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 
@@ -118,7 +119,8 @@ const updateData = async (req, res) => {
       updated,
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("APIController error:", error);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
 
