@@ -68,7 +68,7 @@ const login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
-    startSession(res, user._id);
+    startSession(res, user._id, { remember: req.body.remember === true });
 
     res.status(200).json({ message: "Login successful" });
   } catch (error) {

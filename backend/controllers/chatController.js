@@ -1,4 +1,5 @@
-const { Chat, Message } = require("../dbSchema/chatSchema");
+const mongoose = require("mongoose");
+const { Chat, Message, Report } = require("../dbSchema/chatSchema");
 const llmService = require("../services/llmService");
 const User = require("../dbSchema/userSchema");
 const graphService = require("../services/graphService");
@@ -557,7 +558,27 @@ const getMessages = async (req, res) => {
   }
 };
 
+// Report an AI answer as wrong or unhelpful. Saved for review; nothing is emailed.
+const reportMessage = async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const content = typeof req.body?.content === "string" ? req.body.content.trim() : "";
+    if (!mongoose.Types.ObjectId.isValid(chatId) || !content) {
+      return res.status(400).json({ message: "Choose an answer to report" });
+    }
+    const chat = await Chat.findOne({ _id: chatId, user: req.user._id });
+    if (!chat) return res.status(404).json({ message: "Chat not found" });
+
+    await Report.create({ user: req.user._id, chat: chat._id, content: content.slice(0, 8000) });
+    res.status(201).json({ message: "Thanks, the answer was reported" });
+  } catch (error) {
+    console.error("Error reporting message:", error);
+    res.status(500).json({ message: "Something went wrong. Please try again." });
+  }
+};
+
 module.exports = {
+  reportMessage,
   createChat,
   addMessage,
   deleteChat,

@@ -12,6 +12,8 @@ import { ExternalLink, BookmarkPlus, BookmarkMinus, Clock3 } from "lucide-react"
 import PropTypes from "prop-types";
 import { formatAUD } from "../utils/currency";
 import { demoNews, isDemoMode } from "../demo/demoStore";
+import { newsSentiment } from "../utils/sentiment";
+import { cn } from "../utils/cn";
 
 const CryptoGraph = lazy(() => import("../components/CryptoGraph.jsx"));
 const RSIGraph = lazy(() => import("../components/CryptoIndicatorGraph.jsx"));
@@ -145,6 +147,7 @@ const CryptoDetailsPage = () => {
   const [news, setNews] = useState([]);
   const [isCryptoLoading, setIsCryptoLoading] = useState(true);
   const [isNewsLoading, setIsNewsLoading] = useState(true);
+  const sentiment = useMemo(() => newsSentiment(news), [news]);
   const [error, setError] = useState(null);
   const [watchlistEntry, setWatchlistEntry] = useState(null);
   const [isTogglingWatchlist, setIsTogglingWatchlist] = useState(false);
@@ -505,12 +508,24 @@ const CryptoDetailsPage = () => {
                 </p>
               </div>
               <div className="rounded-2xl bg-neutral-50 p-4">
-                <p className="text-xs uppercase text-neutral-500">Sentiment</p>
-                <p className="text-lg font-semibold text-neutral-900">
-                  {Number.isFinite(cryptoData.sentiment_votes_up_percentage)
-                    ? `${cryptoData.sentiment_votes_up_percentage.toFixed(0)}% positive`
-                    : "N/A"}
+                <p className="text-xs uppercase text-neutral-500">News sentiment</p>
+                <p
+                  className={cn(
+                    "text-lg font-semibold",
+                    sentiment?.label === "Positive"
+                      ? "text-success-600"
+                      : sentiment?.label === "Negative"
+                        ? "text-danger-600"
+                        : "text-neutral-900"
+                  )}
+                >
+                  {isNewsLoading ? "…" : sentiment ? sentiment.label : "No recent news"}
                 </p>
+                {sentiment && !isNewsLoading && (
+                  <p className="text-xs text-neutral-500">
+                    From {sentiment.count} recent article{sentiment.count === 1 ? "" : "s"}
+                  </p>
+                )}
               </div>
             </div>
           </div>

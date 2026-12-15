@@ -7,6 +7,7 @@ import { DEMO_ONLY, enableDemoMode } from "../demo/demoStore";
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const LoginPage = () => {
     setLoading(true);
 
     try {
-      await loginUser({ email, password });
+      await loginUser({ email, password, remember });
       navigate("/dashboard");
     } catch (err) {
       setError(err.message);
@@ -170,6 +171,8 @@ const LoginPage = () => {
               <label className="flex items-center">
                 <input
                   type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
                   className="w-4 h-4 text-primary-600 bg-neutral-100 border-neutral-300 rounded focus:ring-primary-500 focus:ring-2"
                 />
                 <span className="ml-2 text-sm text-neutral-600">

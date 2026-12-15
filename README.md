@@ -46,11 +46,14 @@ React (Vite) ──► Express API ──► MongoDB (users, chats, cached marke
 - **Charts**: Gemini describes any chart it wants in a small JSON block. The server fills it with
   real price data and the frontend draws it.
 - **Background refresh**: market data and news refresh hourly into MongoDB, so pages don't wait
-  on outside APIs. All prices are in Australian dollars.
+  on outside APIs. All prices are in Australian dollars. Coin pages show news sentiment, the
+  average score of the coin's recent articles.
 - **Security**: passwords are hashed with bcrypt and never leave the server. Sessions use
-  httpOnly cookies and renew while you use the app. Logins and sign-ups are rate-limited, and
-  each account gets an hourly allowance of AI messages. Wallet and profile input is validated.
-  Password-reset links are single-use and expire after an hour.
+  httpOnly cookies and renew while you use the app; "Remember me" keeps you signed in for 30
+  days, otherwise the login ends when the browser closes. Logins and sign-ups are rate-limited,
+  and each account gets an hourly allowance of AI messages. Wallet and profile input is
+  validated. Password-reset links are single-use and expire after an hour.
+- **Reports**: the "!" on an AI answer saves it to a `reports` collection for review.
 
 ## Run it locally
 

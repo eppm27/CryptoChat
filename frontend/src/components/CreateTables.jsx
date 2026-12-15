@@ -1,11 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
 import { TableVirtuoso } from "react-virtuoso";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
@@ -23,7 +16,8 @@ import {
   AreaChart,
 } from "recharts";
 import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI";
-import { ArrowDropUp, ArrowDropDown, MoreVert } from "@mui/icons-material";
+import { formatAUD } from "../utils/currency";
+import { MoreVertical as MoreVert } from "lucide-react";
 import { message } from "antd";
 import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import GraphColour from "./GraphColour";
@@ -53,60 +47,49 @@ const watchlistColumns = [
   { label: "Last 7 Days", dataKey: "graphInfo", width: 140 },
 ];
 
+// Plain table parts for the virtualised desktop table (react-virtuoso renders them).
+// `sx` takes a flat style object, as the cells below use it.
+const TableCell = ({ align = "left", variant, style, sx, children, ...rest }) => {
+  const Tag = variant === "head" ? "th" : "td";
+  const { bgcolor, ...css } = sx || {};
+  return (
+    <Tag
+      {...rest}
+      style={{ textAlign: align, ...css, ...(bgcolor ? { backgroundColor: bgcolor } : {}), ...style }}
+      className={variant === "head" ? "border-b-2 border-blue-500/10 font-semibold" : undefined}
+    >
+      {children}
+    </Tag>
+  );
+};
+TableCell.propTypes = {
+  align: PropTypes.string,
+  variant: PropTypes.string,
+  style: PropTypes.object,
+  sx: PropTypes.object,
+  children: PropTypes.node,
+};
+
+const TableRow = (props) => (
+  <tr {...props} className="transition-colors duration-200 hover:bg-blue-500/5" />
+);
+
 const VirtuosoTableComponents = {
   Scroller: React.forwardRef((props, ref) => (
-    <TableContainer
-      component={Paper}
+    <div
       {...props}
       ref={ref}
-      sx={{
-        overflowX: "auto",
-        width: "100%",
-        backgroundColor: "rgba(255, 255, 255, 0.8)",
-        backdropFilter: "blur(10px)",
-        borderRadius: "12px",
-        border: "1px solid rgba(255, 255, 255, 0.2)",
-        boxShadow: "0 8px 32px rgba(0, 0, 0, 0.1)",
-      }}
+      className="w-full overflow-x-auto rounded-xl border border-white/20 bg-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.1)] backdrop-blur-md"
     />
   )),
   Table: (props) => (
-    <Table
-      {...props}
-      sx={{
-        borderCollapse: "separate",
-        tableLayout: "fixed",
-        "& .MuiTableRow-root:hover": {
-          backgroundColor: "rgba(59, 130, 246, 0.05)",
-          transform: "translateY(-1px)",
-          transition: "all 0.2s ease-in-out",
-        },
-      }}
-    />
+    <table {...props} className="w-full table-fixed border-separate border-spacing-0" />
   ),
   TableHead: React.forwardRef((props, ref) => (
-    <TableHead
-      {...props}
-      ref={ref}
-      sx={{
-        position: "sticky",
-        top: 0,
-        backgroundColor: "rgba(248, 250, 252, 0.95)",
-        backdropFilter: "blur(10px)",
-        zIndex: 2,
-        "& .MuiTableCell-root": {
-          borderBottom: "2px solid rgba(59, 130, 246, 0.1)",
-          fontWeight: 600,
-          fontSize: "0.875rem",
-          color: "rgb(55, 65, 81)",
-        },
-      }}
-    />
+    <thead {...props} ref={ref} className="sticky top-0 z-[2] bg-slate-50/95 backdrop-blur-md" />
   )),
   TableRow,
-  TableBody: React.forwardRef((props, ref) => (
-    <TableBody {...props} ref={ref} />
-  )),
+  TableBody: React.forwardRef((props, ref) => <tbody {...props} ref={ref} />),
 };
 
 VirtuosoTableComponents.Scroller.displayName = "VirtuosoScroller";
@@ -884,10 +867,7 @@ export default function CreateTable({
 
             const cryptoInfoPage = {
               name: crypto.name,
-              price: new Intl.NumberFormat("en-AU", {
-                style: "currency",
-                currency: "AUD",
-              }).format(crypto.current_price),
+              price: formatAUD(crypto.current_price, { cents: true }),
               change1h:
                 priceChange1h !== null && priceChange1h !== undefined
                   ? `${priceChange1h.toFixed(2)}%`
@@ -900,10 +880,7 @@ export default function CreateTable({
                 priceChange7d !== null && priceChange7d !== undefined
                   ? `${priceChange7d.toFixed(2)}%`
                   : "N/A",
-              marketCap: new Intl.NumberFormat("en-AU", {
-                style: "currency",
-                currency: "AUD",
-              }).format(crypto.market_cap),
+              marketCap: formatAUD(crypto.market_cap, { compact: true }),
               graphInfo: formattedData,
               action: "NA",
               userWatchlistInfo: cryptoBasicfullMatch,
@@ -997,7 +974,7 @@ export default function CreateTable({
 
       {/* Desktop View - Table Layout */}
       <div className="hidden lg:block">
-        <Paper style={{ height: tableHeight, width: "100%" }}>
+        <div style={{ height: tableHeight, width: "100%" }}>
           <TableVirtuoso
             data={tableData}
             components={VirtuosoTableComponents}
@@ -1018,7 +995,7 @@ export default function CreateTable({
               width: "100%",
             }}
           />
-        </Paper>
+        </div>
       </div>
 
       {deleteModal.showModal && (

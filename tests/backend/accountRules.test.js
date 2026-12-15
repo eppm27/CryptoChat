@@ -140,3 +140,43 @@ describe("hourly AI limit", () => {
     expect((await other.post("/api/chat").send({ content: "Hello" })).status).toBeLessThan(300);
   });
 });
+
+describe("remember me", () => {
+  const login = async (remember) => {
+    await signUp();
+    const res = await request(app)
+      .post("/auth/login")
+      .send({ email: `rules${counter}@example.com`, password: "longenough1", remember });
+    expect(res.status).toBe(200);
+    return res.headers["set-cookie"].join(";");
+  };
+
+  it("keeps a remembered login for weeks", async () => {
+    const cookie = await login(true);
+    const expires = new Date(/Expires=([^;]+)/i.exec(cookie)[1]);
+    expect(expires.getTime() - Date.now()).toBeGreaterThan(25 * 24 * 60 * 60 * 1000);
+  });
+
+  it("otherwise ends the login when the browser closes", async () => {
+    const cookie = await login(false);
+    expect(cookie).not.toMatch(/Expires=|Max-Age=/i);
+  });
+});
+
+describe("reporting an answer", () => {
+  it("saves a report for the chat's owner only", async () => {
+    const agent = await signUp();
+    const chat = await agent.post("/api/chat").send({ content: "Question" });
+    const chatId = chat.body.chat?._id || chat.body._id;
+
+    const ok = await agent.post(`/api/chat/${chatId}/report`).send({ content: "A wrong answer" });
+    expect(ok.status).toBe(201);
+    const { Report } = require("../../backend/dbSchema/chatSchema");
+    expect(await Report.countDocuments({ chat: chatId })).toBe(1);
+
+    const stranger = await signUp();
+    const denied = await stranger.post(`/api/chat/${chatId}/report`).send({ content: "x" });
+    expect(denied.status).toBe(404);
+    expect((await agent.post("/api/chat/not-an-id/report").send({ content: "x" })).status).toBe(400);
+  });
+});

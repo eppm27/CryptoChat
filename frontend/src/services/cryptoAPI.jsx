@@ -3,7 +3,10 @@ import { demoCryptos, isDemoMode } from "../demo/demoStore";
 
 export const fetchCryptoDetailsDatabase = async (cryptos, type) => {
   if (isDemoMode()) {
-    const requested = Array.isArray(cryptos) ? cryptos : String(cryptos || "").split(",");
+    // Accepts coin ids or watchlist entries ({ cryptoId }), like the real API.
+    const requested = (Array.isArray(cryptos) ? cryptos : String(cryptos || "").split(","))
+      .map((item) => (typeof item === "string" ? item : item?.cryptoId || item?.id))
+      .filter(Boolean);
     const matches = demoCryptos.filter((crypto) => requested.length === 0 || requested.includes(crypto.id));
     return ["details", "cryptoDetails"].includes(type)
       ? matches[0] || demoCryptos[0]

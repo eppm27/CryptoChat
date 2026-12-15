@@ -27,5 +27,6 @@ router.get("/", verifyToken, chatController.getAllChats);
 // Message routes
 router.post("/:chatId/messages", verifyToken, aiLimit, chatController.addMessage);
 router.get("/:chatId/messages/stream", verifyToken, aiLimit, chatController.streamMessage);
+router.post("/:chatId/report", verifyToken, chatController.reportMessage);
 
 module.exports = router;

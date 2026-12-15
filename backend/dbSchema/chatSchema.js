@@ -63,7 +63,16 @@ const messageDB = new mongoose.Schema({
 // Compound index for efficient chat message queries with sorting
 messageDB.index({ chat: 1, createdAt: 1 });
 
+// An AI answer someone flagged as wrong or unhelpful, for review.
+const reportDB = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  chat: { type: mongoose.Schema.Types.ObjectId, ref: "Chat", required: true },
+  content: { type: String, required: true, maxlength: 8000 },
+  createdAt: { type: Date, default: Date.now },
+});
+
 module.exports = {
   Chat: userDB.model("Chat", chatDB),
   Message: userDB.model("Message", messageDB),
+  Report: userDB.model("Report", reportDB),
 };
