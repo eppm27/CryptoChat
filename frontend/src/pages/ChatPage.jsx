@@ -11,6 +11,7 @@ import {
   createChat,
   getChatMessages,
   addPromptToSaved,
+  reportMessage,
   serverError,
 } from "../services/userAPI";
 import { message } from "antd";
@@ -88,7 +89,7 @@ const MicIcon = () => (
 
 // MessageBubble component - moved outside to prevent recreation
 const MessageBubble = React.memo(
-  ({ message, onSavePrompt, isStreaming, isThinking }) => {
+  ({ message, onSavePrompt, onReport, isStreaming, isThinking }) => {
     const isUser = message.role === "user";
     const isBot = message.role === "chatBot";
 
@@ -145,17 +146,18 @@ const MessageBubble = React.memo(
               <Button variant="ghost" size="sm" onClick={downloadResponse} aria-label="Download bot response" className="h-6 w-6 p-0">
                 ↓
               </Button>
-              <a
-                href={`mailto:cryptochat.it@gmail.com?subject=CryptoChat response report&body=${encodeURIComponent(message.content)}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  window.location.href = event.currentTarget.href;
-                }}
-                aria-label="Report bot message"
-                className="text-xs text-neutral-400 hover:text-danger-600"
+              {onReport && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onReport(message.content)}
+                aria-label="Report this answer"
+                title="Report this answer as wrong or unhelpful"
+                className="h-6 w-6 p-0 text-neutral-400 hover:text-danger-600"
               >
                 !
-              </a>
+              </Button>
+              )}
             </div>
           )}
 
@@ -550,6 +552,19 @@ const ChatPage = () => {
     }
   }, []);
 
+  const handleReport = useCallback(
+    async (content) => {
+      if (!currentChatId) return;
+      try {
+        const result = await reportMessage(currentChatId, content);
+        message.success(result.message || "Thanks, the answer was reported");
+      } catch (error) {
+        message.error(error.showToUser ? error.message : "Couldn't report the answer");
+      }
+    },
+    [currentChatId]
+  );
+
   // Memoized input handlers to prevent re-renders
   const handleInputChange = useCallback((e) => {
     setInput(e.target.value);
@@ -674,6 +689,7 @@ const ChatPage = () => {
                 key={message.id || message.timestamp}
                 message={message}
                 onSavePrompt={handleSavePrompt}
+                onReport={currentChatId ? handleReport : undefined}
                 isStreaming={Boolean(isActiveBotMessage && isStreaming)}
                 isThinking={Boolean(isActiveBotMessage && isLoading)}
               />

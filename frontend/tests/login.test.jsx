@@ -45,6 +45,7 @@ describe('LoginPage', () => {
       expect(loginMock).toHaveBeenCalledWith({
         email: 'test@example.com',
         password: 'password123',
+        remember: false,
       });
       expect(navigateMock).toHaveBeenCalledWith('/dashboard');
     });

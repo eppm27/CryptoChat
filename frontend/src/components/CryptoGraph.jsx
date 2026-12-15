@@ -1,19 +1,22 @@
-import React, { useEffect, useState } from "react";
-import { fetchCryptoGraphData } from "../services/cryptoAPI";
-import { message } from "antd";
-import Chart from "react-apexcharts";
-import { formatAUD } from "../utils/currency";
+import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-
-import { styled } from "@mui/material/styles";
-import Paper from "@mui/material/Paper";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup, {
-  toggleButtonGroupClasses,
-} from "@mui/material/ToggleButtonGroup";
-
-import { ChartCandlestick } from "lucide-react";
-import { ChartLine } from "lucide-react";
+import { message } from "antd";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  Brush,
+  CartesianGrid,
+  ComposedChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { ChartCandlestick, ChartLine } from "lucide-react";
+import { fetchCryptoGraphData } from "../services/cryptoAPI";
+import { formatAUD } from "../utils/currency";
+import { cn } from "../utils/cn";
 
 const periods = [
   { label: "24h", value: "1" },
@@ -22,6 +25,100 @@ const periods = [
   { label: "90d", value: "90" },
   { label: "Max", value: "365" },
 ];
+
+const UP = "#16a34a";
+const DOWN = "#dc2626";
+const LINE = "#2563eb";
+
+// A row of buttons where exactly one is selected.
+const ToggleGroup = ({ label, value, options, onChange }) => (
+  <div
+    role="group"
+    aria-label={label}
+    className="inline-flex flex-wrap gap-1 rounded-lg border border-neutral-200 bg-white p-1"
+  >
+    {options.map((option) => (
+      <button
+        key={option.value}
+        type="button"
+        aria-label={option.ariaLabel || option.label}
+        aria-pressed={value === option.value}
+        onClick={() => onChange(option.value)}
+        className={cn(
+          "flex items-center rounded-md px-3 py-1.5 text-xs font-medium uppercase tracking-wide transition-colors",
+          value === option.value
+            ? "bg-neutral-200 text-neutral-900"
+            : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
+        )}
+      >
+        {option.icon || option.label}
+      </button>
+    ))}
+  </div>
+);
+
+ToggleGroup.propTypes = {
+  label: PropTypes.string.isRequired,
+  value: PropTypes.string.isRequired,
+  options: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.string.isRequired,
+      label: PropTypes.string,
+      ariaLabel: PropTypes.string,
+      icon: PropTypes.node,
+    })
+  ).isRequired,
+  onChange: PropTypes.func.isRequired,
+};
+
+// One candle: the bar spans low→high; draw the wick there and the body from open to close.
+const Candle = ({ x, y, width, height, payload }) => {
+  if (!payload || !Number.isFinite(y) || !Number.isFinite(height)) return null;
+  const { open, close, high, low } = payload;
+  const color = close >= open ? UP : DOWN;
+  const range = high - low || 1;
+  const toY = (price) => y + ((high - price) / range) * height;
+  const bodyTop = toY(Math.max(open, close));
+  const bodyHeight = Math.max(1, Math.abs(toY(open) - toY(close)));
+  const centre = x + width / 2;
+  const bodyWidth = Math.max(2, width * 0.7);
+  return (
+    <g>
+      <line x1={centre} x2={centre} y1={y} y2={y + height} stroke={color} strokeWidth={1} />
+      <rect x={centre - bodyWidth / 2} y={bodyTop} width={bodyWidth} height={bodyHeight} fill={color} />
+    </g>
+  );
+};
+
+Candle.propTypes = {
+  x: PropTypes.number,
+  y: PropTypes.number,
+  width: PropTypes.number,
+  height: PropTypes.number,
+  payload: PropTypes.object,
+};
+
+const CandleTooltip = ({ active, payload }) => {
+  if (!active || !payload?.length) return null;
+  const candle = payload[0].payload;
+  const row = (name, value) => (
+    <div className="flex justify-between gap-4">
+      <span className="text-neutral-500">{name}</span>
+      <span className="font-medium">{formatAUD(value, { cents: true })}</span>
+    </div>
+  );
+  return (
+    <div className="rounded-md border border-neutral-200 bg-white p-2 text-xs shadow-sm">
+      <div className="mb-1 font-medium">{new Date(candle.time).toLocaleString("en-AU")}</div>
+      {row("Open", candle.open)}
+      {row("High", candle.high)}
+      {row("Low", candle.low)}
+      {row("Close", candle.close)}
+    </div>
+  );
+};
+
+CandleTooltip.propTypes = { active: PropTypes.bool, payload: PropTypes.array };
 
 const CryptoGraph = ({ cryptoId }) => {
   const [selectedPeriod, setSelectedPeriod] = useState("7");
@@ -52,17 +149,12 @@ const CryptoGraph = ({ cryptoId }) => {
           throw new Error(`No graph data available for ${cryptoId}`);
         }
 
-        setGraphDataCache((prev) => ({
-          ...prev,
-          [selectedPeriod]: graphData,
-        }));
+        setGraphDataCache((prev) => ({ ...prev, [selectedPeriod]: graphData }));
         setCurrentData(graphData);
       } catch (error) {
-        console.error(`❌ Error fetching graph data for ${cryptoId}:`, error);
+        console.error(`Error fetching graph data for ${cryptoId}:`, error);
         setError(error.message || "Failed to fetch crypto graph data");
-        message.error(
-          `Failed to load ${cryptoId} graph data: ${error.message}`
-        );
+        message.error(`Failed to load ${cryptoId} graph data: ${error.message}`);
       } finally {
         setIsLoading(false);
       }
@@ -72,361 +164,163 @@ const CryptoGraph = ({ cryptoId }) => {
   }, [cryptoId, graphDataCache, selectedPeriod]);
 
   useEffect(() => {
-    if (graphData === "marketCap") {
-      setGraphType("line");
-    }
+    if (graphData === "marketCap") setGraphType("line");
   }, [graphData]);
 
-  const getGraphOptions = () => {
-    const dataMap = {
-      price: currentData.priceData,
-      candlestick: currentData.ohlcData,
-      marketCap: currentData.marketCapData,
-    };
+  const isCandles = graphData === "price" && graphType === "candlestick";
 
-    let selectedData = [];
-
-    if (graphData === "price") {
-      selectedData =
-        graphType === "candlestick" ? dataMap["candlestick"] : dataMap["price"];
-
-      if (graphType === "candlestick") {
-        selectedData = selectedData.map(
-          ([timestamp, open, high, low, close]) => ({
-            x: new Date(timestamp),
-            y: [open, high, low, close],
-          })
-        );
-      }
-    } else if (graphData === "marketCap") {
-      selectedData = dataMap["marketCap"];
+  const series = useMemo(() => {
+    if (!currentData) return [];
+    if (isCandles) {
+      return (currentData.ohlcData || []).map(([time, open, high, low, close]) => ({
+        time,
+        open,
+        high,
+        low,
+        close,
+        range: [low, high],
+      }));
     }
+    const points = graphData === "marketCap" ? currentData.marketCapData : currentData.priceData;
+    return (points || []).map(([time, value]) => ({ time, value }));
+  }, [currentData, graphData, isCandles]);
 
-    return {
-      series: [
-        {
-          name: graphData,
-          data: selectedData,
-        },
-      ],
-      chart: {
-        stacked: false,
-        zoom: {
-          type: "x",
-          enabled: true,
-          autoScaleYaxis: true,
-        },
-        toolbar: {
-          autoSelected: "zoom",
-          tools: {
-            download: true,
-            selection: true,
-            zoom: true,
-            zoomin: true,
-            zoomout: true,
-            pan: true,
-            reset: true,
-          },
-        },
-      },
-      stroke: {
-        width: 1.5,
-        curve: "smooth",
-      },
-      dataLabels: {
-        enabled: false,
-      },
-      markers: {
-        size: 0,
-      },
-      title: {
-        text: `${graphData === "price" ? "Price" : "Market Cap"} Chart`,
-        align: "left",
-        style: {
-          fontSize: "14px",
-          fontWeight: "bold",
-          color: "#263238",
-        },
-      },
-      fill:
-        graphType === "line"
-          ? {
-              type: "gradient",
-              gradient: {
-                type: "vertical",
-                shadeIntensity: 1,
-                inverseColors: false,
-                opacityFrom: 0.5,
-                opacityTo: 0,
-                stops: [0, 90, 100],
-              },
-            }
-          : { type: "solid" },
-      yaxis: {
-        labels: {
-          formatter: function (val) {
-            if (val >= 1000000) {
-              return (val / 1000000).toFixed(1) + "M";
-            }
-            if (val >= 1000) {
-              return (val / 1000).toFixed(1) + "K";
-            }
-            return val.toFixed(2);
-          },
-          style: {
-            colors: "#6B7280",
-            fontSize: "12px",
-            fontFamily: "Arial, sans-serif",
-          },
-        },
-        title: {
-          text: graphData === "price" ? "Price (AUD)" : "Market Cap (AUD)",
-          style: {
-            color: "#6B7280",
-            fontSize: "12px",
-            fontFamily: "Arial, sans-serif",
-          },
-        },
-        tooltip: {
-          enabled: true,
-        },
-        axisBorder: {
-          show: true,
-          color: "#E5E7EB",
-          width: 1,
-          offsetX: 0,
-          offsetY: 0,
-        },
-        axisTicks: {
-          show: true,
-          color: "#E5E7EB",
-          width: 6,
-          offsetX: 0,
-          offsetY: 0,
-        },
-      },
-      xaxis: {
-        type: "datetime",
-        labels: {
-          style: {
-            colors: "#6B7280",
-            fontSize: "12px",
-            fontFamily: "Arial, sans-serif",
-          },
-        },
-        axisBorder: {
-          show: true,
-          color: "#E5E7EB",
-          height: 1,
-          width: "100%",
-          offsetX: 0,
-          offsetY: 0,
-        },
-        axisTicks: {
-          show: true,
-          color: "#E5E7EB",
-          height: 6,
-          offsetX: 0,
-          offsetY: 0,
-        },
-      },
-      tooltip: {
-        shared: false,
-        y: {
-          formatter: (val) =>
-            formatAUD(val, { cents: true }),
-        },
-        style: {
-          fontSize: "12px",
-          fontFamily: "Arial, sans-serif",
-        },
-      },
-      grid: {
-        borderColor: "#E5E7EB",
-        strokeDashArray: 4,
-        yaxis: {
-          lines: {
-            show: true,
-          },
-        },
-        xaxis: {
-          lines: {
-            show: true,
-          },
-        },
-      },
-    };
-  };
+  const formatTime = (time) =>
+    new Date(time).toLocaleString(
+      "en-AU",
+      selectedPeriod === "1" ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short" }
+    );
 
-  const handlegraphData = (event, newDataType) => {
-    setGraphData(newDataType);
-  };
+  const yAxis = (
+    <YAxis
+      domain={["auto", "auto"]}
+      tickFormatter={(value) => formatAUD(value, { compact: true })}
+      tick={{ fill: "#6b7280", fontSize: 12 }}
+      width={72}
+      axisLine={false}
+      tickLine={false}
+    />
+  );
+  const xAxis = (
+    <XAxis
+      dataKey="time"
+      type="number"
+      scale="time"
+      domain={["dataMin", "dataMax"]}
+      tickFormatter={formatTime}
+      tick={{ fill: "#6b7280", fontSize: 12 }}
+      minTickGap={32}
+    />
+  );
+  const brush = series.length > 20 && (
+    <Brush dataKey="time" height={24} stroke="#93c5fd" tickFormatter={formatTime} travellerWidth={8} />
+  );
 
-  const handlePeriodSelection = (event, newPeriod) => {
-    setSelectedPeriod(newPeriod);
-  };
-
-  const handleGraphType = (event, newType) => {
-    setGraphType(newType);
-  };
-
-  const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
-    [`& .${toggleButtonGroupClasses.grouped}`]: {
-      margin: theme.spacing(0.5),
-      border: 0,
-      borderRadius: theme.shape.borderRadius,
-      [`&.${toggleButtonGroupClasses.disabled}`]: {
-        border: 0,
-      },
-    },
-    [`& .${toggleButtonGroupClasses.middleButton},& .${toggleButtonGroupClasses.lastButton}`]:
-      {
-        marginLeft: -1,
-        borderLeft: "1px solid transparent",
-      },
-  }));
+  const title = graphData === "price" ? "Price (AUD)" : "Market Cap (AUD)";
 
   return (
-    <>
-      <div className="flex flex-col gap-2" data-testid="crypto-graph">
-        <div className="flex flex-row gap-4 justify-between">
-          <div>
-            <Paper
-              elevation={0}
-              sx={(theme) => ({
-                display: "inline-flex",
-                border: `1px solid ${theme.palette.divider}`,
-                flexWrap: "wrap",
-              })}
-            >
-              <StyledToggleButtonGroup
-                size="small"
-                value={graphData}
-                exclusive
-                onChange={handlegraphData}
-                aria-label="Graph Data Type"
-              >
-                <ToggleButton value="price" aria-label="Price graph">
-                  Price
-                </ToggleButton>
-                <ToggleButton value="marketCap" aria-label="Market Cap graph">
-                  Market Cap
-                </ToggleButton>
-              </StyledToggleButtonGroup>
-            </Paper>
-          </div>
-
-          <div>
-            <Paper
-              elevation={0}
-              sx={(theme) => ({
-                display: "inline-flex",
-                border: `1px solid ${theme.palette.divider}`,
-                flexWrap: "wrap",
-              })}
-            >
-              <StyledToggleButtonGroup
-                size="small"
-                value={graphType}
-                exclusive
-                onChange={handleGraphType}
-                aria-label="Graph Data Type"
-              >
-                <ToggleButton value="line" aria-label="line option">
-                  <ChartLine />
-                </ToggleButton>
-
-                {graphData === "price" && (
-                  <ToggleButton
-                    value="candlestick"
-                    aria-label="candlestick option"
-                  >
-                    <ChartCandlestick />
-                  </ToggleButton>
-                )}
-              </StyledToggleButtonGroup>
-            </Paper>
-          </div>
-        </div>
-
-        {isLoading ? (
-          <div className="flex items-center justify-center h-96 bg-gray-50 rounded-lg">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-              <p className="text-gray-600">Loading {cryptoId} chart data...</p>
-            </div>
-          </div>
-        ) : error ? (
-          <div className="flex items-center justify-center h-96 bg-red-50 rounded-lg border border-red-200">
-            <div className="text-center p-6">
-              <div className="text-red-500 mb-2">
-                <svg
-                  className="w-12 h-12 mx-auto"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-medium text-red-800 mb-2">
-                Chart Data Unavailable
-              </h3>
-              <p className="text-red-600 mb-4">{error}</p>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
-              >
-                Retry
-              </button>
-            </div>
-          </div>
-        ) : currentData ? (
-          <Chart
-            options={getGraphOptions()}
-            series={getGraphOptions().series}
-            type={graphType === "candlestick" ? "candlestick" : "area"}
-            height={350}
-          />
-        ) : (
-          <div className="flex items-center justify-center h-96 bg-gray-50 rounded-lg">
-            <p className="text-gray-600">
-              No chart data available for {cryptoId}
-            </p>
-          </div>
-        )}
-
-        <div className="text-right">
-          <Paper
-            elevation={0}
-            sx={(theme) => ({
-              display: "inline-flex",
-              border: `1px solid ${theme.palette.divider}`,
-              flexWrap: "wrap",
-            })}
-          >
-            <StyledToggleButtonGroup
-              size="small"
-              value={selectedPeriod}
-              exclusive
-              onChange={handlePeriodSelection}
-              aria-label="Graph Data Type"
-            >
-              {periods.map(({ label, value }) => (
-                <ToggleButton key={value} value={value} aria-label={label}>
-                  {label}
-                </ToggleButton>
-              ))}
-            </StyledToggleButtonGroup>
-          </Paper>
-        </div>
+    <div className="flex flex-col gap-2" data-testid="crypto-graph">
+      <div className="flex flex-row justify-between gap-4">
+        <ToggleGroup
+          label="Chart data"
+          value={graphData}
+          onChange={setGraphData}
+          options={[
+            { value: "price", label: "Price", ariaLabel: "Price graph" },
+            { value: "marketCap", label: "Market Cap", ariaLabel: "Market Cap graph" },
+          ]}
+        />
+        <ToggleGroup
+          label="Chart type"
+          value={graphType}
+          onChange={setGraphType}
+          options={[
+            { value: "line", ariaLabel: "line option", icon: <ChartLine className="h-5 w-5" /> },
+            ...(graphData === "price"
+              ? [{ value: "candlestick", ariaLabel: "candlestick option", icon: <ChartCandlestick className="h-5 w-5" /> }]
+              : []),
+          ]}
+        />
       </div>
-    </>
+
+      {isLoading ? (
+        <div className="flex h-96 items-center justify-center rounded-lg bg-gray-50">
+          <div className="text-center">
+            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-blue-500"></div>
+            <p className="text-gray-600">Loading {cryptoId} chart data...</p>
+          </div>
+        </div>
+      ) : error ? (
+        <div className="flex h-96 items-center justify-center rounded-lg border border-red-200 bg-red-50">
+          <div className="p-6 text-center">
+            <h3 className="mb-2 text-lg font-medium text-red-800">Chart Data Unavailable</h3>
+            <p className="mb-4 text-red-600">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="rounded bg-red-500 px-4 py-2 text-white transition-colors hover:bg-red-600"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      ) : series.length > 0 ? (
+        <div>
+          <p className="mb-2 text-sm font-semibold text-neutral-800">{title}</p>
+          <div className="h-[350px]">
+            <ResponsiveContainer width="100%" height="100%">
+              {isCandles ? (
+                <ComposedChart key={`${selectedPeriod}-candles`} data={series} margin={{ top: 5, right: 8, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="4 4" stroke="#e5e7eb" />
+                  {xAxis}
+                  {yAxis}
+                  <Tooltip content={<CandleTooltip />} />
+                  <Bar dataKey="range" shape={<Candle />} isAnimationActive={false} />
+                  {brush}
+                </ComposedChart>
+              ) : (
+                <AreaChart key={`${selectedPeriod}-${graphData}`} data={series} margin={{ top: 5, right: 8, left: 0, bottom: 5 }}>
+                  <defs>
+                    <linearGradient id="cryptoGraphFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={LINE} stopOpacity={0.35} />
+                      <stop offset="95%" stopColor={LINE} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="4 4" stroke="#e5e7eb" />
+                  {xAxis}
+                  {yAxis}
+                  <Tooltip
+                    labelFormatter={(time) => new Date(time).toLocaleString("en-AU")}
+                    formatter={(value) => [formatAUD(value, { cents: true }), title]}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    stroke={LINE}
+                    strokeWidth={1.5}
+                    fill="url(#cryptoGraphFill)"
+                    dot={false}
+                  />
+                  {brush}
+                </AreaChart>
+              )}
+            </ResponsiveContainer>
+          </div>
+        </div>
+      ) : (
+        <div className="flex h-96 items-center justify-center rounded-lg bg-gray-50">
+          <p className="text-gray-600">No chart data available for {cryptoId}</p>
+        </div>
+      )}
+
+      <div className="text-right">
+        <ToggleGroup
+          label="Time period"
+          value={selectedPeriod}
+          onChange={setSelectedPeriod}
+          options={periods}
+        />
+      </div>
+    </div>
   );
 };
 
@@ -435,6 +329,3 @@ export default CryptoGraph;
 CryptoGraph.propTypes = {
   cryptoId: PropTypes.string.isRequired,
 };
-
-// graph created with https://apexcharts.com/javascript-chart-demos/line-charts/zoomable-timeseries/
-// buttons created with https://mui.com/material-ui/react-toggle-button/

@@ -7,7 +7,7 @@ const getLatestNews = async (req, res) => {
     const offsetNumber = Number(offset);
 
     const parsedLimit = Number.isFinite(limitNumber)
-      ? Math.max(1, Math.floor(limitNumber))
+      ? Math.min(50, Math.max(1, Math.floor(limitNumber)))
       : 10;
     const parsedOffset = Number.isFinite(offsetNumber)
       ? Math.max(0, Math.floor(offsetNumber))
@@ -37,7 +37,7 @@ const getNewsByTicker = async (req, res) => {
     const offsetNumber = Number(offset);
 
     const parsedLimit = Number.isFinite(limitNumber)
-      ? Math.max(1, Math.floor(limitNumber))
+      ? Math.min(50, Math.max(1, Math.floor(limitNumber)))
       : 10;
     const parsedOffset = Number.isFinite(offsetNumber)
       ? Math.max(0, Math.floor(offsetNumber))

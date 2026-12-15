@@ -20,7 +20,7 @@ const verifyToken = (req, res, next) => {
 
   req.user = { _id: decoded.userId };
   if (cookieToken && Date.now() / 1000 - decoded.iat > RENEW_AFTER_SECONDS) {
-    startSession(res, decoded.userId);
+    startSession(res, decoded.userId, { remember: Boolean(decoded.rem) });
   }
   next();
 };

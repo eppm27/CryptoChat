@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DefaultImage from "../assets/default-pfp.png";
 import { fetchUserData, updateUserInfo } from "../services/userAPI";
 import { message } from "antd";
-import { Skeleton } from "@mui/material";
+import { Skeleton } from "../components/ui";
 
 const EditProfile = () => {
   const navigate = useNavigate();
@@ -55,7 +55,7 @@ const EditProfile = () => {
               Name
             </label>
             {isLoading ? (
-              <Skeleton variant="rectangular" width="100%" height={45} />
+              <Skeleton className="h-[45px] w-full" />
             ) : (
               <div className="flex flex-col gap-2">
                 <input
@@ -89,8 +89,8 @@ const EditProfile = () => {
         <div className="flex flex-col gap-3 w-full mt-4">
           {isLoading ? (
             <>
-              <Skeleton variant="rectangular" height={45} width="100%" />
-              <Skeleton variant="rectangular" height={45} width="100%" />
+              <Skeleton className="h-[45px] w-full" />
+              <Skeleton className="h-[45px] w-full" />
             </>
           ) : (
             <>

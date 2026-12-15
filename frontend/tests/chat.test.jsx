@@ -16,13 +16,15 @@ vi.mock("../src/services/userAPI", () => {
     getChatMessages: vi.fn(),
     deleteChat: vi.fn(),
     addPromptToSaved: vi.fn(),
+    reportMessage: vi.fn(),
+    serverError: vi.fn(),
     sendMessageToChat: vi.fn(),
   };
 });
 
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import ChatPage from "../src/pages/ChatPage";
 import "@testing-library/jest-dom";
 import * as userAPI from "../src/services/userAPI";
@@ -166,7 +168,7 @@ describe("ChatPage", () => {
     expect(message.success).toHaveBeenCalled();
   });
 
-  it("renders download, saveprompt, and report buttons after bot replies", async () => {
+  it("renders download and save buttons on the welcome message", async () => {
     render(
       <MemoryRouter>
         <ChatPage />
@@ -178,29 +180,31 @@ describe("ChatPage", () => {
 
     expect(screen.getByLabelText("Download bot response")).toBeInTheDocument();
     expect(screen.getByLabelText("Save prompt")).toBeInTheDocument();
-    expect(screen.getByLabelText("Report bot message")).toBeInTheDocument();
+    // Nothing to report until there is a saved chat
+    expect(screen.queryByLabelText("Report this answer")).not.toBeInTheDocument();
   });
 
-  it("opens email client when report button is clicked", async () => {
-    const originalHref = window.location.href;
-    delete window.location;
-    window.location = { href: "" };
+  it("reports an answer in a saved chat", async () => {
+    userAPI.getChatMessages.mockResolvedValue({
+      messages: [{ _id: "m1", role: "chatBot", content: "Bitcoin is a fruit.", createdAt: new Date().toISOString() }],
+    });
+    userAPI.reportMessage.mockResolvedValue({ message: "Thanks, the answer was reported" });
 
     render(
-      <MemoryRouter>
-        <ChatPage />
+      <MemoryRouter initialEntries={["/chat/chat123"]}>
+        <Routes>
+          <Route path="/chat/:chatId" element={<ChatPage />} />
+        </Routes>
       </MemoryRouter>
     );
 
+    const reportButton = await screen.findByLabelText("Report this answer");
+    fireEvent.click(reportButton);
+
     await waitFor(() => {
-      expect(screen.getByLabelText("Report bot message")).toBeInTheDocument();
+      expect(userAPI.reportMessage).toHaveBeenCalledWith("chat123", "Bitcoin is a fruit.");
+      expect(message.success).toHaveBeenCalledWith("Thanks, the answer was reported");
     });
-
-    fireEvent.click(screen.getByLabelText("Report bot message"));
-
-    expect(window.location.href).toMatch(/mailto:cryptochat\.it@gmail\.com/);
-
-    window.location = { href: originalHref };
   });
 
   it("downloads bot response when download button is clicked", async () => {

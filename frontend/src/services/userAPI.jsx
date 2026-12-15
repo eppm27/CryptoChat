@@ -254,6 +254,18 @@ export const serverError = async (response, fallback) => {
   return error;
 };
 
+export const reportMessage = async (chatId, content) => {
+  if (isDemoMode()) return { message: "Thanks, the answer was reported" };
+  const response = await fetch(`/api/chat/${chatId}/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ content }),
+  });
+  if (!response.ok) throw await serverError(response, "Couldn't report the answer");
+  return response.json();
+};
+
 export const createChat = async (initialContent = "") => {
   if (isDemoMode()) return { chat: createDemoChat(initialContent) };
   const response = await fetch("/api/chat", {
@@ -319,7 +331,7 @@ export const deleteChat = async (chatId) => {
   if (!response.ok) throw new Error("Failed to delete chat");
 };
 
-export const loginUser = async ({ email, password }) => {
+export const loginUser = async ({ email, password, remember = false }) => {
   try {
     const response = await fetch("/auth/login", {
       method: "POST",
@@ -327,7 +339,7 @@ export const loginUser = async ({ email, password }) => {
         "Content-Type": "application/json",
       },
       credentials: "include",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, remember }),
     });
 
     if (!response.ok) {
