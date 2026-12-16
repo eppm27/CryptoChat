@@ -107,7 +107,7 @@ describe("DashboardPage", () => {
     await waitFor(() => expect(screen.getByText(/Hi Tiffany/)).toBeInTheDocument());
 
     // Tiffany owns no coins, so the portfolio shows its empty state.
-    expect(screen.getByText("You don't own any coins yet.")).toBeInTheDocument();
+    expect(await screen.findByText("You don't own any coins yet.")).toBeInTheDocument();
   });
 
   it("lists owned coins with their value", async () => {

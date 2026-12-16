@@ -112,6 +112,8 @@ const DashboardPage = () => {
     );
   }
 
+  // An empty wallet has nothing to price, so it skips the loading state.
+  const ownsCoins = (userData?.wallet || []).some((entry) => entry?.cryptoId);
   const total = holdings.reduce((sum, h) => sum + h.value, 0);
   const today = holdings.reduce((sum, h) => sum + h.changeToday, 0);
   const demo = isDemoMode();
@@ -166,7 +168,7 @@ const DashboardPage = () => {
           {demo ? "Your demo portfolio" : "Your portfolio"}
         </h2>
 
-        {isLoading || holdingsLoading ? (
+        {isLoading || (holdingsLoading && ownsCoins) ? (
           <div className="space-y-3" aria-label="Loading your portfolio">
             <Skeleton className="h-14 w-56" />
             <Skeleton className="h-10 w-full" />
