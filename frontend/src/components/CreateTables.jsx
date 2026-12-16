@@ -206,9 +206,9 @@ const MobileCard = ({
               (walletItem) =>
                 walletItem.cryptoId === row.userWatchlistInfo?.cryptoId
             ) && (
-              <Badge variant="secondary" className="text-xs">
-                <Wallet className="w-3 h-3 mr-1" />
-              </Badge>
+              <span className="border border-rule px-1.5 text-xs text-muted" title="You own this coin">
+                Owned
+              </span>
             )}
         </div>
         <div className="relative" ref={dropdownRef}>
@@ -228,7 +228,7 @@ const MobileCard = ({
           {/* Desktop Dropdown */}
           {showDropdown && (
             <div className="absolute right-0 top-8 z-50 w-48 border border-neutral-300 bg-panel py-1">
-              {/* View Details */}
+              {/* View details */}
               <button
                 className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center"
                 onClick={(e) => {
@@ -238,10 +238,10 @@ const MobileCard = ({
                 }}
               >
                 <span className="mr-2">👁️</span>
-                View Details
+                View details
               </button>
 
-              {/* Start Chat (for watchlist items) */}
+              {/* Ask Bit (for watchlist items) */}
               {(inputTableType === "watchlistPage" ||
                 inputTableType === "watchlist") && (
                 <button
@@ -253,7 +253,7 @@ const MobileCard = ({
                   }}
                 >
                   <span className="mr-2">💬</span>
-                  Start Chat
+                  Ask Bit
                 </button>
               )}
 
@@ -273,11 +273,11 @@ const MobileCard = ({
                   }}
                 >
                   <span className="mr-2">✏️</span>
-                  Edit Item
+                  Edit
                 </button>
               )}
 
-              {/* Add to Wallet */}
+              {/* Add to wallet */}
               {(inputTableType === "watchlistPage" ||
                 inputTableType === "watchlist") &&
                 !userData?.wallet?.some(
@@ -293,7 +293,7 @@ const MobileCard = ({
                     }}
                   >
                     <Wallet className="w-4 h-4 mr-2" />
-                    Add to Wallet
+                    Add to wallet
                   </button>
                 )}
 
@@ -312,7 +312,7 @@ const MobileCard = ({
                     }}
                   >
                     <span className="mr-2">🗑️</span>
-                    Remove Item
+                    Remove
                   </button>
                 </>
               )}
@@ -413,7 +413,7 @@ const MobileCard = ({
         title={`${row.name || "Item"} Actions`}
       >
         <div className="space-y-3">
-          {/* View Details */}
+          {/* View details */}
           <Button
             variant="outline"
             className="w-full justify-start"
@@ -424,10 +424,10 @@ const MobileCard = ({
             }}
           >
             <span className="mr-2">👁️</span>
-            View Details
+            View details
           </Button>
 
-          {/* Start Chat (for watchlist items) */}
+          {/* Ask Bit (for watchlist items) */}
           {(inputTableType === "watchlistPage" ||
             inputTableType === "watchlist") && (
             <Button
@@ -440,7 +440,7 @@ const MobileCard = ({
               }}
             >
               <span className="mr-2">💬</span>
-              Start Chat
+              Ask Bit
             </Button>
           )}
 
@@ -461,7 +461,7 @@ const MobileCard = ({
               }}
             >
               <span className="mr-2">✏️</span>
-              Edit Item
+              Edit
             </Button>
           )}
 
@@ -479,11 +479,11 @@ const MobileCard = ({
               }}
             >
               <span className="mr-2">🗑️</span>
-              Remove Item
+              Remove
             </Button>
           )}
 
-          {/* Add to Wallet (for watchlist items) */}
+          {/* Add to wallet (for watchlist items) */}
           {(inputTableType === "watchlistPage" ||
             inputTableType === "watchlist") &&
             !userData?.wallet?.some(
@@ -501,7 +501,7 @@ const MobileCard = ({
                 }}
               >
                 <Wallet className="w-4 h-4 mr-2" />
-                Add to Wallet
+                Add to wallet
               </Button>
             )}
 
@@ -602,7 +602,7 @@ const handleCellClick = (column, row, navigate) => {
 };
 
 function rowContent(
-  _index,
+  rowIndex,
   row,
   inputTableType,
   navigate,
@@ -686,7 +686,7 @@ function rowContent(
                 <AreaChart data={row[column.dataKey]}>
                   <defs>
                     <linearGradient
-                      id={`tableGradient-${index}`}
+                      id={`tableGradient-${rowIndex}`}
                       x1="0"
                       y1="0"
                       x2="0"
@@ -729,7 +729,7 @@ function rowContent(
                     dataKey="price"
                     stroke={GraphColour(row[column.dataKey])}
                     strokeWidth={2}
-                    fill={`url(#tableGradient-${index})`}
+                    fill={`url(#tableGradient-${rowIndex})`}
                     dot={false}
                   />
                 </AreaChart>
@@ -761,7 +761,6 @@ function rowContent(
               }
               showIcon={true}
               className="font-normal"
-              className="font-semibold"
             />
           ) : column.dataKey === "name" ? (
             <div className="flex items-center gap-3">
@@ -774,9 +773,9 @@ function rowContent(
                   (walletItem) =>
                     walletItem.cryptoId === row.userWatchlistInfo?.cryptoId
                 ) && (
-                  <Badge variant="secondary" className="text-xs" title="You own this coin">
+                  <span className="border border-rule px-1.5 text-xs text-muted" title="You own this coin">
                     Owned
-                  </Badge>
+                  </span>
                 )}
             </div>
           ) : column.dataKey === "price" ? (
@@ -868,7 +867,7 @@ export default function CreateTable({
 
             const cryptoInfoPage = {
               name: crypto.name,
-              price: formatAUD(crypto.current_price, { cents: true }),
+              price: formatAUD(crypto.current_price),
               change1h:
                 priceChange1h !== null && priceChange1h !== undefined
                   ? `${priceChange1h.toFixed(2)}%`

@@ -43,10 +43,10 @@ describe('Watchlist Page', () => {
 
       // check button clicked action - add modal
       await fireEvent.click(addToWatchlistButton); //that it would trigger a modal then how do i check that?? 
-      expect(screen.getByRole('heading', { name: /Add to Watchlist/i })).to.exist;
-      expect(screen.getByText(/Search Cryptocurrency/i)).to.exist;
+      expect(screen.getByRole('heading', { name: /Add to your watchlist/i })).to.exist;
+      expect(screen.getByText(/Search coins/i)).to.exist;
       const cancelButton = screen.getByRole('button', { name: /Cancel/i }); 
-      const saveButton = screen.getByRole('button', { name: /Add to Watchlist/i });
+      const saveButton = screen.getByRole('button', { name: /Add to your watchlist/i });
       expect(cancelButton).toBeDefined();
       expect(saveButton).toBeDefined();
 
@@ -108,10 +108,10 @@ describe('Watchlist Page', () => {
 
       // click on add button
       await fireEvent.click(addButton);
-      expect(screen.getByRole('heading', { name: /Add to Watchlist/i })).toBeDefined(); // triggers modal
-      expect(screen.getByText(/Search Cryptocurrency/i)).toBeDefined();
+      expect(screen.getByRole('heading', { name: /Add to your watchlist/i })).toBeDefined(); // triggers modal
+      expect(screen.getByText(/Search coins/i)).toBeDefined();
       const cancelButton = screen.getByRole('button', { name: /Cancel/i }); 
-      const saveButton = screen.getByRole('button', { name: /Add to Watchlist/i });
+      const saveButton = screen.getByRole('button', { name: /Add to your watchlist/i });
       expect(cancelButton).toBeDefined();
       expect(saveButton).toBeDefined();
     });

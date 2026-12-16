@@ -44,7 +44,7 @@ describe("ChatListPage", () => {
 
     renderWithHistory();
 
-    expect(screen.getByText("Start New Chat")).toBeInTheDocument();
+    expect(screen.getByText("New chat")).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText("Chat 1")).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe("ChatListPage", () => {
   it("starts a new chat when the button is clicked", async () => {
     const history = renderWithHistory();
 
-    fireEvent.click(screen.getByText("Start New Chat"));
+    fireEvent.click(screen.getByText("New chat"));
 
     await waitFor(() => {
       expect(history.location.pathname).toBe("/chat/new");
@@ -117,7 +117,7 @@ describe("ChatListPage", () => {
       expect(screen.getByText("Chat 1")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getAllByTitle("Delete Chat")[0]);
+    fireEvent.click(screen.getAllByTitle("Delete chat")[0]);
     fireEvent.click(screen.getAllByRole("button", { name: /delete/i }).at(-1));
 
     await waitFor(() => {

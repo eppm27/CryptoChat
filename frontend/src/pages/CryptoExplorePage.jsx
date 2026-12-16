@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI";
 import { Button, Input, Skeleton, PriceChange, BitMessage } from "../components/ui/index";
 import PageHeader from "../components/PageHeader";
-import { cn } from "../utils/cn";
 import { formatAUD } from "../utils/currency";
 
 function CryptoExplorePage() {
@@ -12,7 +11,6 @@ function CryptoExplorePage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("market_cap");
   const [sortOrder, setSortOrder] = useState("desc");
-  const [selectedCategory, setSelectedCategory] = useState("all");
   const [itemsToShow, setItemsToShow] = useState(20);
   const navigate = useNavigate();
 
@@ -34,9 +32,6 @@ function CryptoExplorePage() {
     fetchData();
   }, []);
 
-  // Categories for filtering
-  const categories = ["all", "top-10", "top-50", "gainers", "losers"];
-
   // Filtered and sorted crypto data
   const filteredAndSortedData = useMemo(() => {
     let filtered = cryptoData.filter((crypto) => {
@@ -45,19 +40,7 @@ function CryptoExplorePage() {
         crypto.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         crypto.symbol?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      // Category filter
-      let matchesCategory = true;
-      if (selectedCategory === "top-10") {
-        matchesCategory = crypto.market_cap_rank <= 10;
-      } else if (selectedCategory === "top-50") {
-        matchesCategory = crypto.market_cap_rank <= 50;
-      } else if (selectedCategory === "gainers") {
-        matchesCategory = crypto.price_change_percentage_24h_in_currency > 0;
-      } else if (selectedCategory === "losers") {
-        matchesCategory = crypto.price_change_percentage_24h_in_currency < 0;
-      }
-
-      return matchesSearch && matchesCategory;
+      return matchesSearch;
     });
 
     // Sort data
@@ -94,7 +77,6 @@ function CryptoExplorePage() {
   }, [
     cryptoData,
     searchTerm,
-    selectedCategory,
     sortBy,
     sortOrder,
     itemsToShow,
@@ -114,14 +96,14 @@ function CryptoExplorePage() {
 
   return (
     <div className="px-4 pb-16 pt-10 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-[720px]">
         <PageHeader
           title="Coins"
           purpose="Every coin we track, in Australian dollars. Pick one to see its chart and a plain summary."
           section="coins"
         />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex items-end gap-3">
           <div className="flex-1">
             <Input
               label="Search"
@@ -144,7 +126,7 @@ function CryptoExplorePage() {
                 setSortBy(by);
                 setSortOrder(order);
               }}
-              className="min-h-[46px] w-full border border-neutral-300 bg-screen px-3 text-cream focus:border-amber focus:outline-none sm:w-auto"
+              className="min-h-[46px] max-w-[11rem] border border-neutral-300 bg-screen px-2 text-cream focus:border-amber focus:outline-none sm:px-3"
             >
               {Object.entries(SORTS).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -155,27 +137,8 @@ function CryptoExplorePage() {
           </div>
         </div>
 
-        <div className="no-scrollbar mt-4 flex gap-x-5 overflow-x-auto" role="group" aria-label="Category">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              aria-pressed={selectedCategory === category}
-              className={cn(
-                "min-h-[40px] whitespace-nowrap text-sm capitalize",
-                selectedCategory === category
-                  ? "text-cream shadow-[inset_0_-2px_0_#FFB000]"
-                  : "text-muted hover:text-cream"
-              )}
-              onClick={() => setSelectedCategory(category)}
-            >
-              {category.replace("-", " ")}
-            </button>
-          ))}
-        </div>
-
         {isLoading ? (
-          <div className="mt-4 space-y-3" aria-label="Loading coins">
+          <div className="mt-6 space-y-3" aria-label="Loading coins">
             {Array.from({ length: 6 }).map((_, index) => (
               <Skeleton key={index} className="h-14 w-full" />
             ))}
@@ -184,13 +147,12 @@ function CryptoExplorePage() {
           <BitMessage
             mood="empty"
             title="No coins found"
-            className="mt-4 border-y border-rule"
+            className="mt-6 border-y border-rule"
             action={
               <Button
                 variant="outline"
                 onClick={() => {
                   setSearchTerm("");
-                  setSelectedCategory("all");
                 }}
               >
                 Clear search
@@ -200,7 +162,7 @@ function CryptoExplorePage() {
             Try a different name, or clear the search.
           </BitMessage>
         ) : (
-          <ul className="mt-4 border-t border-rule">
+          <ul className="mt-6 border-t border-rule">
             {filteredAndSortedData.map((crypto) => (
               <li key={crypto.id} className="border-b border-rule">
                 <button

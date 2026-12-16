@@ -33,6 +33,24 @@ const welcomeText = (_, el) => el?.tagName === "P" && /hello! i'm bit/i.test(el.
 import * as userAPI from "../src/services/userAPI";
 import { message } from "antd";
 
+
+// A saved chat with one question and one answer, so the answer has its actions.
+const renderSavedChat = () => {
+  userAPI.getChatMessages.mockResolvedValue({
+    messages: [
+      { _id: "q1", role: "user", content: "What is Solana?", createdAt: new Date().toISOString() },
+      { _id: "a1", role: "chatBot", content: "Solana is a fast blockchain.", createdAt: new Date().toISOString() },
+    ],
+  });
+  render(
+    <MemoryRouter initialEntries={["/chat/chat123"]}>
+      <Routes>
+        <Route path="/chat/:chatId" element={<ChatPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
+};
+
 describe("ChatPage", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -127,42 +145,14 @@ describe("ChatPage", () => {
     expect(screen.getAllByRole("button").length).toBeGreaterThanOrEqual(3);
   });
 
-  it("shows save prompt success toast if last user message exists", async () => {
+  it("saves the question from a chat answer", async () => {
     userAPI.addPromptToSaved.mockResolvedValue({
       message: "Prompt saved successfully",
     });
 
-    render(
-      <MemoryRouter>
-        <ChatPage />
-      </MemoryRouter>
-    );
+    renderSavedChat();
 
-    await waitFor(() => {
-      expect(
-        screen.getByText(welcomeText)
-      ).toBeInTheDocument();
-    });
-
-    fireEvent.change(screen.getByPlaceholderText(/ask me anything/i), {
-      target: { value: "What is Solana?" },
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /send/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText("What is Solana?")).toBeInTheDocument();
-    });
-
-    const saveButtons = screen.getAllByText((content, element) => {
-      return (
-        element.tagName.toLowerCase() === "button" &&
-        element.getAttribute("aria-label") === "Save prompt"
-      );
-    });
-
-    expect(saveButtons.length).toBeGreaterThan(0);
-    fireEvent.click(saveButtons[0]);
+    fireEvent.click(await screen.findByLabelText("Save prompt"));
 
     await waitFor(() => {
       expect(userAPI.addPromptToSaved).toHaveBeenCalled();
@@ -171,19 +161,16 @@ describe("ChatPage", () => {
     expect(message.success).toHaveBeenCalled();
   });
 
-  it("renders download and save buttons on the welcome message", async () => {
+  it("shows no actions under Bit's greeting", async () => {
     render(
       <MemoryRouter>
         <ChatPage />
       </MemoryRouter>
     );
 
-    const welcome = await screen.findByText(welcomeText);
-    expect(welcome).toBeInTheDocument();
-
-    expect(screen.getByLabelText("Download bot response")).toBeInTheDocument();
-    expect(screen.getByLabelText("Save prompt")).toBeInTheDocument();
-    // Nothing to report until there is a saved chat
+    expect(await screen.findByText(welcomeText)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Download bot response")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Save prompt")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Report this answer")).not.toBeInTheDocument();
   });
 
@@ -221,11 +208,7 @@ describe("ChatPage", () => {
     const appendChildSpy = vi.spyOn(document.body, "appendChild");
     const removeChildSpy = vi.spyOn(document.body, "removeChild");
 
-    render(
-      <MemoryRouter>
-        <ChatPage />
-      </MemoryRouter>
-    );
+    renderSavedChat();
 
     const button = await screen.findByLabelText("Download bot response");
 

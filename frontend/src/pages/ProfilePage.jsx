@@ -35,7 +35,7 @@ const ProfilePage = () => {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 px-6 pb-16 pt-10" aria-label="Loading your profile">
+      <div className="mx-auto max-w-[720px] space-y-4 px-6 pb-16 pt-10" aria-label="Loading your profile">
         <Skeleton className="h-20 w-20" />
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-5 w-48" />
@@ -51,7 +51,7 @@ const ProfilePage = () => {
     "flex min-h-[56px] w-full items-center justify-between gap-4 border-b border-rule text-left hover:text-amber";
 
   return (
-    <div className="mx-auto max-w-xl px-6 pb-16 pt-10">
+    <div className="mx-auto max-w-[720px] px-6 pb-16 pt-10">
       <div className="flex items-center gap-5">
         {userData?.profileImage ? (
           <img src={userData.profileImage} alt="" className="h-20 w-20 object-cover" />
@@ -77,11 +77,11 @@ const ProfilePage = () => {
 
       <section aria-labelledby="settings-heading" className="mt-10">
         <h2 id="settings-heading" className="mb-1 text-sm font-medium text-muted">
-          Account Settings
+          Account
         </h2>
         <div className="border-t border-rule">
           <button type="button" className={row} onClick={() => navigate("/editProfile")}>
-            <span>Edit Profile</span>
+            <span>Edit profile</span>
             <span className="text-muted" aria-hidden="true">
               ›
             </span>
@@ -93,7 +93,7 @@ const ProfilePage = () => {
             </span>
           </Link>
           <button type="button" className={row} onClick={() => setShowLogoutConfirm(true)}>
-            <span className="text-down">Sign Out</span>
+            <span className="text-down">Sign out</span>
           </button>
         </div>
       </section>
@@ -123,7 +123,7 @@ const ProfilePage = () => {
                 Cancel
               </Button>
               <Button variant="danger" className="flex-1" onClick={handleLogout}>
-                Sign Out
+                Sign out
               </Button>
             </div>
           </div>

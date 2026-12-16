@@ -440,13 +440,13 @@ const CryptoDetailsPage = () => {
   const summary = [firstSentence, movement].filter(Boolean).join(" ") + owned;
 
   const linkClass =
-    "inline-flex min-h-[36px] items-center gap-1.5 border border-rule px-3 text-sm text-cream hover:border-amber hover:text-amber";
+    "inline-flex min-h-[44px] items-center gap-1.5 border border-neutral-300 px-3 text-sm text-cream hover:border-amber hover:text-amber";
   const subHeading = "mb-3 text-sm font-medium text-muted";
 
   return (
-    <div className="mx-auto max-w-[720px] px-6 pb-16 pt-8">
-      <p className="mb-6 text-sm">
-        <Link to="/cryptos" className="text-muted underline decoration-rule underline-offset-4 hover:text-cream">
+    <div className="mx-auto max-w-[720px] px-4 pb-16 pt-6 sm:px-6">
+      <p className="mb-3 text-sm">
+        <Link to="/cryptos" className="inline-flex min-h-[44px] items-center text-muted underline decoration-rule underline-offset-4 hover:text-cream">
           All coins
         </Link>
       </p>
@@ -483,13 +483,15 @@ const CryptoDetailsPage = () => {
         </p>
       )}
 
-      <section aria-label={`${cryptoData.name} price chart`} className="mt-8">
+      {/* On phones the buttons come before the chart, so they're on the first screen. */}
+      <div className="flex flex-col">
+      <section aria-label={`${cryptoData.name} price chart`} className="order-2 mt-8 sm:order-1">
         <Suspense fallback={<ChartLoading />}>
           <CryptoGraph cryptoId={cryptoId} />
         </Suspense>
       </section>
 
-      <div className="mt-7 flex flex-wrap gap-3">
+      <div className="order-1 mt-6 flex flex-wrap gap-3 sm:order-2 sm:mt-7">
         <Button
           size="lg"
           onClick={() =>
@@ -508,6 +510,7 @@ const CryptoDetailsPage = () => {
         >
           {inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
         </Button>
+      </div>
       </div>
 
       <details className="group mt-12 border-y border-rule">
@@ -601,13 +604,15 @@ const CryptoDetailsPage = () => {
               <ul className="divide-y divide-rule border-y border-rule">
                 {news.map((article) => (
                   <li key={article._id || article.url}>
-                    <a
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/news block py-3"
-                    >
-                      <h3 className="text-cream group-hover/news:text-amber">{article.title}</h3>
+                    {/* Sample stories in the demo have no article to open, so they aren't links. */}
+                    {React.createElement(
+                      article.url ? "a" : "div",
+                      {
+                        ...(article.url ? { href: article.url, target: "_blank", rel: "noopener noreferrer" } : {}),
+                        className: "group/news block py-3",
+                      },
+                      <>
+                      <h3 className={article.url ? "text-cream group-hover/news:text-amber" : "text-cream"}>{article.title}</h3>
                       <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
                         <span>{article.source || "Unknown source"}</span>
                         {article.published_at && (
@@ -617,7 +622,8 @@ const CryptoDetailsPage = () => {
                           </span>
                         )}
                       </p>
-                    </a>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>

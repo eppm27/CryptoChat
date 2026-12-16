@@ -19,9 +19,9 @@ describe("ForgotPasswordPage", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Forgot Your Password?")).toBeInTheDocument();
+    expect(screen.getByText("Forgot your password? We'll email you a link.")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
-    expect(screen.getByText("Reset Password")).toBeInTheDocument();
+    expect(screen.getByText("Send reset link")).toBeInTheDocument();
   });
 
   it("displays an error message when the email field is empty", async () => {
@@ -31,7 +31,7 @@ describe("ForgotPasswordPage", () => {
       </MemoryRouter>
     );
 
-    const resetButton = screen.getByText("Reset Password");
+    const resetButton = screen.getByText("Send reset link");
     fireEvent.click(resetButton);
 
     expect(await screen.findByText("Please enter your email")).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe("ForgotPasswordPage", () => {
     );
 
     const emailInput = screen.getByPlaceholderText("Enter your email");
-    const resetButton = screen.getByText("Reset Password");
+    const resetButton = screen.getByText("Send reset link");
 
     fireEvent.change(emailInput, { target: { value: "test@example.com" } });
     fireEvent.click(resetButton);
@@ -75,7 +75,7 @@ describe("ForgotPasswordPage", () => {
     );
 
     const emailInput = screen.getByPlaceholderText("Enter your email");
-    const resetButton = screen.getByText("Reset Password");
+    const resetButton = screen.getByText("Send reset link");
 
     fireEvent.change(emailInput, { target: { value: "test@example.com" } });
     fireEvent.click(resetButton);

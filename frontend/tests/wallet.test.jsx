@@ -33,21 +33,21 @@ describe('Wallet Page', () => {
     await waitFor(async () => {
       screen.debug(); 
       
-      expect(screen.getByText("My Crypto Wallet")).to.exist; // title
+      expect(screen.getByRole("heading", { level: 1, name: "Wallet" })).to.exist; // title
 
       // empty page interface 
       expect(screen.getByText("Your wallet is empty")).to.exist; 
-      const addToWalletButton = screen.getByRole('button', { name: /Add Your First Crypto/i }); // checks if button exists
+      const addToWalletButton = screen.getByRole('button', { name: /Add your first coin/i }); // checks if button exists
       expect(addToWalletButton).toBeInTheDocument();
 
       // check button clicked action - add modal
       await fireEvent.click(addToWalletButton);
     
       const modal = screen.getByTestId('add-modal');
-      expect(within(modal).getByText(/Add Crypto to Wallet/i)).to.exist;
+      expect(within(modal).getByText(/Add a coin to your wallet/i)).to.exist;
       
-      expect(screen.getByText(/Search Cryptocurrency/i)).to.exist;
-      expect(screen.getByPlaceholderText(/Search Bitcoin/i)).toBeInTheDocument();
+      expect(screen.getByText(/Search coins/i)).to.exist;
+      expect(screen.getByPlaceholderText(/Bitcoin, ETH, Solana/i)).toBeInTheDocument();
       const cancelButton = screen.getByRole('button', { name: /Cancel/i }); 
       expect(cancelButton).toBeInTheDocument();
 
@@ -78,13 +78,13 @@ describe('Wallet Page', () => {
     await waitFor(async () => {
       screen.debug(); 
       
-      expect(screen.getByText("My Crypto Wallet")).to.exist; // title
+      expect(screen.getByRole("heading", { level: 1, name: "Wallet" })).to.exist; // title
 
       // page interface 
-      const addToWalletButton = screen.getAllByRole('button', { name: /Add Crypto/i })[0]; // checks if button exists
+      const addToWalletButton = screen.getAllByRole('button', { name: /Add a coin/i })[0]; // checks if button exists
       expect(addToWalletButton).toBeInTheDocument();
 
-      expect(screen.getByText("Your Holdings")).to.exist;
+      expect(screen.getByText("Your coins")).to.exist;
       expect(screen.getByText("Aave")).to.exist;
     });
   });

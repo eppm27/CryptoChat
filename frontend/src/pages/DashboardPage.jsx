@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { changeToday } from "../utils/portfolio";
 import { Link, useNavigate } from "react-router-dom";
 import { message } from "antd";
 import { fetchUserData } from "../services/userAPI.jsx";
@@ -31,7 +32,7 @@ const buildHoldings = (wallet, marketData) => {
         name: entry.cryptoName || market.name,
         value,
         change24h: Number.isFinite(change24h) ? change24h : null,
-        changeToday: Number.isFinite(change24h) ? value - value / (1 + change24h / 100) : 0,
+        changeToday: changeToday(value, change24h),
       };
     })
     .filter(Boolean)
@@ -102,7 +103,7 @@ const DashboardPage = () => {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-16">
+      <div className="mx-auto max-w-[720px] px-6 py-16">
         <BitMessage mood="error" title="Something went wrong" action={
           <Button onClick={() => window.location.reload()}>Try again</Button>
         }>
@@ -156,7 +157,7 @@ const DashboardPage = () => {
             type="button"
             data-testid="starter-question"
             onClick={() => ask(text)}
-            className="min-h-[40px] border border-rule px-3.5 text-sm text-cream hover:border-amber"
+            className="min-h-[44px] border border-neutral-300 px-3.5 text-sm text-cream hover:border-amber"
           >
             {text}
           </button>
@@ -208,7 +209,7 @@ const DashboardPage = () => {
               ))}
             </ul>
             <p className="mt-4">
-              <Link to="/wallet" className="underline decoration-neutral-300 underline-offset-4 hover:text-amber">
+              <Link to="/wallet" className="inline-flex min-h-[44px] items-center underline decoration-neutral-300 underline-offset-4 hover:text-amber">
                 See your wallet
               </Link>
             </p>

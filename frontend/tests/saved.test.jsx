@@ -47,16 +47,16 @@ describe("Saved Page", () => {
 
       // check button clicked action - add modal
       await fireEvent.click(addToSavedButton); //that it would trigger a modal then how do i check that??
-      expect(screen.getByRole("heading", { name: /Save Prompt/i })).to.exist;
-      expect(screen.getByText(/Prompt Text/i)).to.exist;
+      expect(screen.getByRole("heading", { name: /Save question/i })).to.exist;
+      expect(screen.getByText(/^Question$/i)).to.exist;
       const maybeInput = screen.queryByPlaceholderText(
-        /Enter your prompt here.../i
+        /How is Solana doing this week/i
       );
       expect(maybeInput).not.toBeNull();
       const cancelButton = screen.getByRole("button", { name: /Cancel/i });
-      const allSaveButtons = screen.getAllByRole("button", { name: /Save Prompt/i });
+      const allSaveButtons = screen.getAllByRole("button", { name: /Save question/i });
       const saveButton = allSaveButtons.find(
-        (btn) => btn.textContent === "Save Prompt"
+        (btn) => btn.textContent === "Save question"
       );
       expect(cancelButton).toBeInTheDocument();
       expect(saveButton).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("Saved Page", () => {
       expect(screen.getByRole("heading", { name: "Saved questions" })).to.exist; // title
 
       // page interface
-      expect(screen.getByText("Prompt")).to.exist;
+      expect(screen.getByText("Question")).to.exist;
       const addPromptButton = screen.getByRole("button", {
         name: /Add a question/i,
       }); // button exists when saved is not empty

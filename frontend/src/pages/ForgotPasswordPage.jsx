@@ -36,8 +36,8 @@ const ForgotPasswordPage = () => {
   return (
     <AuthShell
       title="Password reset"
-      heading="Reset It Here"
-      subheading="Forgot Your Password?"
+      heading="Reset your password"
+      subheading="Forgot your password? We'll email you a link."
       footer={
         <>
           Remembered your password?{" "}
@@ -58,7 +58,7 @@ const ForgotPasswordPage = () => {
         <Input
           type="email"
           name="email"
-          label="Email Address"
+          label="Email address"
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
@@ -75,7 +75,7 @@ const ForgotPasswordPage = () => {
           </p>
         )}
         <Button type="submit" size="lg" className="w-full" loading={isLoading}>
-          Reset Password
+          Send reset link
         </Button>
       </form>
     </AuthShell>

@@ -23,6 +23,8 @@ import { cn } from "../utils/cn";
 import { isDemoMode, recordDemoMessages } from "../demo/demoStore";
 import { demoReply } from "../demo/demoChat";
 
+const WELCOME_ID = "welcome-msg";
+
 const STARTERS = ["How is my portfolio doing?", "Compare Bitcoin and Ethereum", "What moved most today?"];
 
 // One message: who said it, the text (and chart), then small actions under Bit's answers.
@@ -105,6 +107,8 @@ const MessageBubble = React.memo(
             </div>
           )}
 
+          {/* Bit's greeting isn't an answer, so it gets no time or actions. */}
+          {message.id !== WELCOME_ID && (
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <time>{time}</time>
             {isBot && !message.isError && message.content && (
@@ -144,6 +148,7 @@ const MessageBubble = React.memo(
               </>
             )}
           </div>
+          )}
         </div>
       </div>
     );
@@ -179,7 +184,7 @@ const ChatPage = () => {
 
   const getWelcomeMsg = () => [
     {
-      id: "welcome-msg",
+      id: WELCOME_ID,
       content:
         "Hello! I'm **Bit**, CryptoChat's crypto assistant.\n\nAsk me about a coin's price, how your portfolio is doing, or what's in the news. I'll answer in plain words, sometimes with a chart.",
       role: "chatBot",
@@ -554,7 +559,7 @@ const ChatPage = () => {
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex max-w-[760px] flex-col px-5 pt-4 [--chat-gap:5.5rem] md:[--chat-gap:1.5rem]"
+      className="mx-auto flex max-w-[720px] flex-col px-5 pt-4 [--chat-gap:5.5rem] md:[--chat-gap:1.5rem]"
       style={{ height: `calc(100dvh - ${shellTop}px - var(--chat-gap))`, minHeight: "22rem" }}
     >
       <div className="flex items-center justify-between gap-3 border-b border-rule pb-3">
@@ -611,7 +616,7 @@ const ChatPage = () => {
                 key={text}
                 type="button"
                 onClick={() => handleSendMessage(text)}
-                className="min-h-[40px] border border-rule px-3.5 text-sm text-cream hover:border-amber"
+                className="min-h-[44px] border border-neutral-300 px-3.5 text-sm text-cream hover:border-amber"
               >
                 {text}
               </button>

@@ -1,7 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { CHART, SERIES, legendStyle, tick, tooltipProps } from "../utils/chartTheme";
-import { formatAUD } from "../utils/currency";
+import { formatAUD, formatAxisAUD } from "../utils/currency";
 import {
   LineChart,
   Line,
@@ -142,7 +142,7 @@ const ChatChart = React.memo(({ visualization }) => {
                 />
               ))}
             </Pie>
-            <Tooltip {...tooltipProps} formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
+            <Tooltip {...tooltipProps} formatter={(value) => [formatAUD(value), "Value"]} />
           </PieChart>
         );
 
@@ -156,10 +156,10 @@ const ChatChart = React.memo(({ visualization }) => {
             <XAxis dataKey="name" tick={tick} tickMargin={10} />
             <YAxis
               tick={tick}
-              tickFormatter={(value) => formatAUD(value, { compact: true })}
+              tickFormatter={formatAxisAUD}
               tickMargin={10}
             />
-            <Tooltip {...tooltipProps} formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
+            <Tooltip {...tooltipProps} formatter={(value) => [formatAUD(value), "Value"]} />
             <Legend wrapperStyle={legendStyle} />
             <Bar dataKey="value" fill={COLORS[0]} />
           </BarChart>
@@ -177,11 +177,11 @@ const ChatChart = React.memo(({ visualization }) => {
             <YAxis
               domain={yAxisDomain}
               tick={tick}
-              tickFormatter={(value) => formatAUD(value, { compact: true })}
+              tickFormatter={formatAxisAUD}
               tickMargin={10}
             />
             <Tooltip
-              formatter={(value, name) => [formatAUD(value, { cents: true }), name]}
+              formatter={(value, name) => [formatAUD(value), name]}
               labelFormatter={(label) => `Date: ${label}`}
             />
             <Legend wrapperStyle={legendStyle} />
@@ -231,12 +231,12 @@ const ChatChart = React.memo(({ visualization }) => {
             <YAxis
               domain={yAxisDomain}
               tick={tick}
-              tickFormatter={(value) => formatAUD(value, { compact: true })}
+              tickFormatter={formatAxisAUD}
               tickMargin={10}
               allowDataOverflow={true}
             />
             <Tooltip
-              formatter={(value, name) => [formatAUD(value, { cents: true }), name]}
+              formatter={(value, name) => [formatAUD(value), name]}
               labelFormatter={(label) => `Time: ${label}`}
               contentStyle={{
                 borderRadius: "0.375rem",

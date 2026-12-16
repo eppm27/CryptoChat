@@ -172,15 +172,15 @@ const NewsPage = () => {
   const NewsCard = ({ article }) => {
     const tag = mood(article);
     const when = article.published_at || article.publishedAt || article.createdAt;
+    // Sample stories in the demo have no article to open, so they aren't links.
+    const Wrapper = article.url ? "a" : "div";
+    const linkProps = article.url
+      ? { href: article.url, target: "_blank", rel: "noopener noreferrer" }
+      : {};
     return (
       <li className="border-b border-rule">
-        <a
-          href={article.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group block py-5"
-        >
-          <h2 className="text-[17px] font-medium leading-snug text-cream group-hover:text-amber">
+        <Wrapper {...linkProps} className="group block py-5">
+          <h2 className="text-[17px] font-medium leading-snug text-cream ">
             {article.title}
           </h2>
           {article.summary && (
@@ -191,10 +191,10 @@ const NewsPage = () => {
             {article.source && <span>{article.source}</span>}
             {when && <span>{formatTimeAgo(when)}</span>}
             {article.tickers?.length > 0 && (
-              <span className="text-bit">{article.tickers.slice(0, 4).join(" · ")}</span>
+              <span>{article.tickers.slice(0, 4).join(" · ")}</span>
             )}
           </p>
-        </a>
+        </Wrapper>
       </li>
     );
   };
@@ -209,14 +209,14 @@ const NewsPage = () => {
 
   return (
     <div className="px-4 pb-16 pt-10 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-[720px]">
         <PageHeader
           title="News"
           purpose="The latest crypto stories. Each one says whether it reads as good or bad news."
           section="coins"
         />
 
-        <div className="no-scrollbar mb-2 flex gap-x-5 overflow-x-auto" role="group" aria-label="Filter by topic">
+        <div className="mb-2 flex flex-wrap gap-x-5" role="group" aria-label="Filter by topic">
           {categories.map((category) => (
             <button
               key={category}

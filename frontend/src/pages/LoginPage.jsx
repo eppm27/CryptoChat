@@ -105,7 +105,7 @@ const LoginPage = () => {
         <Input
           name="email"
           type="email"
-          label="Email Address"
+          label="Email address"
           placeholder="you@example.com"
           autoComplete="email"
           value={email}
@@ -137,7 +137,7 @@ const LoginPage = () => {
           </Link>
         </div>
         <Button type="submit" size="lg" loading={loading} className="w-full">
-          Sign In
+          Sign in
         </Button>
         <p className="text-center text-sm text-muted" aria-hidden="true">
           or

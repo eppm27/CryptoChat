@@ -70,12 +70,12 @@ const ChatListPage = () => {
       : "Unknown";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:px-6">
+    <div className="mx-auto max-w-[720px] px-4 pb-16 pt-10 sm:px-6">
       <PageHeader
         title="Your chats"
         purpose="Every conversation you've had with Bit. Pick one to carry on."
         section="bit"
-        actions={<Button onClick={handleNewChat}>Start New Chat</Button>}
+        actions={<Button onClick={handleNewChat}>New chat</Button>}
       />
 
       {error && (
@@ -104,7 +104,7 @@ const ChatListPage = () => {
                   className="min-w-0 flex-1 py-4 text-left"
                 >
                   <span className="block truncate text-cream group-hover:text-amber">
-                    {chat.title || "Untitled Chat"}
+                    {chat.title || "Untitled chat"}
                   </span>
                   <span className="mt-1 line-clamp-1 block text-sm text-muted">
                     {formatWhen(chat.updatedAt)}
@@ -118,8 +118,8 @@ const ChatListPage = () => {
                     setShowDeleteModal(true);
                   }}
                   className="mt-3 min-h-[36px] px-2 text-sm text-muted hover:text-down focus-visible:text-down"
-                  title="Delete Chat"
-                  aria-label={`Delete chat ${chat.title || "Untitled Chat"}`}
+                  title="Delete chat"
+                  aria-label={`Delete chat ${chat.title || "Untitled chat"}`}
                 >
                   Delete
                 </button>

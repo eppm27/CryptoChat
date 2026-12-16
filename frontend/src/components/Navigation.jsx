@@ -157,8 +157,9 @@ const Navigation = () => {
           </nav>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             {demo && (
+              // Plain text, not a box, so it doesn't look like a button.
               <span
-                className="whitespace-nowrap border border-rule px-2.5 py-0.5 text-sm text-muted"
+                className="whitespace-nowrap px-2 text-sm text-muted"
                 title="This is a demo account with made-up coins. Nothing here is real money."
               >
                 Demo<span className="hidden sm:inline"> · sample data</span>
@@ -169,10 +170,9 @@ const Navigation = () => {
               onClick={() => setHelpOpen(true)}
               className="hidden min-h-[44px] items-center px-2 text-muted hover:text-cream lg:inline-flex"
               aria-keyshortcuts="?"
-              aria-label="Keyboard shortcuts"
-              title="Keyboard shortcuts"
+              title="Keyboard shortcuts (press ?)"
             >
-              ?
+              Shortcuts
             </button>
             <Link
               to="/profile"
