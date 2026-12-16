@@ -1,7 +1,8 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import usePageTitle from "../utils/usePageTitle";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { message } from "antd";
-import { Button, Card, Skeleton, PriceChange, Badge, BitMessage } from "../components/ui";
+import { Button, Skeleton, PriceChange, BitFace, BitMessage } from "../components/ui";
 import {
   fetchUserData,
   addCryptoToWatchlist,
@@ -72,7 +73,7 @@ const CoinDescription = ({ description }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (typeof description !== "string" || description.trim().length === 0) {
-    return <p className="text-sm text-neutral-500">No description available.</p>;
+    return <p className="text-muted">No description available.</p>;
   }
 
   const paragraphs = description
@@ -86,7 +87,7 @@ const CoinDescription = ({ description }) => {
   return (
     <div className="space-y-3">
       {visibleParagraphs.map((paragraph, index) => (
-        <p key={index} className="text-sm leading-relaxed text-neutral-700">
+        <p key={index} className="leading-relaxed">
           {paragraph}
         </p>
       ))}
@@ -98,7 +99,7 @@ const CoinDescription = ({ description }) => {
           onClick={() => setIsExpanded((prev) => !prev)}
           className="self-start"
         >
-          {isExpanded ? "Show Less" : "Show More"}
+          {isExpanded ? "Show less" : "Show more"}
         </Button>
       )}
     </div>
@@ -151,6 +152,9 @@ const CryptoDetailsPage = () => {
   const [error, setError] = useState(null);
   const [watchlistEntry, setWatchlistEntry] = useState(null);
   const [isTogglingWatchlist, setIsTogglingWatchlist] = useState(false);
+  const [holding, setHolding] = useState(null);
+  const navigate = useNavigate();
+  usePageTitle(cryptoData?.name || "Coin");
 
   useEffect(() => {
     let isMounted = true;
@@ -182,6 +186,8 @@ const CryptoDetailsPage = () => {
         } else {
           setWatchlistEntry(null);
         }
+        const owned = (user?.wallet || []).find((item) => item.cryptoId === cryptoId);
+        setHolding(owned ? parseFloat(owned.amount ?? owned.quantity ?? 0) || null : null);
 
         try {
           if (isDemoMode()) {
@@ -273,39 +279,37 @@ const CryptoDetailsPage = () => {
 
     return [
       {
-        label: "Market Cap",
+        label: "Rank",
+        value: cryptoData.market_cap_rank ? `#${cryptoData.market_cap_rank}` : "—",
+        meaning: "Its place among all coins, by market value",
+      },
+      {
+        label: "Market value",
         value: formatCurrency(cryptoData.market_cap, { compact: true }),
+        meaning: "The price × every coin in circulation (also called market cap)",
       },
       {
-        label: "24h Volume",
+        label: "Traded in 24 hours",
         value: formatCurrency(cryptoData.total_volume, { compact: true }),
+        meaning: "How much was bought and sold across exchanges",
       },
       {
-        label: "Fully Diluted Valuation",
-        value: formatCurrency(cryptoData.fully_diluted_valuation, {
-          compact: true,
-        }),
-      },
-      {
-        label: "Circulating Supply",
+        label: "Coins in circulation",
         value: formatNumber(cryptoData.circulating_supply, {
           compact: true,
           suffix: ` ${cryptoData.symbol?.toUpperCase() || ""}`,
         }),
+        meaning: "Coins that exist and can be traded today",
       },
       {
-        label: "Total Supply",
-        value: formatNumber(cryptoData.total_supply, {
-          compact: true,
-          suffix: ` ${cryptoData.symbol?.toUpperCase() || ""}`,
-        }),
-      },
-      {
-        label: "Max Supply",
-        value: formatNumber(cryptoData.max_supply, {
-          compact: true,
-          suffix: ` ${cryptoData.symbol?.toUpperCase() || ""}`,
-        }),
+        label: "Maximum supply",
+        value: Number.isFinite(cryptoData.max_supply)
+          ? formatNumber(cryptoData.max_supply, {
+              compact: true,
+              suffix: ` ${cryptoData.symbol?.toUpperCase() || ""}`,
+            })
+          : "No fixed limit",
+        meaning: "The most that will ever exist",
       },
     ];
   }, [cryptoData]);
@@ -315,7 +319,7 @@ const CryptoDetailsPage = () => {
 
     const ranges = [
       {
-        label: "24h Range",
+        label: "Today's range",
         value: `${formatCurrency(cryptoData.low_24h)} – ${formatCurrency(
           cryptoData.high_24h
         )}`,
@@ -324,7 +328,7 @@ const CryptoDetailsPage = () => {
 
     if (Number.isFinite(cryptoData.low_7d) && Number.isFinite(cryptoData.high_7d)) {
       ranges.push({
-        label: "7d Range",
+        label: "This week's range",
         value: `${formatCurrency(cryptoData.low_7d)} – ${formatCurrency(
           cryptoData.high_7d
         )}`,
@@ -333,11 +337,11 @@ const CryptoDetailsPage = () => {
 
     ranges.push(
       {
-        label: "All-Time High",
+        label: "Highest ever",
         value: (
           <div className="flex flex-col items-end">
             <span>{formatCurrency(cryptoData.ath)}</span>
-            <span className="text-xs text-neutral-500">
+            <span className="text-sm text-muted">
               {formatDateWithRelative(cryptoData.ath_date)}
             </span>
           </div>
@@ -345,11 +349,11 @@ const CryptoDetailsPage = () => {
         change: cryptoData.ath_change_percentage,
       },
       {
-        label: "All-Time Low",
+        label: "Lowest ever",
         value: (
           <div className="flex flex-col items-end">
             <span>{formatCurrency(cryptoData.atl)}</span>
-            <span className="text-xs text-neutral-500">
+            <span className="text-sm text-muted">
               {formatDateWithRelative(cryptoData.atl_date)}
             </span>
           </div>
@@ -358,12 +362,13 @@ const CryptoDetailsPage = () => {
       }
     );
 
-    return ranges;
-  }, [cryptoData]);
-
-  const categoryBadges = useMemo(() => {
-    if (!Array.isArray(cryptoData?.categories)) return [];
-    return cryptoData.categories.filter(Boolean).slice(0, 8);
+    // Leave out any range the feed didn't send, rather than showing a row of dashes.
+    const known = {
+      "Highest ever": Number.isFinite(cryptoData.ath),
+      "Lowest ever": Number.isFinite(cryptoData.atl),
+      "Today's range": Number.isFinite(cryptoData.low_24h) && Number.isFinite(cryptoData.high_24h),
+    };
+    return ranges.filter((range) => known[range.label] !== false);
   }, [cryptoData]);
 
   const websiteLinks = useMemo(
@@ -378,7 +383,7 @@ const CryptoDetailsPage = () => {
 
   if (isCryptoLoading) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4 px-4 py-5">
+      <div className="mx-auto max-w-[720px] space-y-4 px-6 py-10">
         <Skeleton className="h-14 w-72" />
         <Skeleton className="h-20 w-full" />
         <Skeleton className="h-80 w-full" />
@@ -388,16 +393,14 @@ const CryptoDetailsPage = () => {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-10">
-        <Card title="Error">
-          <BitMessage
-            mood="error"
-            title="We couldn't load this crypto"
-            action={<Button onClick={() => window.location.reload()}>Try Again</Button>}
-          >
-            {error}
-          </BitMessage>
-        </Card>
+      <div className="mx-auto max-w-lg px-6 py-12">
+        <BitMessage
+          mood="error"
+          title="We couldn't load this coin"
+          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+        >
+          {error}
+        </BitMessage>
       </div>
     );
   }
@@ -409,14 +412,6 @@ const CryptoDetailsPage = () => {
   const percentageChange24h = Number.parseFloat(
     cryptoData.price_change_percentage_24h_in_currency
   );
-  const reportedChange = Number.parseFloat(cryptoData.price_change_24h);
-  // Work the dollar move out from the percentage when the feed leaves it out.
-  const priceChange24h = Number.isFinite(reportedChange)
-    ? reportedChange
-    : Number.isFinite(percentageChange24h) && Number.isFinite(cryptoData.current_price)
-      ? cryptoData.current_price - cryptoData.current_price / (1 + percentageChange24h / 100)
-      : NaN;
-  const primaryWebsite = websiteLinks[0]?.href;
   const symbol = cryptoData.symbol?.toUpperCase() || "";
   const sentimentTone =
     sentiment?.label === "Positive"
@@ -425,208 +420,213 @@ const CryptoDetailsPage = () => {
         ? "text-down"
         : "text-cream";
 
-  const linkClass =
-    "inline-flex items-center gap-1.5 border border-rule px-2 py-1 text-xs uppercase text-cream hover:border-amber hover:text-amber";
+  // Bit's plain-words summary: what the coin is, how it's moving, and what you own.
+  const firstSentence = (() => {
+    const text = typeof cryptoData.description === "string" ? cryptoData.description.trim() : "";
+    const sentence = text.split(/(?<=[.!?])\s+/)[0] || "";
+    return sentence.length > 0 && sentence.length <= 200 ? sentence : "";
+  })();
+  const weekChange = Number.parseFloat(cryptoData.price_change_percentage_7d_in_currency);
+  const move = (value, when) =>
+    `${value >= 0 ? "up" : "down"} ${Math.abs(value).toFixed(1)}% ${when}`;
+  const movement = Number.isFinite(percentageChange24h)
+    ? `It's ${move(percentageChange24h, "today")}${
+        Number.isFinite(weekChange) ? ` and ${move(weekChange, "this week")}` : ""
+      }.`
+    : "";
+  const owned = holding
+    ? ` You own ${formatNumber(holding)} ${symbol}, worth ${formatCurrency(holding * cryptoData.current_price)}.`
+    : "";
+  const summary = [firstSentence, movement].filter(Boolean).join(" ") + owned;
 
-  const stripCell = "border-rule px-3 py-2";
+  const linkClass =
+    "inline-flex min-h-[36px] items-center gap-1.5 border border-rule px-3 text-sm text-cream hover:border-amber hover:text-amber";
+  const subHeading = "mb-3 text-sm font-medium text-muted";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-4 py-5">
-      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <img
-              src={cryptoData.image || "/default-crypto-icon.png"}
-              alt=""
-              className="h-10 w-10 object-contain"
-              onError={(event) => {
-                event.currentTarget.src = "/default-crypto-icon.png";
-              }}
-            />
-            <h1 className="font-display text-5xl leading-none text-amber">{cryptoData.name}</h1>
-            <Badge>{symbol}</Badge>
-          </div>
-          {categoryBadges.length > 0 && (
-            <p className="mt-2 text-xs uppercase text-muted">
-              {categoryBadges.join(" · ")}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {primaryWebsite && (
-            <a href={primaryWebsite} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "min-h-[40px] px-3")}>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Official Site
-            </a>
-          )}
-          <Button
-            onClick={handleWatchlistToggle}
-            loading={isTogglingWatchlist}
-            variant={inWatchlist ? "outline" : "primary"}
-          >
-            {inWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
-          </Button>
-        </div>
+    <div className="mx-auto max-w-[720px] px-6 pb-16 pt-8">
+      <p className="mb-6 text-sm">
+        <Link to="/cryptos" className="text-muted underline decoration-rule underline-offset-4 hover:text-cream">
+          All coins
+        </Link>
+      </p>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <img
+          src={cryptoData.image || "/default-crypto-icon.png"}
+          alt=""
+          className="h-9 w-9 object-contain"
+          onError={(event) => {
+            event.currentTarget.src = "/default-crypto-icon.png";
+          }}
+        />
+        <h1>{cryptoData.name}</h1>
+        <span className="text-muted">{symbol}</span>
+      </div>
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+        <span className="font-display text-[4rem] leading-none tabular">
+          {formatCurrency(cryptoData.current_price)}
+        </span>
+        <span className="flex items-baseline gap-2">
+          <PriceChange value={percentageChange24h} className="font-normal" />
+          <span className="text-muted">today</span>
+        </span>
+      </p>
+
+      {summary && (
+        <p className="mt-5 text-[17px] leading-relaxed">
+          <BitFace
+            mood={percentageChange24h >= 0 ? "happy" : "thinking"}
+            className="mr-2 text-xl"
+          />
+          {summary}
+        </p>
+      )}
+
+      <section aria-label={`${cryptoData.name} price chart`} className="mt-8">
+        <Suspense fallback={<ChartLoading />}>
+          <CryptoGraph cryptoId={cryptoId} />
+        </Suspense>
       </section>
 
-      <section className="term-panel">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-2 px-3 pb-3 pt-2">
-          <p className="font-display text-7xl leading-none text-cream tabular">
-            {formatCurrency(cryptoData.current_price)}
-          </p>
-          <div className="flex items-center gap-3 pb-2">
-            <PriceChange value={percentageChange24h || 0} className="text-lg" />
-            <span className="text-sm text-muted">
-              {Number.isFinite(priceChange24h)
-                ? `${priceChange24h >= 0 ? "+" : "−"}${formatCurrency(Math.abs(priceChange24h))}`
-                : "—"}{" "}
-              24h
-            </span>
-          </div>
-        </div>
-        <dl className="grid grid-cols-2 border-t border-rule text-sm md:grid-cols-4">
-          <div className={cn(stripCell, "border-r")}>
-            <dt className="term-label">Rank</dt>
-            <dd className="mt-1 font-bold">#{cryptoData.market_cap_rank || "—"}</dd>
-          </div>
-          <div className={cn(stripCell, "md:border-r")}>
-            <dt className="term-label">News sentiment</dt>
-            <dd className={cn("mt-1 font-bold", sentimentTone)}>
-              {isNewsLoading ? "…" : sentiment ? sentiment.label : "No recent news"}
-              {sentiment && !isNewsLoading && (
-                <span className="ml-2 text-xs font-normal text-muted">
-                  ({sentiment.count} article{sentiment.count === 1 ? "" : "s"})
-                </span>
-              )}
-            </dd>
-          </div>
-          {marketStats.slice(0, 2).map((stat, index) => (
-            <div
-              key={stat.label}
-              className={cn(stripCell, "border-t md:border-t-0", index === 0 && "border-r")}
-            >
-              <dt className="term-label">{stat.label}</dt>
-              <dd className="mt-1 font-bold tabular">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <Card focus title={`${cryptoData.name} Price Chart`} titleRight="AUD">
-        <div className="p-3">
-          <Suspense fallback={<ChartLoading />}>
-            <CryptoGraph cryptoId={cryptoId} />
-          </Suspense>
-        </div>
-      </Card>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Key Metrics">
-          <dl className="divide-y divide-rule text-sm">
-            {marketStats.map((stat) => (
-              <div key={stat.label} className="flex items-baseline justify-between gap-4 px-3 py-2">
-                <dt className="text-muted">{stat.label}</dt>
-                <dd className="text-right font-bold tabular">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
-
-        <Card title="Price Performance">
-          <dl className="divide-y divide-rule text-sm">
-            {priceRanges.map((range) => (
-              <div key={range.label} className="flex items-start justify-between gap-4 px-3 py-2">
-                <dt className="text-muted">{range.label}</dt>
-                <dd className="flex items-start gap-3 text-right tabular">
-                  <div>{range.value}</div>
-                  {Number.isFinite(range.change) && <PriceChange value={range.change} />}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <Button
+          size="lg"
+          onClick={() =>
+            navigate("/chat/new", {
+              state: { isNewChat: true, initialPrompt: `How is ${cryptoData.name} doing?` },
+            })
+          }
+        >
+          Ask Bit about {cryptoData.name}
+        </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          onClick={handleWatchlistToggle}
+          loading={isTogglingWatchlist}
+        >
+          {inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
+        </Button>
       </div>
 
-      <Card title={`About ${cryptoData.name}`}>
-        <div className="space-y-4 p-3">
-          <CoinDescription description={cryptoData.description} />
-          <div className="grid gap-4 border-t border-rule pt-3 sm:grid-cols-2">
-            <div>
-              <h2 className="term-label mb-2">Official Links</h2>
-              <div className="flex flex-wrap gap-2">
-                {websiteLinks.map((link) => (
+      <details className="group mt-12 border-y border-rule">
+        <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="text-amber transition-transform group-open:rotate-90">
+            ›
+          </span>
+          <span>More details</span>
+          <span className="text-sm text-muted">market size, trading, momentum, news</span>
+        </summary>
+
+        <div className="space-y-10 pb-8 pt-4">
+          <section aria-labelledby="key-numbers">
+            <h2 id="key-numbers" className={subHeading}>Key numbers</h2>
+            <dl className="divide-y divide-rule border-y border-rule">
+              {marketStats.map((stat) => (
+                <div key={stat.label} className="flex items-baseline justify-between gap-4 py-3">
+                  <dt>
+                    {stat.label}
+                    <span className="block text-sm text-muted">{stat.meaning}</span>
+                  </dt>
+                  <dd className="text-right tabular">{stat.value}</dd>
+                </div>
+              ))}
+              <div className="flex items-baseline justify-between gap-4 py-3">
+                <dt>
+                  News mood
+                  <span className="block text-sm text-muted">
+                    Whether recent stories read as good or bad news
+                  </span>
+                </dt>
+                <dd className={cn("text-right", sentimentTone)}>
+                  {isNewsLoading ? "…" : sentiment ? sentiment.label : "No recent news"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby="price-history">
+            <h2 id="price-history" className={subHeading}>How the price has moved</h2>
+            <dl className="divide-y divide-rule border-y border-rule">
+              {priceRanges.map((range) => (
+                <div key={range.label} className="flex items-start justify-between gap-4 py-3">
+                  <dt>{range.label}</dt>
+                  <dd className="flex items-start gap-3 text-right tabular">
+                    <div>{range.value}</div>
+                    {Number.isFinite(range.change) && (
+                      <PriceChange value={range.change} className="font-normal" />
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="momentum">
+            <h2 id="momentum" className={subHeading}>Momentum (RSI, 14 days)</h2>
+            <p className="mb-3 text-sm text-muted">
+              RSI runs from 0 to 100. Above 70 usually means the price rose fast and may cool off;
+              below 30 means it fell fast and may bounce.
+            </p>
+            <Suspense fallback={<ChartLoading />}>
+              <RSIGraph cryptoId={cryptoData.id} />
+            </Suspense>
+          </section>
+
+          <section aria-labelledby="about">
+            <h2 id="about" className={subHeading}>About {cryptoData.name}</h2>
+            <CoinDescription description={cryptoData.description} />
+            {(websiteLinks.length > 0 || communityLinks.length > 0) && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {[...websiteLinks, ...communityLinks].map((link) => (
                   <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     {link.label}
                   </a>
                 ))}
-                {websiteLinks.length === 0 && <span className="text-sm text-muted">N/A</span>}
               </div>
-            </div>
-            <div>
-              <h2 className="term-label mb-2">Communities</h2>
-              <div className="flex flex-wrap gap-2">
-                {communityLinks.map((link) => (
-                  <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    {link.label}
-                  </a>
+            )}
+          </section>
+
+          <section aria-labelledby="coin-news">
+            <h2 id="coin-news" className={subHeading}>News about {cryptoData.name}</h2>
+            {isNewsLoading ? (
+              <div className="space-y-2">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <Skeleton key={index} className="h-16 w-full" />
                 ))}
-                {communityLinks.length === 0 && <span className="text-sm text-muted">N/A</span>}
               </div>
-            </div>
-          </div>
+            ) : news.length > 0 ? (
+              <ul className="divide-y divide-rule border-y border-rule">
+                {news.map((article) => (
+                  <li key={article._id || article.url}>
+                    <a
+                      href={article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group/news block py-3"
+                    >
+                      <h3 className="text-cream group-hover/news:text-amber">{article.title}</h3>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                        <span>{article.source || "Unknown source"}</span>
+                        {article.published_at && (
+                          <span className="flex items-center gap-1">
+                            <Clock3 className="h-3 w-3" aria-hidden="true" />
+                            {new Date(article.published_at).toLocaleDateString("en-AU")}
+                          </span>
+                        )}
+                      </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted">No recent news about {cryptoData.name}.</p>
+            )}
+          </section>
         </div>
-      </Card>
-
-      <Card title={`${symbol} RSI Indicator`} titleRight="14-day">
-        <div className="p-3">
-          <Suspense fallback={<ChartLoading />}>
-            <RSIGraph cryptoId={cryptoData.id} />
-          </Suspense>
-        </div>
-      </Card>
-
-      <Card title="Latest News" titleRight="CryptoChat news engine">
-        {isNewsLoading ? (
-          <div className="space-y-2 p-3">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} className="h-16 w-full" />
-            ))}
-          </div>
-        ) : news.length > 0 ? (
-          <ul className="divide-y divide-rule">
-            {news.map((article) => (
-              <li key={article._id || article.url}>
-                <a
-                  href={article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block px-3 py-2.5 hover:bg-selected"
-                >
-                  <div className="flex flex-wrap items-center gap-x-3 text-xs">
-                    <span className="text-amber">{article.source || "Unknown Source"}</span>
-                    {article.published_at && (
-                      <span className="flex items-center gap-1 text-muted">
-                        <Clock3 className="h-3 w-3" aria-hidden="true" />
-                        {new Date(article.published_at).toLocaleDateString("en-AU")}
-                      </span>
-                    )}
-                    {article.tickers?.length > 0 && (
-                      <span className="text-bit">{article.tickers.join(" ")}</span>
-                    )}
-                  </div>
-                  <h3 className="mt-1 font-bold text-cream">{article.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted">{article.summary}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <BitMessage mood="empty" title="Quiet wire">
-            No related news articles right now. Check back soon!
-          </BitMessage>
-        )}
-      </Card>
+      </details>
     </div>
   );
 };

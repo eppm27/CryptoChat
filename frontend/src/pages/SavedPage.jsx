@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from "react";
+import usePageTitle from "../utils/usePageTitle";
 import CreateTables from "../components/CreateTables.jsx";
 import AddModal from "../components/AddModal.jsx";
 import { fetchUserData } from "../services/userAPI.jsx";
-import { Card, Button, Skeleton, Badge } from "../components/ui/index";
+import { Card, Button, Skeleton, BitMessage } from "../components/ui/index";
+import PageHeader from "../components/PageHeader";
 
 const SavedPage = () => {
+  usePageTitle("Saved questions");
   const [refreshKey, setRefreshKey] = useState(0);
   const [openModal, setOpenModal] = useState(false);
   const [savedPromptsData, setSavedPromptsData] = useState(null);
@@ -31,77 +34,36 @@ const SavedPage = () => {
   };
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <Card className="p-5">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            {savedPromptsData ? (
-              <>
-                <div className="flex items-center gap-3">
-                  <div>
-                    <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
-                      Saved Prompts
-                    </h1>
-                    <p className="text-sm lg:text-base text-gray-600 mt-1">
-                      Your collection of favorite AI prompts
-                    </p>
-                    {savedPromptsData.length > 0 && (
-                      <Badge variant="secondary" className="mt-2">
-                        {savedPromptsData.length}{" "}
-                        {savedPromptsData.length === 1 ? "prompt" : "prompts"}{" "}
-                        saved
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                {savedPromptsData.length > 0 && (
-                  <Button onClick={addClicked} className="w-full sm:w-auto">
-                    Add New Prompt
-                  </Button>
-                )}
-              </>
-            ) : (
-              <>
-                <div className="flex items-center gap-3 flex-1">
-                  <Skeleton className="h-12 w-12 rounded-lg" />
-                  <div className="space-y-2 flex-1">
-                    <Skeleton className="h-8 w-40" />
-                    <Skeleton className="h-4 w-56" />
-                  </div>
-                </div>
-                <Skeleton className="h-10 w-36" />
-              </>
-            )}
-          </div>
-        </Card>
+    <div className="px-4 pb-16 pt-10 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <PageHeader
+          title="Saved questions"
+          purpose="Questions you've saved, ready to ask Bit again in one click."
+          section="bit"
+          actions={
+            savedPromptsData && savedPromptsData.length > 0 ? (
+              <Button onClick={addClicked}>Add a question</Button>
+            ) : null
+          }
+        />
 
         {/* Saved Prompts Table */}
         {savedPromptsData ? (
           savedPromptsData.length === 0 ? (
-            <Card className="p-8 lg:p-12 text-center bg-white/80 backdrop-blur-sm">
-              <div className="space-y-4 lg:space-y-6">
-                <div className="text-4xl lg:text-6xl mb-2 lg:mb-4">📝</div>
-                <div className="space-y-2">
-                  <h3 className="text-lg lg:text-xl font-semibold text-gray-900">
-                    No saved prompts yet
-                  </h3>
-                  <p className="text-sm lg:text-base text-gray-600 max-w-md mx-auto">
-                    Save your favorite AI prompts for quick access. Build a
-                    personal library of useful conversations and queries.
-                  </p>
-                </div>
-                <Button
-                  onClick={addClicked}
-                  size="lg"
-                  className="mt-4 lg:mt-6 w-full sm:w-auto"
-                >
-                  Save Your First Prompt
+            <BitMessage
+              mood="empty"
+              title="No saved questions yet"
+              className="border-y border-rule"
+              action={
+                <Button onClick={addClicked} size="lg">
+                  Add your first question
                 </Button>
-              </div>
-            </Card>
+              }
+            >
+              Save a question from a chat, or add one here.
+            </BitMessage>
           ) : (
-            <div className="lg:bg-white/80 lg:backdrop-blur-sm lg:rounded-xl lg:border lg:border-gray-200 lg:overflow-hidden">
+            <div>
               <CreateTables
                 inputTableType="savedPage"
                 userData={userData}

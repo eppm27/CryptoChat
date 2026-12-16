@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
+import usePageTitle from "../utils/usePageTitle";
 import CreateTables from "../components/CreateTables.jsx";
 import AddModal from "../components/AddModal.jsx";
 import { fetchUserData } from "../services/userAPI.jsx";
-import { Card, Button, Skeleton, Badge } from "../components/ui/index";
+import { Card, Button, Skeleton, BitMessage } from "../components/ui/index";
+import PageHeader from "../components/PageHeader";
 
 const WatchlistPage = () => {
+  usePageTitle("Watchlist");
   const [openModal, setOpenModal] = useState(false);
   const [watchlistData, setWatchlistData] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -31,78 +34,36 @@ const WatchlistPage = () => {
   };
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <Card className="p-5">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            {watchlistData ? (
-              <>
-                <div className="flex items-center gap-3">
-                  <div>
-                    <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
-                      Watchlist
-                    </h1>
-                    <p className="text-sm lg:text-base text-gray-600 mt-1">
-                      Track your favorite cryptocurrencies
-                    </p>
-                    {watchlistData.length > 0 && (
-                      <Badge variant="secondary" className="mt-2">
-                        {watchlistData.length}{" "}
-                        {watchlistData.length === 1 ? "crypto" : "cryptos"}{" "}
-                        tracked
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                {watchlistData.length > 0 && (
-                  <Button onClick={addClicked} className="w-full sm:w-auto">
-                    Add New Crypto
-                  </Button>
-                )}
-              </>
-            ) : (
-              <>
-                <div className="flex items-center gap-3 flex-1">
-                  <Skeleton className="h-12 w-12 rounded-lg" />
-                  <div className="space-y-2 flex-1">
-                    <Skeleton className="h-8 w-32" />
-                    <Skeleton className="h-4 w-48" />
-                  </div>
-                </div>
-                <Skeleton className="h-10 w-32" />
-              </>
-            )}
-          </div>
-        </Card>
+    <div className="px-4 pb-16 pt-10 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <PageHeader
+          title="Watchlist"
+          purpose="Coins you want to keep an eye on, without buying them."
+          section="coins"
+          actions={
+            watchlistData && watchlistData.length > 0 ? (
+              <Button onClick={addClicked}>Add a coin</Button>
+            ) : null
+          }
+        />
 
         {/* Watchlist Content */}
         {watchlistData ? (
           watchlistData.length === 0 ? (
-            <Card className="p-8 lg:p-12 text-center bg-white/80 backdrop-blur-sm">
-              <div className="space-y-4 lg:space-y-6">
-                <div className="text-4xl lg:text-6xl mb-2 lg:mb-4">🔍</div>
-                <div className="space-y-2">
-                  <h3 className="text-lg lg:text-xl font-semibold text-gray-900">
-                    Your watchlist is empty
-                  </h3>
-                  <p className="text-sm lg:text-base text-gray-600 max-w-md mx-auto">
-                    Start tracking cryptocurrencies by adding them to your
-                    watchlist. Monitor prices, changes, and market trends in one
-                    place.
-                  </p>
-                </div>
-                <Button
-                  onClick={addClicked}
-                  size="lg"
-                  className="mt-4 lg:mt-6 w-full sm:w-auto"
-                >
-                  Add Your First Crypto
+            <BitMessage
+              mood="empty"
+              title="Your watchlist is empty"
+              className="border-y border-rule"
+              action={
+                <Button onClick={addClicked} size="lg">
+                  Add your first coin
                 </Button>
-              </div>
-            </Card>
+              }
+            >
+              Add a coin to follow its price here. Watching a coin doesn't cost anything.
+            </BitMessage>
           ) : (
-            <div className="lg:bg-white/80 lg:backdrop-blur-sm lg:rounded-xl lg:border lg:border-gray-200 lg:overflow-hidden">
+            <div>
               <CreateTables
                 inputTableType="watchlistPage"
                 userData={userData}

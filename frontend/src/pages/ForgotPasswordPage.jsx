@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import usePageTitle from "../utils/usePageTitle";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import AuthShell from "../components/AuthShell";
 import { Button, Input } from "../components/ui";
 
 const ForgotPasswordPage = () => {
+  usePageTitle("Forgot password");
   const [email, setEmail] = useState("");
   const navigate = useNavigate();
   const [message, setMessage] = useState("");

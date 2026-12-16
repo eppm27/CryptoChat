@@ -28,7 +28,7 @@ const DeleteChatModal = ({ closeModal, chatId, onSuccess }) => {
       <Card className="w-full max-w-md space-y-6 border-down p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs uppercase text-danger-600 font-semibold">
+            <p className="text-sm text-danger-600 font-semibold">
               Delete Chat
             </p>
             <h2 className="text-2xl font-semibold text-neutral-900">

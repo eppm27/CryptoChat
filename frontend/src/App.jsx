@@ -37,7 +37,7 @@ const PageLoading = () => (
   >
     <BitFace mood="thinking" className="text-4xl" />
     <span>
-      loading<span className="term-cursor ml-1" aria-hidden="true" />
+      Loading<span className="term-cursor ml-1" aria-hidden="true" />
     </span>
   </div>
 );

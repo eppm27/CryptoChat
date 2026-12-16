@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
+import usePageTitle from "../utils/usePageTitle";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import AuthShell from "../components/AuthShell";
 import { BitMessage, Button, Input } from "../components/ui";
 
 const ResetPasswordPage = () => {
+  usePageTitle("Reset password");
   const { userId, token } = useParams();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");

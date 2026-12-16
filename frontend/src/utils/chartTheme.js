@@ -1,10 +1,10 @@
 // Colours and styles shared by every recharts chart, matching the terminal theme.
 export const CHART = {
-  screen: "#0A0B08",
+  screen: "#0C0D0A",
   panel: "#10120D",
-  rule: "#3B3A2A",
+  rule: "#2E2E24",
   amber: "#FFB000",
-  cream: "#EDE6CF",
+  cream: "#E6E0CC",
   muted: "#9A9580",
   bit: "#7FD8FF",
   up: "#5FE08A",

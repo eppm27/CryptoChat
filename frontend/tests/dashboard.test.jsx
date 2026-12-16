@@ -89,46 +89,48 @@ describe("DashboardPage", () => {
     });
   });
 
-  it("renders dashboard components", async () => {
+  it("shows the question box, starter questions and the portfolio", async () => {
     render(
       <MemoryRouter>
         <DashboardPage />
       </MemoryRouter>
     );
 
-    await waitFor(async () => {
-      // not required for userData info
-      expect(
-        screen.getByText((content) => content.includes("Welcome back, Tiffany"))
-      ).toBeTruthy();
-      expect(
-        screen.getAllByText((content) => content.includes("Watchlist")).length
-      ).toBeGreaterThan(0);
+    expect(
+      await screen.findByRole("heading", { name: "What would you like to know?" })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Your question")).toBeInTheDocument();
+    expect(screen.getAllByTestId("starter-question")).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Ask" })).toBeInTheDocument();
 
-      expect(screen.getByText("Watchlist Highlights")).toBeInTheDocument();
+    // Greets the user by name once their data arrives.
+    await waitFor(() => expect(screen.getByText(/Hi Tiffany/)).toBeInTheDocument());
 
-      // prompt
-      expect(
-        screen.getAllByText((content) => content.includes("Saved")).length
-      ).toBeGreaterThan(0);
+    // Tiffany owns no coins, so the portfolio shows its empty state.
+    expect(screen.getByText("You don't own any coins yet.")).toBeInTheDocument();
+  });
 
-      expect(
-        screen.getByText((content) => content.includes("Quick Start"))
-      ).toBeInTheDocument();
-      const promptElements = screen.getAllByTestId("quick-start-prompt");
-      expect(promptElements).toHaveLength(3);
-
-      // news
-      expect(
-        screen.getByText((content) => content.includes("Latest News"))
-      ).toBeInTheDocument();
-      expect(screen.getByText("Bitcoin surges past $60K")).toBeInTheDocument();
-      expect(screen.getByText("Ethereum upgrade launches")).toBeInTheDocument();
-      expect(screen.getByText("CryptoNews")).toBeInTheDocument();
-      expect(screen.getByText("BlockFeed")).toBeInTheDocument();
-
-      // chat button exists
-      expect(screen.getByRole("button", { name: /Start New Chat/i })).toBeInTheDocument();
+  it("lists owned coins with their value", async () => {
+    fetchUserData.mockResolvedValue({
+      firstName: "Tiffany",
+      wallet: [{ cryptoId: "bitcoin", cryptoName: "Bitcoin", amount: 0.5 }],
+      watchlist: [],
+      savedPrompts: [],
     });
+    fetchCryptoDetailsDatabase.mockResolvedValue([
+      { id: "bitcoin", name: "Bitcoin", current_price: 100000, price_change_percentage_24h: 2 },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole("link", { name: /Bitcoin/ })).toHaveAttribute(
+      "href",
+      "/cryptoDetails/bitcoin"
+    );
+    expect(screen.getByRole("link", { name: "See your wallet" })).toBeInTheDocument();
   });
 });

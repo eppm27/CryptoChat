@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllChats, getChatMessages } from "../services/userAPI";
 import DeleteChatModal from "../components/DeleteChatModal";
-import { Button, Card, Skeleton, BitMessage } from "../components/ui/index";
+import { Button, Skeleton, BitMessage } from "../components/ui/index";
+import PageHeader from "../components/PageHeader";
 
 const ChatListPage = () => {
   const [chats, setChats] = useState(null);
@@ -69,72 +70,70 @@ const ChatListPage = () => {
       : "Unknown";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 px-4 py-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1>Your Chats</h1>
-          <p className="mt-1 text-muted">{"// continue your crypto conversations."}</p>
-        </div>
-        <Button onClick={handleNewChat}>Start New Chat</Button>
-      </div>
+    <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:px-6">
+      <PageHeader
+        title="Your chats"
+        purpose="Every conversation you've had with Bit. Pick one to carry on."
+        section="bit"
+        actions={<Button onClick={handleNewChat}>Start New Chat</Button>}
+      />
 
       {error && (
-        <Card title="Error">
-          <BitMessage mood="error" title="Couldn't load chats">
-            {error}
-          </BitMessage>
-        </Card>
+        <BitMessage mood="error" title="Couldn't load chats" className="border-y border-rule">
+          {error}
+        </BitMessage>
       )}
 
-      <Card focus title="Sessions" titleRight={chats ? `${chats.length} saved` : "loading"}>
-        {chats ? (
-          chats.length === 0 ? (
-            <BitMessage mood="empty" title="No chats yet">
-              Start your first conversation with Bit!
-            </BitMessage>
-          ) : (
-            <ul className="divide-y divide-rule">
-              {chats.map((chat) => (
-                <li key={chat._id} className="group flex items-start gap-2 hover:bg-selected">
-                  <button
-                    type="button"
-                    onClick={() => handleChatClick(chat._id)}
-                    className="min-w-0 flex-1 px-3 py-3 text-left"
-                  >
-                    <span className="flex flex-wrap items-baseline gap-x-3">
-                      <strong className="truncate text-cream group-hover:text-amber">
-                        {chat.title || "Untitled Chat"}
-                      </strong>
-                      <span className="text-xs text-muted tabular">{formatWhen(chat.updatedAt)}</span>
-                    </span>
-                    <span className="mt-1 line-clamp-1 block text-sm text-muted">
-                      <span className="text-bit">BIT&gt;</span> {chat.lastMessage || "No messages yet"}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setChatToDelete(chat);
-                      setShowDeleteModal(true);
-                    }}
-                    className="m-2 px-2 py-1 text-xs uppercase text-muted hover:text-down focus-visible:text-down"
-                    title="Delete Chat"
-                    aria-label={`Delete chat ${chat.title || "Untitled Chat"}`}
-                  >
-                    [Del]
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
+      {chats ? (
+        chats.length === 0 ? (
+          <BitMessage
+            mood="empty"
+            title="No chats yet"
+            className="border-y border-rule"
+            action={<Button onClick={handleNewChat}>Ask Bit something</Button>}
+          >
+            Your conversations with Bit will appear here.
+          </BitMessage>
         ) : (
-          <div className="space-y-2 p-3">
-            {[...Array(4)].map((_, index) => (
-              <Skeleton key={index} className="h-12 w-full" />
+          <ul className="border-t border-rule">
+            {chats.map((chat) => (
+              <li key={chat._id} className="group flex items-start gap-2 border-b border-rule">
+                <button
+                  type="button"
+                  onClick={() => handleChatClick(chat._id)}
+                  className="min-w-0 flex-1 py-4 text-left"
+                >
+                  <span className="block truncate text-cream group-hover:text-amber">
+                    {chat.title || "Untitled Chat"}
+                  </span>
+                  <span className="mt-1 line-clamp-1 block text-sm text-muted">
+                    {formatWhen(chat.updatedAt)}
+                    {chat.lastMessage ? ` · ${chat.lastMessage}` : ""}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChatToDelete(chat);
+                    setShowDeleteModal(true);
+                  }}
+                  className="mt-3 min-h-[36px] px-2 text-sm text-muted hover:text-down focus-visible:text-down"
+                  title="Delete Chat"
+                  aria-label={`Delete chat ${chat.title || "Untitled Chat"}`}
+                >
+                  Delete
+                </button>
+              </li>
             ))}
-          </div>
-        )}
-      </Card>
+          </ul>
+        )
+      ) : (
+        <div className="space-y-2">
+          {[...Array(4)].map((_, index) => (
+            <Skeleton key={index} className="h-14 w-full" />
+          ))}
+        </div>
+      )}
 
       {showDeleteModal && chatToDelete && (
         <DeleteChatModal

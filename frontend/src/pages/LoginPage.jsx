@@ -44,30 +44,44 @@ const LoginPage = () => {
     </p>
   );
 
+  const demoPoints = [
+    ["Ask Bit,", "an AI assistant, about any coin or your portfolio."],
+    ["See a sample wallet", "with what each coin cost and what it's worth now."],
+    ["Look up a coin", "for its price chart, a plain summary and the news."],
+  ];
+
   if (DEMO_ONLY) {
     return (
       <AuthShell
         title="Demo"
-        heading="CryptoChat"
-        subheading="An AI research assistant for crypto markets"
+        heading="Crypto, in plain words"
+        subheading="CryptoChat is an AI research assistant for crypto. Try it with a sample account."
       >
-        <div className="space-y-4">
-          <p>
-            Explore the dashboard, wallet, market pages, news and AI chat with sample data. No
-            account needed.
-          </p>
-          <Button type="button" size="lg" className="w-full" onClick={handleDemo}>
-            Enter the demo
-          </Button>
-          <p className="text-xs text-muted">
-            This hosted copy runs without a server, so prices, news and AI answers are samples.
-            Sign-in, live data and live AI run in the full app:{" "}
-            <a href="https://github.com/eppm27/CryptoChat" className="text-bit hover:underline">
-              code on GitHub
-            </a>
-            .
-          </p>
-        </div>
+        <ul className="space-y-3">
+          {demoPoints.map(([lead, rest]) => (
+            <li key={lead} className="flex gap-3">
+              <span className="text-amber" aria-hidden="true">›</span>
+              <span>
+                <span className="text-cream">{lead}</span>{" "}
+                <span className="text-muted">{rest}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Button type="button" size="xl" className="mt-8 w-full" onClick={handleDemo}>
+          Enter the demo
+        </Button>
+        <p className="mt-4 text-sm text-muted">
+          No account needed. Prices, news and answers are samples, so nothing here is real
+          money. The full app uses live data:{" "}
+          <a
+            href="https://github.com/eppm27/CryptoChat"
+            className="text-cream underline decoration-neutral-300 underline-offset-4 hover:text-amber"
+          >
+            code on GitHub
+          </a>
+          .
+        </p>
       </AuthShell>
     );
   }
@@ -75,12 +89,12 @@ const LoginPage = () => {
   return (
     <AuthShell
       title="Login"
-      heading="Welcome Back"
-      subheading="Sign in to CryptoChat"
+      heading="Welcome back"
+      subheading="Sign in, or look around with the sample account."
       footer={
         <>
           Don&apos;t have an account?{" "}
-          <Link to="/register" className="font-bold text-amber hover:underline">
+          <Link to="/register" className="text-cream underline decoration-neutral-300 underline-offset-4 hover:text-amber">
             Sign up
           </Link>
         </>
@@ -118,21 +132,21 @@ const LoginPage = () => {
             />
             Remember me
           </label>
-          <Link to="/forgot" className="text-bit hover:underline">
+          <Link to="/forgot" className="text-muted underline decoration-neutral-300 underline-offset-4 hover:text-cream">
             Forgot password?
           </Link>
         </div>
         <Button type="submit" size="lg" loading={loading} className="w-full">
           Sign In
         </Button>
-        <p className="text-center text-xs text-muted" aria-hidden="true">
-          ── or ──
+        <p className="text-center text-sm text-muted" aria-hidden="true">
+          or
         </p>
         <Button type="button" variant="outline" size="lg" className="w-full" onClick={handleDemo}>
-          Explore recruiter demo
+          Try the demo account
         </Button>
-        <p className="text-center text-xs text-muted">
-          Uses sample data. No account or API keys required.
+        <p className="text-center text-sm text-muted">
+          Sample data. No sign-up needed.
         </p>
       </form>
     </AuthShell>

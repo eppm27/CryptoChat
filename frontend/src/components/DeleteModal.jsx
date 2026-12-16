@@ -125,12 +125,9 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 bg-screen/80">
-      <Card className="w-full max-w-2xl space-y-6 border-amber p-6">
+      <Card className="w-full max-w-2xl space-y-6 border-neutral-300 bg-panel p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <Badge variant="danger" className="uppercase text-xs">
-              Manage Entry
-            </Badge>
             <h2 className="text-2xl font-semibold text-neutral-900">
               {displayName}
             </h2>
@@ -146,6 +143,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
             variant="ghost"
             size="sm"
             onClick={closeModal}
+            aria-label="Close"
             className="h-9 w-9 p-0 text-neutral-500"
           >
             <X className="h-4 w-4" />
@@ -156,7 +154,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
           <div className="rounded-2xl border border-neutral-100 bg-white/70 p-4 space-y-4">
             <div className="flex flex-wrap items-center gap-3 justify-between">
               <div>
-                <p className="text-xs uppercase text-neutral-500">Spot Price</p>
+                <p className="text-sm text-neutral-500">Spot Price</p>
                 <p className="text-lg font-semibold text-neutral-900">
                   {rowData.price || "—"}
                 </p>
@@ -165,7 +163,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
                 <div className="flex gap-4">
                   {changeMetrics.map((metric) => (
                     <div key={metric.label} className="text-center">
-                      <span className="text-[11px] uppercase text-neutral-400">
+                      <span className="text-sm text-neutral-400">
                         {metric.label}
                       </span>
                       <div className="mt-1">
@@ -179,14 +177,14 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
 
             <div className="grid grid-cols-2 gap-3 text-sm text-neutral-600">
               <div>
-                <p className="text-xs uppercase text-neutral-400">Symbol</p>
+                <p className="text-sm text-neutral-400">Symbol</p>
                 <p className="font-semibold text-neutral-900">
                   {rowData.userWatchlistInfo?.cryptoSymbol?.toUpperCase() || "—"}
                 </p>
               </div>
               {rowData.marketCap && (
                 <div>
-                  <p className="text-xs uppercase text-neutral-400">Market Cap</p>
+                  <p className="text-sm text-neutral-400">Market Cap</p>
                   <p className="font-semibold text-neutral-900">
                     {rowData.marketCap}
                   </p>
@@ -205,7 +203,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
           <div className="rounded-2xl border border-primary-100 bg-primary-50/60 p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs uppercase text-primary-600">Current Amount</p>
+                <p className="text-sm text-primary-600">Current Amount</p>
                 <p className="text-lg font-semibold text-neutral-900">
                   {rowData.amount}
                 </p>
@@ -229,7 +227,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
         {isSaved && (
           <div className="rounded-2xl border border-neutral-100 bg-white/70 p-4 space-y-3">
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="uppercase text-[11px]">
+              <Badge variant="secondary" className="text-xs">
                 Saved Insight
               </Badge>
               <span className="text-xs text-neutral-400">

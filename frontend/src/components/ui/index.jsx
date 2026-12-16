@@ -1,7 +1,7 @@
 import React from "react";
 import { cn } from "../../utils/cn";
 
-// Terminal UI kit: square, flat, amber on near-black. See tailwind.config.js for the palette.
+// Calm terminal UI kit: square, flat, amber only where it matters. See tailwind.config.js.
 
 export const Button = React.forwardRef(
   (
@@ -18,20 +18,20 @@ export const Button = React.forwardRef(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center gap-2 font-bold uppercase tracking-[0.06em] transition-colors duration-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber disabled:opacity-50 disabled:cursor-not-allowed";
+      "inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variants = {
       primary: "bg-amber text-screen hover:bg-primary-700",
       default: "bg-amber text-screen hover:bg-primary-700",
-      secondary: "border border-bit text-bit hover:bg-secondary-100",
-      outline: "border border-amber text-amber hover:bg-selected",
-      ghost: "text-cream hover:bg-selected hover:text-amber",
-      success: "border border-up text-up hover:bg-success-50",
-      danger: "border border-down text-down hover:bg-danger-50",
+      secondary: "border border-rule text-bit hover:border-bit",
+      outline: "border border-neutral-300 text-cream hover:border-amber hover:text-amber",
+      ghost: "text-muted hover:text-amber",
+      success: "border border-rule text-up hover:border-up",
+      danger: "border border-rule text-down hover:border-down",
     };
 
     const sizes = {
-      sm: "h-9 px-3 text-xs",
+      sm: "h-9 px-3 text-sm",
       md: "h-11 px-4 text-sm",
       lg: "h-12 px-6 text-sm",
       xl: "h-14 px-8 text-base",
@@ -101,7 +101,7 @@ export const Input = React.forwardRef(
             id={inputId}
             type={type}
             className={cn(
-              "w-full border border-rule bg-screen px-3 py-2.5 text-cream transition-colors",
+              "w-full border border-neutral-300 bg-screen px-3 py-2.5 text-cream transition-colors",
               "focus:border-amber focus:outline-none",
               "disabled:cursor-not-allowed disabled:opacity-50",
               icon && "pl-10",
@@ -123,17 +123,17 @@ Input.displayName = "Input";
 export const Badge = ({ children, variant = "default", className, ...props }) => {
   const variants = {
     default: "border border-rule text-muted",
-    primary: "bg-selected text-amber",
-    secondary: "bg-secondary-100 text-bit",
-    success: "bg-success-50 text-up",
-    danger: "bg-danger-50 text-down",
-    warning: "border border-amber text-amber",
+    primary: "border border-rule text-amber",
+    secondary: "border border-rule text-bit",
+    success: "border border-rule text-up",
+    danger: "border border-rule text-down",
+    warning: "border border-rule text-amber",
   };
 
   return (
     <span
       className={cn(
-        "inline-flex items-center px-1.5 py-0.5 text-xs font-bold uppercase tracking-[0.06em]",
+        "inline-flex items-center px-1.5 py-0.5 text-xs font-medium",
         variants[variant],
         className
       )}
@@ -150,9 +150,9 @@ export const Skeleton = ({ className, ...props }) => (
 
 // A percentage move: arrow + sign + colour, so it never relies on colour alone.
 // The arrow sits in its own hidden span, leaving the number's text as "+2.80%".
-// `size` is accepted for older callers and ignored.
+// `size` and `showIcon` are accepted for older callers and ignored.
 // eslint-disable-next-line no-unused-vars
-export const PriceChange = ({ value: raw, className, size, ...props }) => {
+export const PriceChange = ({ value: raw, className, size, showIcon, ...props }) => {
   const value = Number(raw);
   if (raw === null || raw === undefined || raw === "" || !Number.isFinite(value)) {
     return (
@@ -191,7 +191,7 @@ export const BottomSheet = ({ isOpen, onClose, children, title }) => {
     <>
       <div className="fixed inset-0 z-40 bg-screen/80" onClick={onClose} />
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-amber bg-panel md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-neutral-300 bg-panel md:hidden">
         {title && <h3 className="term-title-focus">{title}</h3>}
         <div className="p-4">{children}</div>
       </div>
@@ -201,7 +201,7 @@ export const BottomSheet = ({ isOpen, onClose, children, title }) => {
         onClick={onClose}
       >
         <div
-          className="term-panel-focus max-h-[80vh] w-full max-w-md overflow-auto"
+          className="term-panel-focus max-h-[80vh] w-full max-w-md overflow-auto bg-panel"
           onClick={(e) => e.stopPropagation()}
         >
           {title && <h3 className="term-title-focus">{title}</h3>}
@@ -216,8 +216,8 @@ export const TabBarItem = ({ icon, label, isActive, onClick, badge }) => (
   <button
     onClick={onClick}
     className={cn(
-      "relative flex flex-col items-center justify-center p-2 text-xs font-bold uppercase",
-      isActive ? "bg-amber text-screen" : "text-cream hover:text-amber"
+      "relative flex flex-col items-center justify-center p-2 text-xs",
+      isActive ? "text-cream shadow-[inset_0_2px_0_#FFB000]" : "text-muted hover:text-cream"
     )}
   >
     <div className="relative">
@@ -266,8 +266,8 @@ export const BitFace = ({ mood = "ready", className, ...props }) => (
 // A full-panel message with Bit's face, for empty, error and limit states.
 export const BitMessage = ({ mood = "empty", title, children, action, className }) => (
   <div className={cn("flex flex-col items-center gap-3 px-6 py-10 text-center", className)}>
-    <BitFace mood={mood} className="text-6xl" />
-    {title && <p className="font-bold uppercase tracking-[0.08em] text-cream">{title}</p>}
+    <BitFace mood={mood} className="text-5xl" />
+    {title && <p className="font-semibold text-cream">{title}</p>}
     {children && <div className="max-w-md text-muted">{children}</div>}
     {action}
   </div>

@@ -1,56 +1,48 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { fetchUserData } from "../services/userAPI.jsx";
-import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
 import { isDemoMode } from "../demo/demoStore";
 import { cn } from "../utils/cn";
 
-// Pages, each with the number key that opens it.
-const NAV_ITEMS = [
-  { key: "1", path: "/dashboard", label: "Dash" },
-  { key: "2", path: "/chat", label: "Chat" },
-  { key: "3", path: "/watchlist", label: "Watch" },
+// The four main places, plus Profile. Other pages live inside them (see SectionTabs).
+const MAIN_ITEMS = [
+  { path: "/dashboard", label: "Home" },
+  { path: "/chat", label: "Ask Bit" },
+  { path: "/cryptos", label: "Coins" },
+  { path: "/wallet", label: "Wallet" },
+];
+
+// Keyboard shortcuts, listed only in the help window.
+const SHORTCUTS = [
+  { key: "1", path: "/dashboard", label: "Home" },
+  { key: "2", path: "/chat", label: "Ask Bit" },
+  { key: "3", path: "/cryptos", label: "Coins" },
   { key: "4", path: "/wallet", label: "Wallet" },
-  { key: "5", path: "/news", label: "News" },
-  { key: "6", path: "/cryptos", label: "Explore" },
-  { key: "7", path: "/saved", label: "Saved" },
+  { key: "5", path: "/watchlist", label: "Watchlist" },
+  { key: "6", path: "/news", label: "News" },
+  { key: "7", path: "/saved", label: "Saved questions" },
   { key: "9", path: "/profile", label: "Profile" },
 ];
 
-const PHONE_ITEMS = ["/dashboard", "/chat", "/watchlist", "/wallet", "/profile"];
+const SECTION_OF = {
+  "/chat": "/chat",
+  "/saved": "/chat",
+  "/cryptos": "/cryptos",
+  "/cryptoDetails": "/cryptos",
+  "/watchlist": "/cryptos",
+  "/news": "/cryptos",
+  "/editProfile": "/profile",
+};
 
-const isActivePath = (pathname, path) =>
-  pathname === path ||
-  (path === "/chat" && pathname.startsWith("/chat")) ||
-  (path === "/cryptos" && pathname.startsWith("/cryptoDetails")) ||
-  (path === "/profile" && pathname === "/editProfile");
+const sectionFor = (pathname) => {
+  const root = "/" + (pathname.split("/")[1] || "");
+  return SECTION_OF[root] || root;
+};
 
 const isTyping = (target) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
-const useClock = () => {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(id);
-  }, []);
-  return useMemo(() => {
-    const parts = new Intl.DateTimeFormat("en-AU", {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZoneName: "short",
-    }).formatToParts(now);
-    const get = (type) => parts.find((p) => p.type === type)?.value || "";
-    return `${get("weekday")} ${get("day")} ${get("month")} ${get("hour")}:${get("minute")} ${get("timeZoneName")}`.toUpperCase();
-  }, [now]);
-};
-
-// Keyboard shortcuts: number keys open pages, "/" jumps to the command line, "?" shows help.
+// Keyboard shortcuts: number keys open pages, "/" jumps to the question box, "?" shows help.
 const useShortcuts = (setHelpOpen) => {
   const navigate = useNavigate();
   useEffect(() => {
@@ -69,10 +61,14 @@ const useShortcuts = (setHelpOpen) => {
         event.preventDefault();
         const input = document.querySelector("[data-command-input]");
         if (input) input.focus();
-        else navigate("/chat");
+        else {
+          navigate("/chat/new", { state: { isNewChat: true } });
+          // The chat page loads on demand: focus its box once it's there.
+          setTimeout(() => document.querySelector("[data-command-input]")?.focus(), 600);
+        }
         return;
       }
-      const item = NAV_ITEMS.find((nav) => nav.key === event.key);
+      const item = SHORTCUTS.find((nav) => nav.key === event.key);
       if (item) {
         event.preventDefault();
         setHelpOpen(false);
@@ -84,96 +80,35 @@ const useShortcuts = (setHelpOpen) => {
   }, [navigate, setHelpOpen]);
 };
 
-const Ticker = () => {
-  const [coins, setCoins] = useState([]);
-  useEffect(() => {
-    let mounted = true;
-    fetchCryptoDetailsDatabase([], "default")
-      .then((data) => {
-        if (!mounted || !Array.isArray(data)) return;
-        const top = [...data]
-          .filter((coin) => Number.isFinite(Number(coin.current_price)))
-          .sort((a, b) => (Number(b.market_cap) || 0) - (Number(a.market_cap) || 0))
-          .slice(0, 10);
-        setCoins(top);
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  if (coins.length === 0) return null;
-
-  const item = (coin, copy) => {
-    const change = Number(coin.price_change_percentage_24h);
-    const up = change >= 0;
-    return (
-      <Link
-        key={`${copy}-${coin.id}`}
-        to={`/cryptoDetails/${coin.id}`}
-        tabIndex={copy ? -1 : undefined}
-        aria-hidden={copy ? "true" : undefined}
-        className="shrink-0 hover:underline"
-      >
-        <span className="text-amber">{String(coin.symbol).toUpperCase()}</span>{" "}
-        <span className="tabular">
-          {Number(coin.current_price).toLocaleString("en-AU", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
-        </span>{" "}
-        {Number.isFinite(change) && (
-          <span className={up ? "text-up" : "text-down"}>
-            {up ? "▲ +" : "▼ "}
-            {change.toFixed(2)}%
-          </span>
-        )}
-      </Link>
-    );
-  };
-
-  return (
-    <div
-      className="group relative overflow-hidden border-b border-rule text-xs"
-      aria-label="Price ticker, Australian dollars"
-      role="region"
-    >
-      <div className="flex w-max gap-8 whitespace-nowrap px-4 py-1.5 motion-safe:animate-[ticker_60s_linear_infinite] group-hover:[animation-play-state:paused]">
-        {coins.map((coin) => item(coin, false))}
-        {coins.map((coin) => item(coin, true))}
-      </div>
-      <style>{`@keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }`}</style>
-    </div>
-  );
-};
-
 const HelpPanel = ({ onClose }) => (
   <div className="fixed inset-0 z-[60] flex items-center justify-center bg-screen/80 p-4" onClick={onClose}>
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="keys-title"
-      className="term-panel-focus w-full max-w-md"
+      className="term-panel w-full max-w-md bg-panel"
       onClick={(e) => e.stopPropagation()}
     >
-      <h2 id="keys-title" className="term-title-focus">
-        Keys <span>[ESC] close</span>
-      </h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 p-5 text-sm">
-        {NAV_ITEMS.map((item) => (
+      <div className="term-title">
+        <h2 id="keys-title">Keyboard shortcuts</h2>
+        <button type="button" onClick={onClose} className="text-muted hover:text-amber">
+          Close
+        </button>
+      </div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 p-5">
+        {SHORTCUTS.map((item) => (
           <React.Fragment key={item.key}>
             <dt className="text-amber">{item.key}</dt>
             <dd>{item.label}</dd>
           </React.Fragment>
         ))}
         <dt className="text-amber">/</dt>
-        <dd>Command line (or chat)</dd>
+        <dd>Jump to the question box</dd>
         <dt className="text-amber">?</dt>
-        <dd>This help</dd>
+        <dd>Show or hide this list</dd>
       </dl>
-      <p className="border-t border-rule px-5 py-3 text-xs text-muted">
-        Keys work anywhere you aren&apos;t typing. Everything can also be clicked or tapped.
+      <p className="border-t border-rule px-5 py-3 text-sm text-muted">
+        Shortcuts work anywhere you aren&apos;t typing. Esc closes this.
       </p>
     </div>
   </div>
@@ -181,23 +116,16 @@ const HelpPanel = ({ onClose }) => (
 
 const Navigation = () => {
   const location = useLocation();
-  const clock = useClock();
-  const [user, setUser] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
   useShortcuts(setHelpOpen);
 
-  useEffect(() => {
-    let mounted = true;
-    fetchUserData()
-      .then((data) => mounted && setUser(data))
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
   const demo = isDemoMode();
-  const name = (user?.firstName || "you").toUpperCase();
+  const section = sectionFor(location.pathname);
+  const linkClass = (active) =>
+    cn(
+      "inline-flex min-h-[44px] shrink-0 items-center px-3",
+      active ? "text-cream shadow-[inset_0_-2px_0_#FFB000]" : "text-muted hover:text-cream"
+    );
 
   return (
     <>
@@ -208,74 +136,72 @@ const Navigation = () => {
         >
           Skip to content
         </a>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 bg-amber px-4 py-1 text-xs font-bold text-screen">
-          <Link to="/dashboard" className="hover:underline">
-            ■ CRYPTOCHAT//TERM
+        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2 sm:px-6">
+          <Link to="/dashboard" className="font-display text-[28px] leading-none text-amber">
+            CryptoChat
           </Link>
-          <span className="hidden sm:inline">
-            AUD · {clock} · {demo ? "DEMO DATA" : "FEED ● LIVE"} · USER {name}
-          </span>
-          <span className="sm:hidden">AUD · {demo ? "DEMO" : "● LIVE"}</span>
-        </div>
-
-        <nav aria-label="Main" className="no-scrollbar flex gap-0.5 overflow-x-auto px-3 py-2">
-          {NAV_ITEMS.map((item) => {
-            const active = isActivePath(location.pathname, item.path);
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                aria-current={active ? "page" : undefined}
-                aria-keyshortcuts={item.key}
-                className={cn(
-                  "inline-flex min-h-[36px] shrink-0 items-center gap-2 px-3 text-sm uppercase",
-                  item.path === "/profile" && "ml-auto",
-                  active ? "bg-amber font-bold text-screen" : "text-cream hover:text-amber"
-                )}
-              >
-                <span
-                  className={cn(
-                    "border px-1 text-xs leading-5",
-                    active ? "border-screen" : "border-muted text-amber"
-                  )}
+          <nav aria-label="Main" className="hidden flex-1 justify-center gap-1 md:flex">
+            {MAIN_ITEMS.map((item) => {
+              const active = section === item.path;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  aria-current={active ? "page" : undefined}
+                  className={linkClass(active)}
                 >
-                  {item.key}
-                </span>
-                {item.label}
-              </Link>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            className="hidden min-h-[36px] shrink-0 items-center gap-2 px-3 text-sm uppercase text-cream hover:text-amber md:inline-flex"
-            aria-keyshortcuts="?"
-          >
-            <span className="border border-muted px-1 text-xs leading-5 text-amber">?</span>
-            Keys
-          </button>
-        </nav>
-        <Ticker />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
+            {demo && (
+              <span
+                className="whitespace-nowrap border border-rule px-2.5 py-0.5 text-sm text-muted"
+                title="This is a demo account with made-up coins. Nothing here is real money."
+              >
+                Demo<span className="hidden sm:inline"> · sample data</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="hidden min-h-[44px] items-center px-2 text-muted hover:text-cream lg:inline-flex"
+              aria-keyshortcuts="?"
+              aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts"
+            >
+              ?
+            </button>
+            <Link
+              to="/profile"
+              aria-current={section === "/profile" ? "page" : undefined}
+              className={linkClass(section === "/profile")}
+            >
+              Profile
+            </Link>
+          </div>
+        </div>
       </header>
 
       <nav
         aria-label="Main, phone"
-        className="safe-area-bottom fixed bottom-0 left-0 right-0 z-50 grid grid-cols-5 border-t border-amber bg-screen md:hidden"
+        className="safe-area-bottom fixed bottom-0 left-0 right-0 z-50 grid grid-cols-4 border-t border-rule bg-screen md:hidden"
       >
-        {NAV_ITEMS.filter((item) => PHONE_ITEMS.includes(item.path)).map((item) => {
-          const active = isActivePath(location.pathname, item.path);
+        {MAIN_ITEMS.map((item) => {
+          const active = section === item.path;
           return (
             <Link
               key={item.path}
               to={item.path}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-[56px] flex-col items-center justify-center text-xs uppercase",
-                active ? "bg-amber font-bold text-screen" : "text-cream"
+                "flex min-h-[60px] items-center justify-center text-sm",
+                active ? "text-cream shadow-[inset_0_2px_0_#FFB000]" : "text-muted"
               )}
             >
-              <span className={active ? "" : "text-amber"}>{item.key}</span>
-              {item.path === "/profile" ? "Me" : item.label}
+              {item.label}
             </Link>
           );
         })}

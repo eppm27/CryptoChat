@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchUserData, updateUserInfo } from "../services/userAPI";
 import { message } from "antd";
-import { Button, Card, Input, Skeleton } from "../components/ui";
+import { Button, Input, Skeleton } from "../components/ui";
 
 const EditProfile = () => {
   const navigate = useNavigate();
@@ -46,10 +46,11 @@ const EditProfile = () => {
     setUserData((prev) => ({ ...prev, [field]: event.target.value }));
 
   return (
-    <div className="mx-auto max-w-md px-4 py-8">
-      <h1 className="mb-4">Edit Profile</h1>
-      <Card focus title="Name">
-        <div className="space-y-4 p-5">
+    <div className="mx-auto max-w-md px-6 pb-16 pt-10">
+      <h1>Edit Profile</h1>
+      <p className="mb-8 mt-2 text-muted">Change the name CryptoChat and Bit use for you.</p>
+      <div>
+        <div className="space-y-4">
           {isLoading ? (
             <>
               <Skeleton className="h-[45px] w-full" />
@@ -75,14 +76,14 @@ const EditProfile = () => {
                 <Button className="flex-1" onClick={saveUpdate}>
                   Save Changes
                 </Button>
-                <Button variant="ghost" className="flex-1 border border-rule" onClick={() => navigate("/profile")}>
+                <Button variant="outline" className="flex-1" onClick={() => navigate("/profile")}>
                   Cancel
                 </Button>
               </div>
             </>
           )}
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

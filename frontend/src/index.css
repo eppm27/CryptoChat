@@ -1,4 +1,4 @@
-/* Night-shift terminal theme. Fonts are bundled with the app (no outside requests). */
+/* Calm terminal theme. Fonts are bundled with the app (no outside requests). */
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "@fontsource/ibm-plex-mono/700.css";
@@ -14,25 +14,18 @@
 
   html {
     color-scheme: dark;
-    background: #0a0b08;
+    background: #0c0d0a;
   }
 
   body {
     @apply bg-screen text-cream font-sans antialiased;
-    font-size: 14px;
-    line-height: 1.5;
-    /* Faint phosphor scanlines over the whole screen. */
-    background-image: repeating-linear-gradient(
-      0deg,
-      rgba(255, 176, 0, 0.025) 0 1px,
-      transparent 1px 3px
-    );
-    background-attachment: fixed;
+    font-size: 15px;
+    line-height: 1.6;
   }
 
   ::selection {
     background: #ffb000;
-    color: #0a0b08;
+    color: #0c0d0a;
   }
 
   :focus-visible {
@@ -63,31 +56,31 @@
 }
 
 @layer components {
-  /* A bordered panel with a title bar, the building block of every screen. */
-  .term-panel {
-    @apply border border-rule bg-panel;
-  }
+  /* A quiet panel: a hairline frame, no fill. Titles read as plain small headings. */
+  .term-panel,
   .term-panel-focus {
-    @apply border border-amber bg-panel;
+    @apply border border-rule;
   }
-  .term-title {
-    @apply flex items-center justify-between gap-3 border-b border-rule px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-amber;
-  }
+  .term-title,
   .term-title-focus {
-    @apply flex items-center justify-between gap-3 bg-amber px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-screen;
+    @apply flex items-center justify-between gap-3 border-b border-rule px-4 py-2.5 text-sm font-medium text-cream;
+  }
+  .term-title > span + span,
+  .term-title-focus > span + span {
+    @apply font-normal text-muted;
   }
   .term-panel-bit {
-    @apply border border-bit bg-secondary-50;
+    @apply border border-secondary-200;
   }
   .term-title-bit {
-    @apply flex items-center justify-between gap-3 border-b border-bit px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-bit;
+    @apply flex items-center justify-between gap-3 border-b border-secondary-200 px-4 py-2.5 text-sm font-medium text-bit;
   }
   /* A keyboard key cap, as in [F1]. */
   .term-key {
     @apply inline-flex items-center border border-muted px-1 text-xs leading-5 text-amber;
   }
   .term-label {
-    @apply text-xs uppercase tracking-[0.08em] text-muted;
+    @apply text-sm text-muted;
   }
   .term-cursor {
     @apply inline-block h-[1.1em] w-[0.55em] bg-amber align-text-bottom animate-blink;
@@ -98,7 +91,7 @@
   }
 
   .shimmer {
-    background: linear-gradient(90deg, #10120d 25%, #1c1d15 50%, #10120d 75%);
+    background: linear-gradient(90deg, #121410 25%, #1c1d15 50%, #121410 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s steps(8) infinite;
   }
@@ -180,8 +173,8 @@
 /* Chat answers are Markdown: readable spacing, real bullets, amber bold. */
 .chat-markdown {
   text-align: left;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.65;
 }
 .chat-markdown > * + * {
   margin-top: 0.6em;
@@ -198,7 +191,8 @@
   margin-top: 0.2em;
 }
 .chat-markdown strong {
-  color: #ffb000;
+  color: #e6e0cc;
+  font-weight: 600;
 }
 .chat-markdown em {
   color: #9a9580;
@@ -214,8 +208,8 @@
 /* Ant Design toasts, restyled as terminal lines. */
 .ant-message .ant-message-notice-content {
   background: #10120d !important;
-  color: #ede6cf !important;
-  border: 1px solid #ffb000;
+  color: #e6e0cc !important;
+  border: 1px solid #5a5640;
   border-radius: 0 !important;
   box-shadow: none !important;
   font-family: "IBM Plex Mono", ui-monospace, monospace;

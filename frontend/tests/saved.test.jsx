@@ -36,12 +36,12 @@ describe("Saved Page", () => {
     await waitFor(async () => {
       screen.debug();
 
-      expect(screen.getByText("Saved Prompts")).to.exist; // title
+      expect(screen.getByRole("heading", { name: "Saved questions" })).to.exist; // title
 
       // empty page interface
-      expect(screen.getByText("No saved prompts yet")).to.exist;
+      expect(screen.getByText("No saved questions yet")).to.exist;
       const addToSavedButton = screen.getByRole("button", {
-        name: /Save Your First Prompt/i,
+        name: /Add your first question/i,
       }); // checks if button exists
       expect(addToSavedButton).toBeInTheDocument();
 
@@ -86,12 +86,12 @@ describe("Saved Page", () => {
     );
 
     await waitFor(async () => {
-      expect(screen.getByText("Saved Prompts")).to.exist; // title
+      expect(screen.getByRole("heading", { name: "Saved questions" })).to.exist; // title
 
       // page interface
       expect(screen.getByText("Prompt")).to.exist;
       const addPromptButton = screen.getByRole("button", {
-        name: /Add New Prompt/i,
+        name: /Add a question/i,
       }); // button exists when saved is not empty
       expect(addPromptButton).toBeInTheDocument();
     });

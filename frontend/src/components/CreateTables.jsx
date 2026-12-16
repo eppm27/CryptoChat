@@ -31,21 +31,21 @@ import {
 } from "../components/ui/index";
 
 const watchlistPageColumns = [
-  { label: "Name", dataKey: "name", width: 150 },
+  { label: "Coin", dataKey: "name", width: 150 },
   { label: "Price", dataKey: "price", width: 120 },
-  { label: "1h", dataKey: "change1h", width: 100 },
-  { label: "24h", dataKey: "change24h", width: 100 },
-  { label: "7d", dataKey: "change7d", width: 100 },
-  { label: "Market Cap", dataKey: "marketCap", width: 180 },
-  { label: "Last 7 Days", dataKey: "graphInfo", width: 140 },
+  { label: "Last hour", dataKey: "change1h", width: 100 },
+  { label: "Today", dataKey: "change24h", width: 100 },
+  { label: "This week", dataKey: "change7d", width: 100 },
+  { label: "Market value", dataKey: "marketCap", width: 180 },
+  { label: "Last 7 days", dataKey: "graphInfo", width: 140 },
 ];
 
 const watchlistColumns = [
-  { label: "Name", dataKey: "name", width: 120 },
+  { label: "Coin", dataKey: "name", width: 120 },
   { label: "Price", dataKey: "price", width: 120 },
-  { label: "24h Change", dataKey: "change24h", width: 100 },
-  { label: "Market Cap", dataKey: "marketCap", width: 180 },
-  { label: "Last 7 Days", dataKey: "graphInfo", width: 140 },
+  { label: "Today", dataKey: "change24h", width: 100 },
+  { label: "Market value", dataKey: "marketCap", width: 180 },
+  { label: "Last 7 days", dataKey: "graphInfo", width: 140 },
 ];
 
 // Plain table parts for the virtualised desktop table (react-virtuoso renders them).
@@ -57,7 +57,7 @@ const TableCell = ({ align = "left", variant, style, sx, children, ...rest }) =>
     <Tag
       {...rest}
       style={{ textAlign: align, ...css, ...(bgcolor ? { backgroundColor: bgcolor } : {}), ...style }}
-      className={variant === "head" ? "border-b border-amber text-xs uppercase tracking-wider" : undefined}
+      className={variant === "head" ? "border-b border-rule text-sm font-normal text-muted" : "border-b border-rule"}
     >
       {children}
     </Tag>
@@ -80,14 +80,14 @@ const VirtuosoTableComponents = {
     <div
       {...props}
       ref={ref}
-      className="w-full overflow-x-auto border border-rule bg-panel"
+      className="w-full overflow-x-auto border-t border-rule"
     />
   )),
   Table: (props) => (
     <table {...props} className="w-full table-fixed border-separate border-spacing-0" />
   ),
   TableHead: React.forwardRef((props, ref) => (
-    <thead {...props} ref={ref} className="sticky top-0 z-[2] bg-panel" />
+    <thead {...props} ref={ref} className="sticky top-0 z-[2] bg-screen" />
   )),
   TableRow,
   TableBody: React.forwardRef((props, ref) => <tbody {...props} ref={ref} />),
@@ -176,7 +176,7 @@ const MobileCard = ({
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="border border-amber bg-panel p-3 text-xs">
+        <div className="border border-neutral-300 bg-panel p-3 text-xs">
           <p className="text-sm font-semibold text-gray-900">
             ${payload[0].value?.toFixed(4)}
           </p>
@@ -227,7 +227,7 @@ const MobileCard = ({
 
           {/* Desktop Dropdown */}
           {showDropdown && (
-            <div className="absolute right-0 top-8 z-50 w-48 border border-amber bg-panel py-1">
+            <div className="absolute right-0 top-8 z-50 w-48 border border-neutral-300 bg-panel py-1">
               {/* View Details */}
               <button
                 className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center"
@@ -329,6 +329,7 @@ const MobileCard = ({
             <PriceChange
               value={row.change24h === "N/A" ? null : parseFloat(row.change24h)}
               showIcon={true}
+              className="font-normal"
               className="font-semibold text-sm"
             />
           )}
@@ -336,6 +337,7 @@ const MobileCard = ({
             <PriceChange
               value={row.change1h === "N/A" ? null : parseFloat(row.change1h)}
               showIcon={true}
+              className="font-normal"
               className="font-medium text-xs"
             />
           )}
@@ -346,7 +348,7 @@ const MobileCard = ({
       <div className="flex items-center justify-between">
         <div className="flex-1">
           {row.marketCap && (
-            <div className="text-sm text-gray-600 mb-1">Market Cap</div>
+            <div className="text-sm text-gray-600 mb-1">Market value</div>
           )}
           <div className="font-semibold text-gray-800">
             {row.marketCap || row.prompt || row.content}
@@ -561,8 +563,7 @@ function fixedHeaderContent(inputTableType) {
               index === 0
                 ? 0
                 : "auto",
-            borderRight:
-              index > 0 ? `1px solid ${CHART.rule}` : "none",
+            borderRight: "none",
             boxShadow:
               (inputTableType === "watchlistPage" ||
                 inputTableType === "watchlist") &&
@@ -572,11 +573,11 @@ function fixedHeaderContent(inputTableType) {
             zIndex: 2,
           }}
           sx={{
-            padding: "12px 18px",
-            fontWeight: 700,
-            fontSize: "0.75rem",
-            color: CHART.amber,
-            backgroundColor: CHART.panel,
+            padding: "10px 14px",
+            fontWeight: 400,
+            fontSize: "0.875rem",
+            color: CHART.muted,
+            backgroundColor: CHART.screen,
           }}
         >
           {column.label}
@@ -635,11 +636,12 @@ function rowContent(
           key={column.dataKey}
           align={column.numeric || false ? "right" : "left"}
           sx={{
-            padding: "12px 18px",
+            padding: "12px 14px",
             minHeight: "56px",
+            cursor: "pointer",
             bgcolor:
               (inputTableType === "watchlistPage" || inputTableType === "watchlist") && index === 0
-                ? CHART.panel
+                ? CHART.screen
                 : "transparent",
             borderBottom: `1px solid ${CHART.rule}`,
             position:
@@ -654,12 +656,7 @@ function rowContent(
               index === 0
                 ? 0
                 : "auto",
-            boxShadow:
-              (inputTableType === "watchlistPage" ||
-                inputTableType === "watchlist") &&
-              index === 0
-                ? `1px 0 0 ${CHART.rule}`
-                : "none",
+            boxShadow: "none",
             borderRight: "none",
             zIndex: 1,
           }}
@@ -712,7 +709,7 @@ function rowContent(
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="border border-amber bg-panel p-2 text-xs">
+                          <div className="border border-neutral-300 bg-panel p-2 text-sm">
                             <p className="text-xs font-semibold text-gray-900">
                               ${payload[0].value?.toFixed(4)}
                             </p>
@@ -763,11 +760,12 @@ function rowContent(
                   : parseFloat(row[column.dataKey])
               }
               showIcon={true}
+              className="font-normal"
               className="font-semibold"
             />
           ) : column.dataKey === "name" ? (
             <div className="flex items-center gap-3">
-              <div className="font-semibold text-gray-900">
+              <div className="text-cream">
                 {row[column.dataKey]}
               </div>
               {(inputTableType === "watchlistPage" ||
@@ -776,17 +774,17 @@ function rowContent(
                   (walletItem) =>
                     walletItem.cryptoId === row.userWatchlistInfo?.cryptoId
                 ) && (
-                  <Badge variant="secondary" className="text-xs">
-                    <Wallet className="w-3 h-3 mr-1" />
+                  <Badge variant="secondary" className="text-xs" title="You own this coin">
+                    Owned
                   </Badge>
                 )}
             </div>
           ) : column.dataKey === "price" ? (
-            <div className="font-bold text-gray-900 text-lg">
+            <div className="text-cream">
               {row[column.dataKey]}
             </div>
           ) : column.dataKey === "marketCap" ? (
-            <div className="font-semibold text-gray-700">
+            <div className="text-cream">
               {row[column.dataKey]}
             </div>
           ) : (

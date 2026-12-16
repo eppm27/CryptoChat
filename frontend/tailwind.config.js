@@ -1,19 +1,19 @@
 /** @type {import('tailwindcss').Config} */
-// Night-shift terminal theme: amber phosphor on a near-black screen.
+// Calm terminal theme: amber on a near-black screen, used sparingly.
 // The colour names the pages already use are remapped, so `bg-white` is a panel,
 // `neutral-900` is the main text, `primary` is amber, `secondary` is Bit's cyan,
 // `success` is the up green and `danger` the down red.
 const ink = {
-  50: "#0A0B08", // screen
+  50: "#0C0D0A", // screen
   100: "#10120D", // panel
-  200: "#3B3A2A", // rules and borders
-  300: "#4A4836",
+  200: "#2E2E24", // rules and dividers
+  300: "#5A5640", // input borders
   400: "#9A9580", // muted text (6:1 on the screen)
   500: "#9A9580",
   600: "#B5AF97",
   700: "#D2CBB2",
   800: "#E2DBC2",
-  900: "#EDE6CF", // main text
+  900: "#E6E0CC", // main text
   950: "#F5EFDB",
 };
 
