@@ -45,12 +45,12 @@ describe("Crypto Explore Page", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Explore Cryptocurrencies/i)
+        screen.getByRole("heading", { name: "Coins" })
       ).toBeInTheDocument();
 
       expect(screen.getByText("Bitcoin")).toBeInTheDocument();
       expect(screen.getByText("Ethereum")).toBeInTheDocument();
-      expect(screen.getAllByText(/Market Cap/i).length).toBeGreaterThan(0);
+      expect(screen.getByLabelText("Sort")).toBeInTheDocument();
     });
   });
 });

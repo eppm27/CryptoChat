@@ -6,6 +6,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { DEMO_ONLY } from "./demo/demoStore";
+import { BitFace } from "./components/ui";
 
 const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
 const Dashboard = lazy(() => import("./pages/DashboardPage.jsx"));
@@ -30,11 +31,14 @@ const accountPage = (page) => (DEMO_ONLY ? <Navigate to="/" replace /> : page);
 
 const PageLoading = () => (
   <div
-    className="min-h-[60vh] flex items-center justify-center text-neutral-600"
+    className="flex min-h-[60vh] items-center justify-center gap-3 text-muted"
     role="status"
     aria-live="polite"
   >
-    Loading…
+    <BitFace mood="thinking" className="text-4xl" />
+    <span>
+      Loading<span className="term-cursor ml-1" aria-hidden="true" />
+    </span>
   </div>
 );
 
@@ -56,15 +60,13 @@ function Main() {
   const noNavRoutes = ["/", "/register", "/forgot"];
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen">
       {!noNavRoutes.includes(location.pathname) && <Navigation />}
 
-      <div
-        className={`${
-          !noNavRoutes.includes(location.pathname) 
-            ? "pt-0 pb-20 md:pt-20 md:pb-4"
-            : ""
-        }`}
+      <main
+        id="main"
+        tabIndex={-1}
+        className={noNavRoutes.includes(location.pathname) ? "" : "pb-20 md:pb-8"}
       >
         {/* Keyed by address: a page that fails shows the error card, but the menu stays and
             moving to another page starts fresh. */}
@@ -96,7 +98,7 @@ function Main() {
           </Routes>
         </Suspense>
         </ErrorBoundary>
-      </div>
+      </main>
     </div>
   );
 }

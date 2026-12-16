@@ -97,7 +97,7 @@ const sanitize = (s) =>
     .trim();
 
 const SYSTEM_PROMPT =
-  "You are CryptoGPT, an expert cryptocurrency analyst and portfolio advisor with deep knowledge of blockchain technology, DeFi protocols, market dynamics, and trading strategies. " +
+  "You are Bit, CryptoChat's assistant: an expert cryptocurrency analyst and portfolio advisor with deep knowledge of blockchain technology, DeFi protocols, market dynamics, and trading strategies. " +
   "All prices and values in the data you are given are in Australian dollars (AUD); quote them as AUD. " +
   "\n\nYour expertise includes:" +
   "\n• Technical analysis of price movements, support/resistance levels, and chart patterns" +
@@ -304,7 +304,7 @@ Respond in JSON format only:
   const cryptoKeywords =
     /bitcoin|crypto|cryptocurrency|coin|blockchain|market|price/i;
   if (intentResult.intent === "general" && !cryptoKeywords.test(`${userQuery}\n${historyText}`)) {
-    const generalPrompt = `You are CryptoGPT, but the user's query "${userQuery}" appears to be non-crypto related. Provide a helpful response while maintaining your cryptocurrency expertise identity. If appropriate, you may briefly relate the topic to crypto/blockchain applications, but focus on directly answering their question first.`;
+    const generalPrompt = `You are Bit, CryptoChat's assistant, but the user's query "${userQuery}" appears to be non-crypto related. Provide a helpful response while maintaining your cryptocurrency expertise identity. If appropriate, you may briefly relate the topic to crypto/blockchain applications, but focus on directly answering their question first.`;
 
     const result = await model.generateContentStream(generalPrompt);
     let searchText = "";

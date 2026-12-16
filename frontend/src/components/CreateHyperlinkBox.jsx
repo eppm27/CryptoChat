@@ -14,7 +14,7 @@ const createCollapseBox = (items) => {
 
   return (
     <div className="flex gap-2 flex-wrap">
-      <a className="bg-gray-200 px-4 py-1.5 rounded-md text-xs flex items-center text-black shadow-sm cursor-default">
+      <a className="border border-rule px-3 py-1 text-xs flex items-center text-muted cursor-default">
         {first}
       </a>
 
@@ -102,7 +102,7 @@ const createHyperlinkBox = (inputLinks, type) => {
         href={link}
         target="_blank"
         rel="noopener noreferrer"
-        className="bg-gray-200 px-4 py-1.5 rounded-md text-xs text-black inline-block shadow-sm hover:bg-gray-300"
+        className="border border-rule px-3 py-1 text-xs text-bit inline-block hover:border-amber hover:text-amber"
       >
         {label}
       </a>

@@ -289,16 +289,17 @@ describe("Bitcoin crypto page", () => {
     expect(screen.getByText("$148,968")).toBeInTheDocument(); // current price
 
     // chart section exists (the chart itself is lazy-loaded)
-    expect(screen.getByText("Bitcoin Price Chart")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Bitcoin price chart" })).toBeInTheDocument();
 
-    expect(screen.getByText("Key Metrics")).toBeInTheDocument();
-    expect(screen.getByText("Price Performance")).toBeInTheDocument();
+    expect(screen.getByText("Key numbers")).toBeInTheDocument();
+    expect(screen.getByText("How the price has moved")).toBeInTheDocument();
     expect(screen.getByText("About Bitcoin")).toBeInTheDocument();
+    // The description opens Bit's summary and is shown in full under About.
     expect(
-      screen.getByText(/Bitcoin is the first successful internet money/)
-    ).toBeInTheDocument(); // description section
+      screen.getAllByText(/Bitcoin is the first successful internet money/)
+    ).toHaveLength(2);
 
-    expect(screen.getByText(/BTC RSI Indicator/i)).toBeInTheDocument();
+    expect(screen.getByText(/Momentum \(RSI/i)).toBeInTheDocument();
   });
 
   it("toggle button - remove crypto from watchlist, button state change", async () => {
@@ -340,7 +341,7 @@ describe("Bitcoin crypto page", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Latest News")).toBeInTheDocument();
+      expect(screen.getByText("News about Bitcoin")).toBeInTheDocument();
       expect(screen.getByText("Bitcoin surges past $60K")).toBeInTheDocument();
       expect(screen.getByText("Ethereum upgrade launches")).toBeInTheDocument();
       expect(screen.getByText("CryptoNews")).toBeInTheDocument();

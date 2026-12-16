@@ -1,14 +1,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI";
-import {
-  Card,
-  Button,
-  Input,
-  Badge,
-  Skeleton,
-  PriceChange,
-} from "../components/ui/index";
+import { Button, Input, Skeleton, PriceChange, BitMessage } from "../components/ui/index";
+import PageHeader from "../components/PageHeader";
 import { cn } from "../utils/cn";
 import { formatAUD } from "../utils/currency";
 
@@ -23,7 +17,7 @@ function CryptoExplorePage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = "Explore Crypto - CryptoChat";
+    document.title = "Coins - CryptoChat";
     const fetchData = async () => {
       try {
         setIsLoading(true);
@@ -110,260 +104,141 @@ function CryptoExplorePage() {
     navigate(`/cryptoDetails/${cryptoId}`);
   };
 
-  const formatMarketCap = (value) => (value ? formatAUD(value, { compact: true }) : "N/A");
-  const formatVolume = (value) => (value ? formatAUD(value, { compact: true }) : "N/A");
-
-  const CryptoSkeletonCard = () => (
-    <Card className="p-6">
-      <div className="flex items-center space-x-4">
-        <Skeleton className="h-12 w-12 rounded-full" />
-        <div className="flex-1 space-y-2">
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-4 w-16" />
-          </div>
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-3 w-12" />
-          </div>
-        </div>
-      </div>
-      <div className="mt-4 grid grid-cols-3 gap-4">
-        <div className="space-y-1">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-4 w-20" />
-        </div>
-        <div className="space-y-1">
-          <Skeleton className="h-3 w-12" />
-          <Skeleton className="h-4 w-16" />
-        </div>
-        <div className="space-y-1">
-          <Skeleton className="h-3 w-14" />
-          <Skeleton className="h-4 w-18" />
-        </div>
-      </div>
-    </Card>
-  );
+  const SORTS = {
+    "market_cap:desc": "Biggest first",
+    "change_24h:desc": "Most up today",
+    "change_24h:asc": "Most down today",
+    "price:desc": "Highest price",
+    "price:asc": "Lowest price",
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Explore Cryptocurrencies
-          </h1>
-          <p className="text-gray-600">
-            Discover and analyze the latest crypto market trends. Prices in AUD.
-          </p>
+    <div className="px-4 pb-16 pt-10 sm:px-6">
+      <div className="mx-auto max-w-3xl">
+        <PageHeader
+          title="Coins"
+          purpose="Every coin we track, in Australian dollars. Pick one to see its chart and a plain summary."
+          section="coins"
+        />
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex-1">
+            <Input
+              label="Search"
+              type="search"
+              name="coin-search"
+              placeholder="Bitcoin, ETH, Solana…"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor="coin-sort" className="term-label mb-1.5 block">
+              Sort
+            </label>
+            <select
+              id="coin-sort"
+              value={`${sortBy}:${sortOrder}`}
+              onChange={(e) => {
+                const [by, order] = e.target.value.split(":");
+                setSortBy(by);
+                setSortOrder(order);
+              }}
+              className="min-h-[46px] w-full border border-neutral-300 bg-screen px-3 text-cream focus:border-amber focus:outline-none sm:w-auto"
+            >
+              {Object.entries(SORTS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        {/* Search and Filters */}
-        <Card className="p-6 bg-white/80 backdrop-blur-sm">
-          <div className="space-y-4">
-            {/* Search Bar */}
-            <div className="max-w-md mx-auto">
-              <Input
-                type="search"
-                placeholder="Search cryptocurrencies..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full"
-                icon="🔍"
-              />
-            </div>
+        <div className="no-scrollbar mt-4 flex gap-x-5 overflow-x-auto" role="group" aria-label="Category">
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              aria-pressed={selectedCategory === category}
+              className={cn(
+                "min-h-[40px] whitespace-nowrap text-sm capitalize",
+                selectedCategory === category
+                  ? "text-cream shadow-[inset_0_-2px_0_#FFB000]"
+                  : "text-muted hover:text-cream"
+              )}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category.replace("-", " ")}
+            </button>
+          ))}
+        </div>
 
-            {/* Category Filter */}
-            <div className="flex flex-wrap justify-center gap-2">
-              {categories.map((category) => (
-                <Badge
-                  key={category}
-                  variant={
-                    selectedCategory === category ? "default" : "secondary"
-                  }
-                  className={cn(
-                    "cursor-pointer transition-colors capitalize",
-                    selectedCategory === category
-                      ? "bg-primary-600 text-white hover:bg-primary-700"
-                      : "hover:bg-gray-200"
-                  )}
-                  onClick={() => setSelectedCategory(category)}
-                >
-                  {category.replace("-", " ")}
-                </Badge>
-              ))}
-            </div>
-
-            {/* Sort Options */}
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button
-                variant={sortBy === "market_cap" ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  if (sortBy === "market_cap") {
-                    setSortOrder(sortOrder === "desc" ? "asc" : "desc");
-                  } else {
-                    setSortBy("market_cap");
-                    setSortOrder("desc");
-                  }
-                }}
-              >
-                Market Cap{" "}
-                {sortBy === "market_cap" && (sortOrder === "desc" ? "↓" : "↑")}
-              </Button>
-              <Button
-                variant={sortBy === "price" ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  if (sortBy === "price") {
-                    setSortOrder(sortOrder === "desc" ? "asc" : "desc");
-                  } else {
-                    setSortBy("price");
-                    setSortOrder("desc");
-                  }
-                }}
-              >
-                Price {sortBy === "price" && (sortOrder === "desc" ? "↓" : "↑")}
-              </Button>
-              <Button
-                variant={sortBy === "change_24h" ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  if (sortBy === "change_24h") {
-                    setSortOrder(sortOrder === "desc" ? "asc" : "desc");
-                  } else {
-                    setSortBy("change_24h");
-                    setSortOrder("desc");
-                  }
-                }}
-              >
-                24h Change{" "}
-                {sortBy === "change_24h" && (sortOrder === "desc" ? "↓" : "↑")}
-              </Button>
-            </div>
+        {isLoading ? (
+          <div className="mt-4 space-y-3" aria-label="Loading coins">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-14 w-full" />
+            ))}
           </div>
-        </Card>
-
-        {/* Results Count */}
-        {!isLoading && (
-          <div className="text-center text-gray-600">
-            Showing {filteredAndSortedData.length} of {cryptoData.length}{" "}
-            cryptocurrencies
-          </div>
-        )}
-
-        {/* Crypto Cards */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
-          {isLoading ? (
-            // Skeleton Loading
-            Array.from({ length: 6 }).map((_, index) => (
-              <CryptoSkeletonCard key={index} />
-            ))
-          ) : filteredAndSortedData.length === 0 ? (
-            // Empty State
-            <Card className="p-12 text-center bg-white/80 backdrop-blur-sm">
-              <div className="space-y-4">
-                <div className="text-6xl">🔍</div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  No cryptocurrencies found
-                </h3>
-                <p className="text-gray-600">
-                  Try adjusting your search terms or filters to find what you're
-                  looking for.
-                </p>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setSelectedCategory("all");
-                  }}
-                >
-                  Clear Filters
-                </Button>
-              </div>
-            </Card>
-          ) : (
-            // Crypto List
-            filteredAndSortedData.map((crypto, index) => (
-              <Card
-                key={crypto.id}
-                className="group p-6 cursor-pointer hover:shadow-lg transition-all duration-200 bg-white/80 backdrop-blur-sm"
-                onClick={() => handleCryptoClick(crypto.id)}
+        ) : filteredAndSortedData.length === 0 ? (
+          <BitMessage
+            mood="empty"
+            title="No coins found"
+            className="mt-4 border-y border-rule"
+            action={
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedCategory("all");
+                }}
               >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="relative">
-                      <Badge
-                        variant="secondary"
-                        className="absolute -top-2 -left-2 text-xs px-1.5 py-0.5 min-w-0"
-                      >
-                        #{crypto.market_cap_rank || index + 1}
-                      </Badge>
-                      <img
-                        src={crypto.image}
-                        alt={crypto.name}
-                        className="w-12 h-12 rounded-full"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
-                        {crypto.name}
-                      </h3>
-                      <p className="text-sm text-gray-500 uppercase font-medium">
-                        {crypto.symbol}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xl font-bold text-gray-900">
-                      {formatAUD(crypto.current_price)}
-                    </p>
+                Clear search
+              </Button>
+            }
+          >
+            Try a different name, or clear the search.
+          </BitMessage>
+        ) : (
+          <ul className="mt-4 border-t border-rule">
+            {filteredAndSortedData.map((crypto) => (
+              <li key={crypto.id} className="border-b border-rule">
+                <button
+                  type="button"
+                  onClick={() => handleCryptoClick(crypto.id)}
+                  className="group flex w-full items-center gap-4 py-3.5 text-left"
+                >
+                  <img
+                    src={crypto.image}
+                    alt=""
+                    className="h-8 w-8 shrink-0 rounded-full"
+                    loading="lazy"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-cream group-hover:text-amber">
+                      {crypto.name}
+                    </span>
+                    <span className="block text-sm uppercase text-muted">{crypto.symbol}</span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block tabular">{formatAUD(crypto.current_price)}</span>
                     <PriceChange
                       value={crypto.price_change_percentage_24h_in_currency}
-                      className="text-sm"
+                      className="text-sm font-normal"
                     />
-                  </div>
-                </div>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
 
-                <div className="grid grid-cols-3 gap-4 text-sm">
-                  <div>
-                    <p className="text-gray-500 mb-1">Market Cap</p>
-                    <p className="font-semibold text-gray-900">
-                      {formatMarketCap(crypto.market_cap)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 mb-1">Volume (24h)</p>
-                    <p className="font-semibold text-gray-900">
-                      {formatVolume(crypto.total_volume)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 mb-1">Supply</p>
-                    <p className="font-semibold text-gray-900">
-                      {crypto.circulating_supply
-                        ? `${(crypto.circulating_supply / 1e6).toFixed(1)}M`
-                        : "N/A"}
-                    </p>
-                  </div>
-                </div>
-              </Card>
-            ))
-          )}
-        </div>
-
-        {/* Load More Button */}
         {!isLoading &&
           filteredAndSortedData.length > 0 &&
           filteredAndSortedData.length < cryptoData.length && (
-            <div className="text-center">
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => setItemsToShow((prev) => prev + 20)}
-              >
-                Load More Cryptocurrencies
+            <div className="mt-8 text-center">
+              <Button variant="outline" onClick={() => setItemsToShow((prev) => prev + 20)}>
+                Show more coins
               </Button>
             </div>
           )}

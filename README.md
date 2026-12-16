@@ -5,7 +5,7 @@ use live prices, news and your own portfolio, with charts drawn into the convers
 
 Built with React, Node.js (Express), MongoDB and Google Gemini.
 
-![The AI chat answering a question about Bitcoin with a 30-day price chart](docs/screenshots/ai-chat.png)
+![Bit, the AI assistant, answering a question about Bitcoin with a 30-day price chart](docs/screenshots/ai-chat.png)
 
 ## What it does
 
@@ -14,17 +14,49 @@ Built with React, Node.js (Express), MongoDB and Google Gemini.
   they help.
 - **Markets**: an explorer for the top coins by market cap, plus a page per coin with price and
   market-cap history.
-- **Portfolio**: a wallet with gains and losses since purchase, a watchlist and saved prompts.
+- **Portfolio**: a wallet with gains and losses since purchase, a watchlist and saved questions.
 - **News**: crypto headlines, filterable by coin.
 - **Accounts**: sign-up, login and email password reset.
 
-| Dashboard | Wallet | Coin page |
+| Home | Wallet | Coin page |
 | --- | --- | --- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Wallet](docs/screenshots/wallet.png) | ![Bitcoin page](docs/screenshots/coin-details.png) |
+| ![Home: a question box and the demo portfolio](docs/screenshots/dashboard.png) | ![Wallet](docs/screenshots/wallet.png) | ![Bitcoin page](docs/screenshots/coin-details.png) |
+
+## Design
+
+CryptoChat keeps a quiet terminal look: amber on near-black, monospace text and pixel-font
+headings, with one job per screen so a first-time visitor knows where to start. The home screen
+is a question box and your portfolio; details such as candles, RSI and market size sit under
+**More details** on each coin page, and every page says in one line what it's for.
+
+The assistant is called **Bit**. It shows its state with a small text face: `[•‿•]` ready,
+`[•_•]` thinking, `[^‿^]` a good day, `[x_x]` an error, `[o_o]` nothing here yet.
+
+- **Navigation**: four places, Home, Ask Bit, Coins and Wallet. Watchlist and News sit under
+  Coins; past chats and saved questions sit under Ask Bit.
+- **Fonts**: IBM Plex Mono for text, VT323 for page titles and big numbers. Both are bundled with
+  the app, so nothing loads from a font CDN.
+- **Colour**: amber `#FFB000` only for headings and the main button, cyan `#7FD8FF` for Bit,
+  green `#5FE08A` and red `#FF6B6B` for up and down, always with an arrow and a sign so they read
+  without colour. Candles are hollow when the price closed up and filled when it closed down.
+- **Theme**: `frontend/tailwind.config.js` maps the usual colour names onto the palette, chart
+  colours live in `frontend/src/utils/chartTheme.js`, and `PageHeader` gives every page the same
+  title, purpose line and section tabs.
+
+Keyboard shortcuts work anywhere except while you're typing. Press `?` to see them:
+
+| Key | Goes to |
+| --- | --- |
+| `1`–`4` | Home, Ask Bit, Coins, Wallet |
+| `5`–`7` | Watchlist, News, Saved questions |
+| `9` | Profile |
+| `/` | The question box (or a new chat) |
+| `?` | List of shortcuts |
+| `Esc` | Close the list |
 
 ## Try the demo
 
-The login page has an **Explore recruiter demo** button. It runs entirely in the browser with
+The login page has a **Try the demo account** button. It runs entirely in the browser with
 sample data, so no account, database or API keys are needed. In the demo, chat answers are
 prepared samples built from that data and are labelled as samples.
 
@@ -53,7 +85,7 @@ React (Vite) ──► Express API ──► MongoDB (users, chats, cached marke
   days, otherwise the login ends when the browser closes. Logins and sign-ups are rate-limited,
   and each account gets an hourly allowance of AI messages. Wallet and profile input is
   validated. Password-reset links are single-use and expire after an hour.
-- **Reports**: the "!" on an AI answer saves it to a `reports` collection for review.
+- **Reports**: **Report a mistake** on an AI answer saves it to a `reports` collection for review.
 
 ## Run it locally
 

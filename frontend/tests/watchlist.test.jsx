@@ -34,11 +34,11 @@ describe('Watchlist Page', () => {
     await waitFor(async () => {
       screen.debug(); 
       
-      expect(screen.getByText("Watchlist")).to.exist; // title
+      expect(screen.getByRole("heading", { name: "Watchlist" })).to.exist; // title
 
       // empty page interface 
       expect(screen.getByText("Your watchlist is empty")).to.exist;
-      const addToWatchlistButton = screen.getByRole('button', { name: /Add Your First Crypto/i }); // checks if button exists
+      const addToWatchlistButton = screen.getByRole('button', { name: /Add your first coin/i }); // checks if button exists
       expect(addToWatchlistButton).toBeDefined();
 
       // check button clicked action - add modal
@@ -92,18 +92,18 @@ describe('Watchlist Page', () => {
     await waitFor(async () => {
       screen.debug(); 
       
-      expect(screen.getByText("Watchlist")).toBeDefined();// title
+      expect(screen.getByRole("heading", { name: "Watchlist" })).toBeDefined();// title
 
       // check for the table as will - at least the header or smt
-      expect(screen.getByText("Name")).toBeDefined();
+      expect(screen.getByText("Coin")).toBeDefined();
       expect(screen.getByText("Price")).toBeDefined();
-      expect(screen.getByText("1h")).toBeDefined();
-      expect(screen.getByText("24h")).toBeDefined();
-      expect(screen.getByText("7d")).toBeDefined();
-      expect(screen.getByText("Market Cap")).toBeDefined();
-      expect(screen.getByText("Last 7 Days")).toBeDefined();
+      expect(screen.getByText("Last hour")).toBeDefined();
+      expect(screen.getByText("Today")).toBeDefined();
+      expect(screen.getByText("This week")).toBeDefined();
+      expect(screen.getByText("Market value")).toBeDefined();
+      expect(screen.getByText("Last 7 days")).toBeDefined();
 
-      const addButton = screen.getByRole('button', { name: /Add New Crypto/i }); // checks if button exists
+      const addButton = screen.getByRole('button', { name: /Add a coin/i }); // checks if button exists
       expect(addButton).toBeDefined();
 
       // click on add button

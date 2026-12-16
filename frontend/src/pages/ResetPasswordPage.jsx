@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from "react";
+import usePageTitle from "../utils/usePageTitle";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
+import AuthShell from "../components/AuthShell";
+import { BitMessage, Button, Input } from "../components/ui";
 
 const ResetPasswordPage = () => {
+  usePageTitle("Reset password");
   const { userId, token } = useParams();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -50,80 +54,52 @@ const ResetPasswordPage = () => {
 
   if (!isValidToken && message) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <div className="text-center p-8 bg-red-100 rounded-lg max-w-md">
-          <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-lg">{message}</p>
-          <button
-            onClick={() => navigate("/forgot")}
-            className="mt-6 bg-customNavyBlue text-white px-6 py-2 rounded-lg hover:bg-[#1e3a8a]"
-          >
-            Request New Link
-          </button>
-        </div>
-      </div>
+      <AuthShell title="Error" heading="Link expired">
+        <BitMessage
+          mood="error"
+          title="Error"
+          action={<Button onClick={() => navigate("/forgot")}>Request New Link</Button>}
+        >
+          {message}
+        </BitMessage>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen">
-      <div className="w-full max-w-md p-8 bg-white rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold text-center mb-6">
-          Reset Your Password
-        </h2>
-
-        {message && (
-          <p
-            className={`mb-4 text-center ${
-              message.includes("Error") ? "text-red-500" : "text-green-500"
-            }`}
-          >
-            {message}
-          </p>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium">
-              New Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 mt-1 border rounded-md focus:ring-customNavyBlue focus:border-customNavyBlue"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="confirmPassword"
-              className="block text-sm font-medium"
-            >
-              Confirm New Password
-            </label>
-            <input
-              type="password"
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 mt-1 border rounded-md focus:ring-customNavyBlue focus:border-customNavyBlue"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading || !isValidToken}
-            className="w-full bg-customNavyBlue text-white py-2 px-4 rounded-md hover:bg-[#1e3a8a] disabled:opacity-50"
-          >
-            {isLoading ? "Updating..." : "Update Password"}
-          </button>
-        </form>
-      </div>
-    </div>
+    <AuthShell title="Reset Your Password" heading="New password">
+      {message && (
+        <p
+          role="status"
+          className={`mb-4 text-sm ${message.includes("Error") || message.includes("match") ? "text-down" : "text-up"}`}
+        >
+          {message}
+        </p>
+      )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          type="password"
+          id="password"
+          label="New Password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <Input
+          type="password"
+          id="confirmPassword"
+          label="Confirm New Password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+        />
+        <Button type="submit" size="lg" className="w-full" disabled={isLoading || !isValidToken}>
+          {isLoading ? "Updating..." : "Update Password"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 };
 

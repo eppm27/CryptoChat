@@ -243,9 +243,9 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
 
   if (showConfirmation && modalType === "wallet") {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 px-4">
+      <div className="fixed inset-0 bg-screen/80 flex justify-center items-center z-50 px-4">
         <div
-          className="bg-white w-full max-w-lg rounded-3xl p-8 shadow-2xl text-center"
+          className="w-full max-w-lg border border-neutral-300 bg-panel p-8 text-center"
           data-testid="add-modal-success"
         >
           <div className="w-20 h-20 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -286,9 +286,9 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 px-4">
+    <div className="fixed inset-0 bg-screen/80 flex justify-center items-center z-50 px-4">
       <div
-        className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-neutral-300 bg-panel"
         data-testid="add-modal"
       >
         <div className="relative p-6 pb-4 border-b border-neutral-100">
@@ -466,7 +466,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                                 <p className="font-medium text-neutral-900 truncate">
                                   {crypto.name}
                                 </p>
-                                <p className="text-sm text-neutral-500 uppercase">
+                                <p className="text-sm text-neutral-500">
                                   {crypto.symbol}
                                 </p>
                               </div>
@@ -549,7 +549,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                               <p className="font-semibold text-neutral-900">
                                 {crypto.name}
                               </p>
-                              <p className="text-sm text-neutral-500 uppercase">
+                              <p className="text-sm text-neutral-500">
                                 {crypto.symbol}
                               </p>
                             </div>
@@ -625,7 +625,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                           <h3 className="text-lg font-semibold text-neutral-900">
                             {selectedCrypto?.name}
                           </h3>
-                          <p className="text-sm text-neutral-500 uppercase">
+                          <p className="text-sm text-neutral-500">
                             {selectedCrypto?.symbol}
                           </p>
                         </div>

@@ -1,4 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+/* Calm terminal theme. Fonts are bundled with the app (no outside requests). */
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/700.css";
+@import "@fontsource/vt323/400.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,98 +12,88 @@
     @apply border-border;
   }
 
-  body {
-    @apply bg-neutral-50 text-neutral-900 font-sans antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
-  }
-
   html {
-    scroll-behavior: smooth;
+    color-scheme: dark;
+    background: #0c0d0a;
   }
 
-  /* Custom scrollbar */
+  body {
+    @apply bg-screen text-cream font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: #ffb000;
+    color: #0c0d0a;
+  }
+
+  :focus-visible {
+    outline: 2px solid #ffb000;
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #9a9580;
+    opacity: 1;
+  }
+
   ::-webkit-scrollbar {
-    @apply w-2;
+    width: 10px;
+    height: 10px;
   }
-
   ::-webkit-scrollbar-track {
-    @apply bg-neutral-100;
+    background: #0a0b08;
   }
-
   ::-webkit-scrollbar-thumb {
-    @apply bg-neutral-300 rounded-full;
+    background: #3b3a2a;
+    border: 2px solid #0a0b08;
   }
-
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-neutral-400;
+    background: #9a9580;
   }
 }
 
 @layer components {
-  /* Mobile-first responsive text */
-  .text-responsive-sm {
-    @apply text-sm md:text-base;
+  /* A quiet panel: a hairline frame, no fill. Titles read as plain small headings. */
+  .term-panel,
+  .term-panel-focus {
+    @apply border border-rule;
+  }
+  .term-title,
+  .term-title-focus {
+    @apply flex items-center justify-between gap-3 border-b border-rule px-4 py-2.5 text-sm font-medium text-cream;
+  }
+  .term-title > span + span,
+  .term-title-focus > span + span {
+    @apply font-normal text-muted;
+  }
+  .term-panel-bit {
+    @apply border border-secondary-200;
+  }
+  .term-title-bit {
+    @apply flex items-center justify-between gap-3 border-b border-secondary-200 px-4 py-2.5 text-sm font-medium text-bit;
+  }
+  /* A keyboard key cap, as in [F1]. */
+  .term-key {
+    @apply inline-flex items-center border border-muted px-1 text-xs leading-5 text-amber;
+  }
+  .term-label {
+    @apply text-sm text-muted;
+  }
+  .term-cursor {
+    @apply inline-block h-[1.1em] w-[0.55em] bg-amber align-text-bottom animate-blink;
   }
 
-  .text-responsive-base {
-    @apply text-base md:text-lg;
-  }
-
-  .text-responsive-lg {
-    @apply text-lg md:text-xl;
-  }
-
-  .text-responsive-xl {
-    @apply text-xl md:text-2xl;
-  }
-
-  .text-responsive-2xl {
-    @apply text-2xl md:text-3xl;
-  }
-
-  /* Mobile-friendly containers */
   .container-mobile {
-    @apply w-full max-w-sm mx-auto px-4 sm:max-w-md sm:px-6 md:max-w-lg lg:max-w-7xl lg:px-8;
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
-  /* Improved focus states */
-  .focus-ring {
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-white;
-  }
-
-  /* Glass morphism effect */
-  .glass {
-    @apply backdrop-blur-md bg-white/70 border border-white/20;
-  }
-
-  .glass-dark {
-    @apply backdrop-blur-md bg-neutral-900/70 border border-neutral-700/20;
-  }
-
-  /* Improved card shadows */
-  .card-shadow {
-    @apply shadow-sm hover:shadow-md transition-shadow duration-200;
-  }
-
-  .card-shadow-lg {
-    @apply shadow-md hover:shadow-lg transition-shadow duration-200;
-  }
-
-  /* Mobile navigation safe area */
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  /* Gradient text */
-  .gradient-text {
-    @apply bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent;
-  }
-
-  /* Loading shimmer effect */
   .shimmer {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background: linear-gradient(90deg, #121410 25%, #1c1d15 50%, #121410 75%);
     background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+    animation: shimmer 1.5s steps(8) infinite;
   }
 
   @keyframes shimmer {
@@ -111,169 +105,82 @@
     }
   }
 
-  /* Price change animations */
-  .price-up {
-    @apply text-success-600 bg-success-50;
-    animation: pulseGreen 0.5s ease-in-out;
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .price-down {
-    @apply text-danger-600 bg-danger-50;
-    animation: pulseRed 0.5s ease-in-out;
-  }
-
-  @keyframes pulseGreen {
-    0%,
-    100% {
-      background-color: rgb(240 253 244);
-    }
-    50% {
-      background-color: rgb(220 252 231);
-    }
-  }
-
-  @keyframes pulseRed {
-    0%,
-    100% {
-      background-color: rgb(254 242 242);
-    }
-    50% {
-      background-color: rgb(254 226 226);
-    }
-  }
-
-  /* Mobile table optimizations */
+  /* Mobile table: rows become stacked cards on small screens. */
   .mobile-table {
     @apply block md:table;
   }
-
   .mobile-table thead {
     @apply hidden md:table-header-group;
   }
-
   .mobile-table tbody {
     @apply block md:table-row-group;
   }
-
   .mobile-table tr {
-    @apply block md:table-row border border-neutral-200 rounded-lg mb-2 md:mb-0 md:border-none md:rounded-none;
+    @apply mb-2 block border border-rule md:mb-0 md:table-row md:border-none;
   }
-
   .mobile-table td {
-    @apply block md:table-cell px-4 py-2 md:px-6 md:py-4 text-right md:text-left;
+    @apply block px-4 py-2 text-right md:table-cell md:px-6 md:py-3 md:text-left;
   }
-
   .mobile-table td:before {
     content: attr(data-label) ": ";
-    @apply font-semibold text-neutral-600 md:hidden float-left clear-both;
+    @apply float-left clear-both font-semibold text-muted md:hidden;
   }
 }
 
 @layer utilities {
-  /* Touch-friendly sizes */
-  .touch-target {
-    @apply min-h-[44px] min-w-[44px];
-  }
-
-  /* Prevent horizontal scroll on mobile */
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-
-  /* Enhanced mobile breakpoints */
-  .mobile-only {
-    @apply block md:hidden;
-  }
-
-  .desktop-only {
-    @apply hidden md:block;
-  }
-
-  /* Animation utilities */
-  .animate-fade-in-up {
-    animation: fadeInUp 0.5s ease-out forwards;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.2s ease-out forwards;
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes scaleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* Responsive spacing */
-  .space-y-responsive {
-    @apply space-y-4 md:space-y-6;
-  }
-
-  .space-x-responsive {
-    @apply space-x-2 md:space-x-4;
-  }
-
-  /* Better focus indicators for accessibility */
-  .focus-visible-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2;
-  }
-
-  /* Text truncation utilities */
-  .line-clamp-1 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
-  }
-
-  .line-clamp-2 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
+  .line-clamp-1,
+  .line-clamp-2,
   .line-clamp-3 {
     overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
+  }
+  .line-clamp-1 {
+    -webkit-line-clamp: 1;
+  }
+  .line-clamp-2 {
+    -webkit-line-clamp: 2;
+  }
+  .line-clamp-3 {
     -webkit-line-clamp: 3;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Chat answers are Markdown. The app's root is centred and Tailwind resets list styles,
-   so give answers readable left-aligned text, real bullets and paragraph spacing. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Chat answers are Markdown: readable spacing, real bullets, amber bold. */
 .chat-markdown {
   text-align: left;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.65;
 }
 .chat-markdown > * + * {
   margin-top: 0.6em;
 }
 .chat-markdown ul {
-  list-style: disc;
+  list-style: square;
   padding-left: 1.25em;
 }
 .chat-markdown ol {
@@ -283,7 +190,63 @@
 .chat-markdown li + li {
   margin-top: 0.2em;
 }
+.chat-markdown strong {
+  color: #e6e0cc;
+  font-weight: 600;
+}
 .chat-markdown em {
-  color: #6b7280;
+  color: #9a9580;
+}
+.chat-markdown a {
+  color: #7fd8ff;
+  text-decoration: underline;
+}
+.chat-markdown code {
+  color: #7fd8ff;
 }
 
+/* Ant Design toasts, restyled as terminal lines. */
+.ant-message .ant-message-notice-content {
+  background: #10120d !important;
+  color: #e6e0cc !important;
+  border: 1px solid #5a5640;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+.ant-message .ant-message-error .anticon {
+  color: #ff6b6b !important;
+}
+.ant-message .ant-message-success .anticon {
+  color: #5fe08a !important;
+}
+.ant-message .ant-message-info .anticon,
+.ant-message .ant-message-loading .anticon {
+  color: #ffb000 !important;
+}
+
+/* Buttons inside a panel title bar read like the rest of the bar. */
+.term-title button,
+.term-title-focus button,
+.term-title-bit button {
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-weight: inherit;
+}
+
+/* Page titles: every page's h1 is set in the display face, amber, like the status bar. */
+#main h1 {
+  font-family: VT323, "IBM Plex Mono", monospace;
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #ffb000;
+}
+#main .term-title h1,
+#main .term-title-focus h1,
+#main .term-title-bit h1 {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}

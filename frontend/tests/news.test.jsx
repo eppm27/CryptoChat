@@ -1,7 +1,15 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import NewsPage from "../src/pages/NewsPage";
+
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <NewsPage />
+    </MemoryRouter>
+  );
 import "@testing-library/jest-dom";
 
 globalThis.fetch = vi.fn();
@@ -36,7 +44,7 @@ describe("NewsPage", () => {
       json: async () => mockArticles,
     });
 
-    render(<NewsPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Bitcoin surges past $60K")).toBeInTheDocument();
@@ -50,7 +58,7 @@ describe("NewsPage", () => {
       ok: false,
     });
 
-    render(<NewsPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText(/failed to fetch news/i)).toBeInTheDocument();
@@ -60,7 +68,7 @@ describe("NewsPage", () => {
   it("displays error message if fetch throws", async () => {
     fetch.mockRejectedValueOnce(new Error("Network error"));
 
-    render(<NewsPage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText(/network error/i)).toBeInTheDocument();
@@ -73,10 +81,10 @@ describe("NewsPage", () => {
       json: async () => [],
     });
 
-    render(<NewsPage />);
+    renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText(/crypto news/i)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "News" })).toBeInTheDocument();
       expect(
         screen.queryByText(/bitcoin surges past/i)
       ).not.toBeInTheDocument();

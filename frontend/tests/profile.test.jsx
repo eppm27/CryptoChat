@@ -1,7 +1,15 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import ProfilePage from "../src/pages/ProfilePage";
+
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <ProfilePage />
+    </MemoryRouter>
+  );
 import "@testing-library/jest-dom";
 
 const mockNavigate = vi.fn();
@@ -42,9 +50,9 @@ describe("ProfilePage", () => {
     const { fetchUserData } = await import("../src/services/userAPI");
     fetchUserData.mockResolvedValue(mockUser);
 
-    render(<ProfilePage />);
+    renderPage();
 
-    expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(document.querySelectorAll(".shimmer").length).toBeGreaterThan(0);
 
     await waitFor(() => {
       expect(screen.getByText("John Doe")).toBeInTheDocument();
@@ -57,9 +65,9 @@ describe("ProfilePage", () => {
     const { fetchUserData } = await import("../src/services/userAPI");
     fetchUserData.mockRejectedValue(new Error("Failed to fetch user data"));
 
-    render(<ProfilePage />);
+    renderPage();
 
-    expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(document.querySelectorAll(".shimmer").length).toBeGreaterThan(0);
 
     await waitFor(() => {
       expect(console.error).toHaveBeenCalledWith(
@@ -73,7 +81,7 @@ describe("ProfilePage", () => {
     const { fetchUserData } = await import("../src/services/userAPI");
     fetchUserData.mockResolvedValue(mockUser);
 
-    render(<ProfilePage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Edit Profile")).toBeInTheDocument();
@@ -91,7 +99,7 @@ describe("ProfilePage", () => {
     fetchUserData.mockResolvedValue(mockUser);
     logoutUser.mockResolvedValue();
 
-    render(<ProfilePage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Sign Out")).toBeInTheDocument();
@@ -113,7 +121,7 @@ describe("ProfilePage", () => {
     fetchUserData.mockResolvedValue(mockUser);
     logoutUser.mockRejectedValue(new Error("Logout failed"));
 
-    render(<ProfilePage />);
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getByText("Sign Out")).toBeInTheDocument();

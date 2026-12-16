@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
+import { CHART, legendStyle, tick, tooltipProps } from "../utils/chartTheme";
 import { fetchCryptoIndicatorGraph } from "../services/cryptoAPI";
 import {
   LineChart,
@@ -61,13 +62,13 @@ const RSIChart = ({ cryptoId }) => {
   }
 
   if (error) {
-    return <div className="h-64 flex items-center justify-center">{error}</div>;
+    return <div className="flex h-64 items-center justify-center text-down">[x_x] {error}</div>;
   }
 
   if (data.length === 0) {
     return (
-      <div className="h-64 flex items-center justify-center">
-        No RSI data available
+      <div className="flex h-64 items-center justify-center text-muted">
+        [o_o] No RSI data available
       </div>
     );
   }
@@ -85,38 +86,38 @@ const RSIChart = ({ cryptoId }) => {
           bottom: 10,
         }}
       >
-        <CartesianGrid strokeDasharray="3 3" />
+        <CartesianGrid strokeDasharray="2 4" stroke={CHART.rule} />
         <XAxis
           dataKey="name"
           angle={-45}
           textAnchor="end"
           height={60}
-          tick={{ fontSize: 12 }}
+          tick={tick}
+          stroke={CHART.rule}
           interval={Math.ceil(data.length / 10)}
         />
-        <YAxis />
-        <Tooltip />
+        <YAxis tick={tick} stroke={CHART.rule} domain={[0, 100]} />
+        <Tooltip {...tooltipProps} />
         <Legend
           verticalAlign="bottom"
           align="center"
-          wrapperStyle={{
-            paddingTop: "20px",
-          }}
+          wrapperStyle={{ ...legendStyle, paddingTop: "20px" }}
         />
         {/* Add shaded reference area */}
         <ReferenceArea
           y1={yMin}
           y2={yMax}
           strokeOpacity={0.3}
-          fill="#87CEFA"
-          fillOpacity={0.2}
+          fill={CHART.bit}
+          fillOpacity={0.08}
         />
         <Line
           type="monotone"
           dataKey="value"
           name="RSI Value"
-          stroke="#8884d8"
-          activeDot={{ r: 8 }}
+          stroke={CHART.amber}
+          strokeWidth={1.5}
+          activeDot={{ r: 4, fill: CHART.amber }}
           dot={{ r: 0 }}
         />
       </LineChart>

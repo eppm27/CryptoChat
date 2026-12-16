@@ -27,6 +27,9 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import ChatPage from "../src/pages/ChatPage";
 import "@testing-library/jest-dom";
+
+// The welcome text is Markdown, so "Bit" sits in its own <strong>: match the whole paragraph.
+const welcomeText = (_, el) => el?.tagName === "P" && /hello! i'm bit/i.test(el.textContent);
 import * as userAPI from "../src/services/userAPI";
 import { message } from "antd";
 
@@ -53,7 +56,7 @@ describe("ChatPage", () => {
     );
 
     expect(
-      await screen.findByText(/hello! i'm.*cryptogpt/i)
+      await screen.findByText(welcomeText)
     ).toBeInTheDocument();
   });
 
@@ -82,7 +85,7 @@ describe("ChatPage", () => {
       </MemoryRouter>
     );
 
-    await screen.findByText(/hello! i'm.*cryptogpt/i);
+    await screen.findByText(welcomeText);
 
     fireEvent.change(screen.getByPlaceholderText(/ask me anything/i), {
       target: { value: "price of ETH?" },
@@ -93,11 +96,11 @@ describe("ChatPage", () => {
       expect(screen.getByText("price of ETH?")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Clear Chat"));
+    fireEvent.click(screen.getByText("New chat"));
 
     await waitFor(() => {
       expect(
-        screen.getByText(/hello! i'm.*cryptogpt/i)
+        screen.getByText(welcomeText)
       ).toBeInTheDocument();
     });
   });
@@ -115,12 +118,12 @@ describe("ChatPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/hello! i'm.*cryptogpt/i)
+        screen.getByText(welcomeText)
       ).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /prompts/i }));
-    expect(screen.getAllByText("Quick Start Prompts").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /question ideas/i }));
+    expect(screen.getAllByText("Question ideas").length).toBeGreaterThan(1);
     expect(screen.getAllByRole("button").length).toBeGreaterThanOrEqual(3);
   });
 
@@ -137,7 +140,7 @@ describe("ChatPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/hello! i'm.*cryptogpt/i)
+        screen.getByText(welcomeText)
       ).toBeInTheDocument();
     });
 
@@ -175,7 +178,7 @@ describe("ChatPage", () => {
       </MemoryRouter>
     );
 
-    const welcome = await screen.findByText(/hello! i'm.*cryptogpt/i);
+    const welcome = await screen.findByText(welcomeText);
     expect(welcome).toBeInTheDocument();
 
     expect(screen.getByLabelText("Download bot response")).toBeInTheDocument();

@@ -33,16 +33,17 @@ export default function CreateQuickStartPrompts() {
   }
 
   return (
-    <div className="flex flex-wrap gap-2 justify-center mt-4">
+    <div className="flex flex-col gap-1">
       {chosenPrompts.map((prompt, index) => (
-        <div
+        <button
           key={index}
+          type="button"
           data-testid="quick-start-prompt"
-          className="bg-blue-300 hover:bg-blue-400 rounded-2xl px-4 py-2 text-sm cursor-pointer transition"
+          className="px-2 py-1.5 text-left text-bit hover:bg-selected"
           onClick={() => promptClicked(prompt)}
         >
-          {prompt}
-        </div>
+          &gt; {prompt}
+        </button>
       ))}
     </div>
   );
