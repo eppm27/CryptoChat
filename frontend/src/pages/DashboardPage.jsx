@@ -5,7 +5,7 @@ import CreateQuickStartPrompts from "../components/QuickStartPrompts.jsx";
 import { fetchUserData } from "../services/userAPI.jsx";
 import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
 import NewsPreview from "../components/NewsPreview";
-import { Button, Card, Skeleton, PriceChange } from "../components/ui";
+import { Button, Card, Skeleton, PriceChange, BitFace, BitMessage } from "../components/ui";
 import { cn } from "../utils/cn";
 import { formatAUD } from "../utils/currency";
 
@@ -299,14 +299,35 @@ const DashboardPage = () => {
     ]
   );
 
-  const maxWalletValue = useMemo(
-    () =>
-      walletPreview.reduce((max, asset) => {
-        const value = Number.isFinite(asset.currentValue) ? asset.currentValue : 0;
-        return value > max ? value : max;
-      }, 0),
-    [walletPreview]
-  );
+  // Bit's morning note: which holding moved the portfolio most today.
+  const bitNote = useMemo(() => {
+    if (walletPreview.length === 0) {
+      return { mood: "empty", text: "add a holding and i'll keep an eye on it for you." };
+    }
+    const moves = walletPreview.map((asset) => ({
+      symbol: (asset.symbol || "").toUpperCase(),
+      amount: (asset.currentValue * (asset.change24h || 0)) / 100,
+    }));
+    const total = moves.reduce((sum, move) => sum + move.amount, 0);
+    const best = [...moves].sort((a, b) => b.amount - a.amount)[0];
+    const worst = [...moves].sort((a, b) => a.amount - b.amount)[0];
+    const reds = moves.filter((move) => move.amount < 0).map((move) => move.symbol);
+    if (total >= 0) {
+      const tail = reds.length
+        ? ` ${reds.join(" and ").toLowerCase()} ${reds.length === 1 ? "is the only red line" : "are the red lines"}.`
+        : " everything you hold is green.";
+      return {
+        mood: "happy",
+        text: `${best.symbol.toLowerCase()} carried the day: ${formatCurrency(best.amount, { cents: true })} of your ${formatCurrency(total, { cents: true })}.${tail}`,
+      };
+    }
+    return {
+      mood: "thinking",
+      text: `red day: down ${formatCurrency(Math.abs(total), { cents: true })}. biggest drag is ${worst.symbol.toLowerCase()}. want me to dig into why?`,
+    };
+  }, [walletPreview, formatCurrency]);
+
+  const [command, setCommand] = useState("");
 
   const handleNewChat = () => {
     navigate("/chat/new", {
@@ -314,456 +335,314 @@ const DashboardPage = () => {
     });
   };
 
-  // Icons
-  const ChatIcon = () => (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-      />
-    </svg>
+  const runCommand = (event) => {
+    event.preventDefault();
+    const text = command.trim();
+    navigate("/chat/new", {
+      state: text ? { isNewChat: true, initialPrompt: text } : { isNewChat: true },
+    });
+  };
+
+  const askPrompt = (text) =>
+    navigate("/chat/new", { state: { isNewChat: true, initialPrompt: text } });
+
+  const statValue = (value) => (
+    <p className="font-display text-4xl leading-none text-amber tabular sm:text-5xl">{value}</p>
   );
 
-  const TrendingUpIcon = () => (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-      />
-    </svg>
-  );
-
-  const BookmarkIcon = () => (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-      />
-    </svg>
-  );
-
-  const NewsIcon = () => (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
-      />
-    </svg>
-  );
-
-  // Show loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-          <div className="text-center space-y-4">
-            <div className="space-y-3">
-              <Skeleton className="h-8 w-64 mx-auto" />
-              <Skeleton className="h-6 w-80 mx-auto" />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <Card key={i} className="p-6">
-                <Skeleton className="h-12 w-full" />
-              </Card>
-            ))}
-          </div>
+      <div className="mx-auto max-w-7xl space-y-4 px-4 py-6">
+        <Skeleton className="h-12 w-80" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-28 w-full" />
+          ))}
         </div>
       </div>
     );
   }
 
-  // Show error state
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <Card className="p-8 text-center">
-            <h2 className="text-2xl font-bold text-neutral-900 mb-4">
-              Something went wrong
-            </h2>
-            <p className="text-neutral-600 mb-6">{error}</p>
+      <div className="mx-auto max-w-3xl px-4 py-10">
+        <Card title="Error" className="text-center">
+          <BitMessage mood="error" title="Something went wrong">
+            <p>{error}</p>
+          </BitMessage>
+          <div className="pb-8">
             <Button onClick={() => window.location.reload()}>Try Again</Button>
-          </Card>
-        </div>
+          </div>
+        </Card>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        <section className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
-          <div className="space-y-3 text-left">
-            {userData ? (
-              <>
-                <h1 className="text-3xl font-bold text-neutral-900">
-                  Welcome back, {userData.firstName}! 👋
-                </h1>
-                <p className="text-neutral-600 text-base md:text-lg">
-                  Here’s what’s happening with your crypto today.
-                </p>
-              </>
-            ) : (
-              <div className="space-y-3">
-                <Skeleton className="h-9 w-64" />
-                <Skeleton className="h-5 w-80" />
-              </div>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              variant="outline"
-              onClick={() => navigate("/wallet")}
-              className="flex items-center gap-2"
-            >
-              <TrendingUpIcon />
-              Wallet Overview
-            </Button>
-            <Button
-              onClick={handleNewChat}
-              icon={<ChatIcon />}
-              className="flex items-center gap-2"
-            >
-              Start New Chat
-            </Button>
-          </div>
-        </section>
+  const portfolioTotal = portfolioStats.totalValue;
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {dashboardStats.map((stat) => (
-            <Card key={stat.label} className="p-5">
-              <p className="text-sm text-neutral-500">{stat.label}</p>
-              <h3 className="mt-2 text-2xl font-semibold text-neutral-900">
-                {stat.value}
-              </h3>
+  return (
+    <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-5">
+      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          {userData ? (
+            <>
+              <h1 className="font-display text-5xl leading-none text-amber">
+                Welcome back, {userData.firstName}
+              </h1>
+              <p className="mt-1 text-muted">
+                {"// here's what moved since you last looked."}
+              </p>
+            </>
+          ) : (
+            <Skeleton className="h-12 w-80" />
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => navigate("/wallet")}>
+            Wallet Overview
+          </Button>
+          <Button onClick={handleNewChat}>Start New Chat</Button>
+        </div>
+      </section>
+
+      <form
+        onSubmit={runCommand}
+        className="flex items-center gap-3 border border-amber bg-panel px-3 py-2"
+      >
+        <label htmlFor="dashboard-command" className="font-bold text-bit">
+          BIT&gt;
+        </label>
+        <input
+          id="dashboard-command"
+          data-command-input
+          value={command}
+          onChange={(event) => setCommand(event.target.value)}
+          placeholder="ask about any coin, or press / from anywhere"
+          className="min-w-0 flex-1 bg-transparent py-1.5 text-cream focus:outline-none"
+        />
+        <Button type="submit" variant="ghost" size="sm" className="border border-muted">
+          [Enter] Run
+        </Button>
+      </form>
+
+      <section className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
+        {dashboardStats.map((stat) => (
+          <Card key={stat.label} title={stat.label}>
+            <div className="space-y-2 px-3 py-3">
+              {statValue(stat.value)}
               {stat.meta?.type === "change" ? (
-                <div className="mt-3 flex items-center gap-2 text-sm">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
                   {stat.meta.amount !== null && (
                     <span
                       className={cn(
-                        "font-semibold",
-                        (stat.meta.amount || 0) >= 0
-                          ? "text-success-600"
-                          : "text-danger-600"
+                        "font-bold",
+                        (stat.meta.amount || 0) >= 0 ? "text-up" : "text-down"
                       )}
                     >
                       {formatCurrency(Math.abs(stat.meta.amount))}
                       {stat.meta.amount >= 0 ? " gain" : " loss"}
                     </span>
                   )}
-                  <PriceChange value={stat.meta.percent || 0} size="sm" />
+                  <PriceChange value={stat.meta.percent || 0} />
                   {stat.meta.symbol && (
-                    <span className="text-neutral-500 text-xs uppercase">
-                      {stat.meta.symbol}
-                    </span>
+                    <span className="text-xs uppercase text-muted">{stat.meta.symbol}</span>
                   )}
                 </div>
-              ) : stat.meta?.type === "text" ? (
-                <p className="mt-3 text-sm text-neutral-500 line-clamp-2">
-                  {stat.meta.text}
-                </p>
               ) : (
-                <p className="mt-3 text-sm text-neutral-500">
-                  {stat.meta?.text}
-                </p>
+                <p className="line-clamp-2 text-sm text-muted">{stat.meta?.text}</p>
               )}
-            </Card>
-          ))}
-        </section>
+            </div>
+          </Card>
+        ))}
+      </section>
 
-        <section className="grid gap-6 xl:grid-cols-[2fr,1fr]">
-          <div className="space-y-6">
-            <Card className="p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-xl font-bold text-neutral-900">Portfolio</h2>
-                  <p className="text-sm text-neutral-500">
-                    Track performance across your holdings
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate("/wallet")}
-                >
-                  Open Wallet
-                </Button>
+      <section className="grid gap-4 xl:grid-cols-[2fr,1fr]">
+        <div className="min-w-0 space-y-4">
+          <Card
+            focus
+            title="Watchlist Highlights"
+            titleRight={
+              <button type="button" onClick={() => navigate("/watchlist")} className="hover:underline">
+                [3] Manage Watchlist
+              </button>
+            }
+          >
+            {isPortfolioLoading ? (
+              <div className="space-y-2 p-3">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-8 w-full" />
+                ))}
               </div>
-
-              {isPortfolioLoading ? (
-                <div className="mt-6 space-y-4">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="h-10 w-10 rounded-full" />
-                        <div className="space-y-2">
-                          <Skeleton className="h-4 w-24" />
-                          <Skeleton className="h-3 w-16" />
-                        </div>
-                      </div>
-                      <div className="space-y-2 text-right">
-                        <Skeleton className="h-4 w-20 ml-auto" />
-                        <Skeleton className="h-3 w-14 ml-auto" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : walletPreview.length > 0 ? (
-                <div className="mt-6 space-y-5">
-                  {walletPreview.map((asset) => {
-                    const share = maxWalletValue
-                      ? Math.max((asset.currentValue / maxWalletValue) * 100, 4)
-                      : 0;
-                    return (
-                      <div
+            ) : watchlistPreview.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm tabular">
+                  <thead>
+                    <tr className="text-xs text-muted">
+                      <th className="px-3 py-2 text-left font-medium">SYM</th>
+                      <th className="px-3 py-2 text-right font-medium">LAST</th>
+                      <th className="px-3 py-2 text-right font-medium">24H</th>
+                      <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">MCAP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {watchlistPreview.map((asset) => (
+                      <tr
                         key={asset.id}
-                        className="flex flex-col gap-3 rounded-2xl border border-neutral-100/80 bg-white/70 p-4 backdrop-blur"
+                        className="cursor-pointer border-t border-rule hover:bg-selected"
+                        onClick={() => navigate(`/cryptoDetails/${asset.id}`)}
                       >
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={asset.image || "/default-crypto-icon.png"}
-                              alt={asset.name}
-                              className="h-12 w-12 rounded-full bg-neutral-100 object-contain"
-                              onError={(event) => {
-                                event.currentTarget.src = "/default-crypto-icon.png";
-                              }}
-                            />
-                            <div>
-                              <p className="font-semibold text-neutral-900">
-                                {asset.name}
-                              </p>
-                              <p className="text-xs text-neutral-500 uppercase">
-                                {formatQuantity(asset.quantity)} {asset.symbol}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-sm font-semibold text-neutral-900">
-                              {formatCurrency(asset.currentValue)}
-                            </p>
-                            <PriceChange value={asset.change24h || 0} size="sm" />
-                          </div>
-                        </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
-                          <div
-                            className="h-full rounded-full bg-primary-500"
-                            style={{ width: `${share}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="mt-6 text-center">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100">
-                    <TrendingUpIcon />
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-neutral-900">
-                    Your portfolio is empty
-                  </h3>
-                  <p className="mt-2 text-sm text-neutral-500">
-                    Add holdings to see real-time performance insights.
-                  </p>
-                  <Button
-                    className="mt-4"
-                    onClick={() => navigate("/wallet")}
-                  >
-                    Add Crypto
-                  </Button>
-                </div>
-              )}
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
-                  <TrendingUpIcon />
-                  <h2 className="text-xl font-bold text-neutral-900">
-                    Watchlist Highlights
-                  </h2>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate("/watchlist")}
-                >
-                  Manage Watchlist
-                </Button>
+                        <td className="px-3 py-2">
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              navigate(`/cryptoDetails/${asset.id}`);
+                            }}
+                            className="text-left hover:text-amber"
+                          >
+                            <strong className="uppercase">{asset.symbol}</strong>{" "}
+                            <span className="hidden text-muted sm:inline">{asset.name}</span>
+                          </button>
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          {formatCurrency(asset.price, { cents: true })}
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          <PriceChange value={asset.change24h || 0} />
+                        </td>
+                        <td className="hidden px-3 py-2 text-right text-muted sm:table-cell">
+                          {formatCurrency(asset.marketCap, { compact: true })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
+            ) : (
+              <BitMessage
+                mood="empty"
+                title="Build your watchlist"
+                action={<Button onClick={() => navigate("/watchlist")}>Go to Watchlist</Button>}
+              >
+                Add coins to stay on top of price movements.
+              </BitMessage>
+            )}
+          </Card>
 
-              {isPortfolioLoading ? (
-                <div className="mt-6 space-y-4">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="h-10 w-10 rounded-full" />
-                        <div className="space-y-1">
-                          <Skeleton className="h-4 w-24" />
-                          <Skeleton className="h-3 w-16" />
-                        </div>
+          <Card
+            title="Portfolio"
+            titleRight={
+              <button type="button" onClick={() => navigate("/wallet")} className="hover:underline">
+                [4] Open Wallet
+              </button>
+            }
+          >
+            {isPortfolioLoading ? (
+              <div className="space-y-2 p-3">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-8 w-full" />
+                ))}
+              </div>
+            ) : walletPreview.length > 0 ? (
+              <ul className="space-y-3 p-3">
+                {walletPreview.map((asset) => {
+                  const share = portfolioTotal ? (asset.currentValue / portfolioTotal) * 100 : 0;
+                  return (
+                    <li key={asset.id}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+                        <span>
+                          <strong className="uppercase">{asset.symbol}</strong>{" "}
+                          <span className="text-muted">
+                            {asset.name} · {formatQuantity(asset.quantity)}
+                          </span>
+                        </span>
+                        <span className="flex items-center gap-3 tabular">
+                          {formatCurrency(asset.currentValue)}
+                          <PriceChange value={asset.change24h || 0} />
+                          <span className="w-14 text-right text-amber">{share.toFixed(1)}%</span>
+                        </span>
                       </div>
-                      <div className="text-right space-y-1">
-                        <Skeleton className="h-4 w-16 ml-auto" />
-                        <Skeleton className="h-3 w-12 ml-auto" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : watchlistPreview.length > 0 ? (
-                <div className="mt-6 space-y-4">
-                  {watchlistPreview.map((asset) => (
-                    <button
-                      key={asset.id}
-                      type="button"
-                      className="flex w-full items-center justify-between gap-4 rounded-2xl border border-transparent bg-white/60 p-4 text-left transition hover:border-primary-200 hover:shadow-lg"
-                      onClick={() => navigate(`/cryptoDetails/${asset.id}`)}
-                    >
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={asset.image || "/default-crypto-icon.png"}
-                          alt={asset.name}
-                          className="h-10 w-10 rounded-full bg-neutral-100 object-contain"
-                          onError={(event) => {
-                            event.currentTarget.src = "/default-crypto-icon.png";
-                          }}
+                      <div
+                        className="mt-1 h-2.5 bg-[repeating-linear-gradient(90deg,#3B3A2A_0_6px,transparent_6px_8px)]"
+                        role="presentation"
+                      >
+                        <div
+                          className="h-full bg-[repeating-linear-gradient(90deg,#FFB000_0_6px,transparent_6px_8px)]"
+                          style={{ width: `${share}%` }}
                         />
-                        <div>
-                          <p className="font-semibold text-neutral-900">
-                            {asset.name}
-                          </p>
-                          <p className="text-xs uppercase text-neutral-500">
-                            {asset.symbol}
-                          </p>
-                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm font-semibold text-neutral-900">
-                          {formatCurrency(asset.price)}
-                        </p>
-                        <PriceChange value={asset.change24h || 0} size="sm" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-6 text-center">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100">
-                    <TrendingUpIcon />
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-neutral-900">
-                    Build your watchlist
-                  </h3>
-                  <p className="mt-2 text-sm text-neutral-500">
-                    Add coins to stay on top of price movements.
-                  </p>
-                  <Button
-                    className="mt-4"
-                    onClick={() => navigate("/watchlist")}
-                  >
-                    Go to Watchlist
-                  </Button>
-                </div>
-              )}
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center gap-2 text-neutral-900">
-                <ChatIcon />
-                <h2 className="text-xl font-bold">Quick Start Prompts</h2>
-              </div>
-              <p className="mt-1 text-sm text-neutral-500">
-                Ask CryptoChat for insights with one tap.
-              </p>
-              <div className="mt-5 space-y-4">{quickStartPrompts}</div>
-            </Card>
-          </div>
-
-          <div className="space-y-6">
-            <Card className="p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-neutral-900">
-                  <BookmarkIcon />
-                  <h2 className="text-xl font-bold">Saved Prompts</h2>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate("/saved")}
-                >
-                  View All
-                </Button>
-              </div>
-              {savedPromptPreview.length > 0 ? (
-                <ul className="mt-5 space-y-4">
-                  {savedPromptPreview.map((prompt) => (
-                    <li
-                      key={prompt._id || prompt.prompt}
-                      className="rounded-2xl border border-neutral-100 bg-white/70 p-4 text-sm text-neutral-700"
-                    >
-                      “{prompt.prompt || prompt}”
                     </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="mt-5 rounded-2xl border border-dashed border-neutral-200 bg-white/50 p-6 text-center text-sm text-neutral-500">
-                  Save prompts from chats to revisit them quickly.
-                </div>
-              )}
-            </Card>
+                  );
+                })}
+              </ul>
+            ) : (
+              <BitMessage
+                mood="empty"
+                title="Your portfolio is empty"
+                action={<Button onClick={() => navigate("/wallet")}>Add Crypto</Button>}
+              >
+                Add holdings to see real-time performance insights.
+              </BitMessage>
+            )}
+          </Card>
 
-            <Card className="p-6">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-neutral-900">
-                  <NewsIcon />
-                  <h2 className="text-xl font-bold">Latest News</h2>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate("/news")}
-                >
-                  See All
-                </Button>
-              </div>
-              <div className="mt-5">
-                <NewsPreview />
-              </div>
-            </Card>
-          </div>
-        </section>
-      </div>
+          <Card title="Quick Start Prompts" titleRight="tap to ask bit">
+            <div className="p-3">{quickStartPrompts}</div>
+          </Card>
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <section className="term-panel-bit" aria-labelledby="bit-note">
+            <h2 id="bit-note" className="term-title-bit">
+              Bit · Today
+            </h2>
+            <div className="flex items-start gap-3 p-3">
+              <BitFace mood={bitNote.mood} className="text-4xl" />
+              <p>{bitNote.text}</p>
+            </div>
+          </section>
+
+          <Card
+            title="Saved Prompts"
+            titleRight={
+              <button type="button" onClick={() => navigate("/saved")} className="hover:underline">
+                [7] View All
+              </button>
+            }
+          >
+            {savedPromptPreview.length > 0 ? (
+              <ul className="p-2">
+                {savedPromptPreview.map((prompt) => (
+                  <li key={prompt._id || prompt.prompt}>
+                    <button
+                      type="button"
+                      onClick={() => askPrompt(prompt.prompt || prompt)}
+                      className="block w-full px-2 py-2 text-left text-bit hover:bg-selected"
+                    >
+                      &gt; {prompt.prompt || prompt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="p-4 text-sm text-muted">
+                Save prompts from chats to revisit them quickly.
+              </p>
+            )}
+          </Card>
+
+          <Card
+            title="Latest News"
+            titleRight={
+              <button type="button" onClick={() => navigate("/news")} className="hover:underline">
+                [5] See All
+              </button>
+            }
+          >
+            <NewsPreview />
+          </Card>
+        </div>
+      </section>
     </div>
   );
 };

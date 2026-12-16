@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { CHART, SERIES, legendStyle, tick, tooltipProps } from "../utils/chartTheme";
 import { formatAUD } from "../utils/currency";
 import {
   LineChart,
@@ -18,16 +19,7 @@ import {
 } from "recharts";
 
 // Colors for pie charts and multiple data series
-const COLORS = [
-  "#3b82f6",
-  "#ef4444",
-  "#10b981",
-  "#f59e0b",
-  "#8b5cf6",
-  "#06b6d4",
-  "#84cc16",
-  "#f97316",
-];
+const COLORS = SERIES;
 
 const ChatChart = React.memo(({ visualization }) => {
 
@@ -64,7 +56,7 @@ const ChatChart = React.memo(({ visualization }) => {
       // Candlestick data has open, high, low, close
       return dataPoints
         .map((point) => ({
-          time: new Date(point.time).toLocaleDateString(),
+          time: new Date(point.time).toLocaleDateString("en-AU", { day: "numeric", month: "short" }),
           open: point.open,
           high: point.high,
           low: point.low,
@@ -77,7 +69,7 @@ const ChatChart = React.memo(({ visualization }) => {
     // Default line chart format - sample data if too many points
     let processedData = dataPoints
       .map((point) => ({
-        time: new Date(point.time).toLocaleDateString(),
+        time: new Date(point.time).toLocaleDateString("en-AU", { day: "numeric", month: "short" }),
         price: point.price || point.volume,
         volume: point.volume,
         fullTime: new Date(point.time),
@@ -139,7 +131,8 @@ const ChatChart = React.memo(({ visualization }) => {
                 `${name} ${(percent * 100).toFixed(0)}%`
               }
               outerRadius={80}
-              fill="#8884d8"
+              fill={CHART.amber}
+              stroke={CHART.screen}
               dataKey="value"
             >
               {chartData.map((entry, index) => (
@@ -149,7 +142,7 @@ const ChatChart = React.memo(({ visualization }) => {
                 />
               ))}
             </Pie>
-            <Tooltip formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
+            <Tooltip {...tooltipProps} formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
           </PieChart>
         );
 
@@ -159,15 +152,15 @@ const ChatChart = React.memo(({ visualization }) => {
             data={chartData}
             margin={{ top: 5, right: 12, left: 12, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="name" tick={{ fill: "#6b7280", fontSize: 12 }} tickMargin={10} />
+            <CartesianGrid strokeDasharray="2 4" stroke={CHART.rule} />
+            <XAxis dataKey="name" tick={tick} tickMargin={10} />
             <YAxis
-              tick={{ fill: "#6b7280", fontSize: 12 }}
+              tick={tick}
               tickFormatter={(value) => formatAUD(value, { compact: true })}
               tickMargin={10}
             />
-            <Tooltip formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
-            <Legend />
+            <Tooltip {...tooltipProps} formatter={(value) => [formatAUD(value, { cents: true }), "Value"]} />
+            <Legend wrapperStyle={legendStyle} />
             <Bar dataKey="value" fill={COLORS[0]} />
           </BarChart>
         );
@@ -179,11 +172,11 @@ const ChatChart = React.memo(({ visualization }) => {
             data={chartData}
             margin={{ top: 5, right: 12, left: 12, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="time" tick={{ fill: "#6b7280", fontSize: 12 }} tickMargin={10} />
+            <CartesianGrid strokeDasharray="2 4" stroke={CHART.rule} />
+            <XAxis dataKey="time" tick={tick} tickMargin={10} />
             <YAxis
               domain={yAxisDomain}
-              tick={{ fill: "#6b7280", fontSize: 12 }}
+              tick={tick}
               tickFormatter={(value) => formatAUD(value, { compact: true })}
               tickMargin={10}
             />
@@ -191,7 +184,7 @@ const ChatChart = React.memo(({ visualization }) => {
               formatter={(value, name) => [formatAUD(value, { cents: true }), name]}
               labelFormatter={(label) => `Date: ${label}`}
             />
-            <Legend />
+            <Legend wrapperStyle={legendStyle} />
             <Line
               type="monotone"
               dataKey="open"
@@ -233,11 +226,11 @@ const ChatChart = React.memo(({ visualization }) => {
             data={chartData}
             margin={{ top: 5, right: 12, left: 12, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="time" tick={{ fill: "#6b7280", fontSize: 12 }} tickMargin={10} />
+            <CartesianGrid strokeDasharray="2 4" stroke={CHART.rule} />
+            <XAxis dataKey="time" tick={tick} tickMargin={10} />
             <YAxis
               domain={yAxisDomain}
-              tick={{ fill: "#6b7280", fontSize: 12 }}
+              tick={tick}
               tickFormatter={(value) => formatAUD(value, { compact: true })}
               tickMargin={10}
               allowDataOverflow={true}
@@ -246,17 +239,15 @@ const ChatChart = React.memo(({ visualization }) => {
               formatter={(value, name) => [formatAUD(value, { cents: true }), name]}
               labelFormatter={(label) => `Time: ${label}`}
               contentStyle={{
-                backgroundColor: "#ffffff",
-                border: "1px solid #e5e7eb",
                 borderRadius: "0.375rem",
                 boxShadow: "0 1px 3px 0 rgb(0 0 0 / 0.1)",
               }}
             />
-            <Legend />
+            <Legend wrapperStyle={legendStyle} />
             <Line
               type="monotone"
               dataKey="price"
-              stroke="#3b82f6"
+              stroke={CHART.amber}
               strokeWidth={2}
               activeDot={{ r: 3 }}
               dot={false}
@@ -270,9 +261,9 @@ const ChatChart = React.memo(({ visualization }) => {
   };
 
   return (
-    <div className="w-full p-4 bg-white rounded-lg shadow-md">
+    <div className="w-full bg-panel p-3">
       {visualization.title && (
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
+        <h3 className="term-label mb-2">
           {visualization.title}
         </h3>
       )}

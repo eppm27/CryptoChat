@@ -146,56 +146,55 @@ function CryptoExplorePage() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
+    <div className="min-h-screen p-4">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Explore Cryptocurrencies
-          </h1>
-          <p className="text-gray-600">
-            Discover and analyze the latest crypto market trends. Prices in AUD.
+        <div>
+          <h1>Explore Cryptocurrencies</h1>
+          <p className="mt-1 text-muted">
+            {"// discover and analyse the market. prices in AUD."}
           </p>
         </div>
 
         {/* Search and Filters */}
-        <Card className="p-6 bg-white/80 backdrop-blur-sm">
+        <Card title="Filter" className="p-0">
+          <div className="p-4">
           <div className="space-y-4">
             {/* Search Bar */}
-            <div className="max-w-md mx-auto">
+            <div className="max-w-md">
               <Input
+                label="Search"
                 type="search"
                 placeholder="Search cryptocurrencies..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full"
-                icon="🔍"
+                icon=">"
               />
             </div>
 
             {/* Category Filter */}
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap gap-1" role="group" aria-label="Category">
               {categories.map((category) => (
-                <Badge
+                <button
                   key={category}
-                  variant={
-                    selectedCategory === category ? "default" : "secondary"
-                  }
+                  type="button"
+                  aria-pressed={selectedCategory === category}
                   className={cn(
-                    "cursor-pointer transition-colors capitalize",
+                    "min-h-[32px] border px-3 text-xs uppercase",
                     selectedCategory === category
-                      ? "bg-primary-600 text-white hover:bg-primary-700"
-                      : "hover:bg-gray-200"
+                      ? "border-amber bg-amber font-bold text-screen"
+                      : "border-rule text-cream hover:border-amber hover:text-amber"
                   )}
                   onClick={() => setSelectedCategory(category)}
                 >
                   {category.replace("-", " ")}
-                </Badge>
+                </button>
               ))}
             </div>
 
             {/* Sort Options */}
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant={sortBy === "market_cap" ? "default" : "outline"}
                 size="sm"
@@ -242,11 +241,12 @@ function CryptoExplorePage() {
               </Button>
             </div>
           </div>
+          </div>
         </Card>
 
         {/* Results Count */}
         {!isLoading && (
-          <div className="text-center text-gray-600">
+          <div className="text-sm text-muted">
             Showing {filteredAndSortedData.length} of {cryptoData.length}{" "}
             cryptocurrencies
           </div>
@@ -261,7 +261,7 @@ function CryptoExplorePage() {
             ))
           ) : filteredAndSortedData.length === 0 ? (
             // Empty State
-            <Card className="p-12 text-center bg-white/80 backdrop-blur-sm">
+            <Card className="p-12 text-center">
               <div className="space-y-4">
                 <div className="text-6xl">🔍</div>
                 <h3 className="text-xl font-semibold text-gray-900">
@@ -287,8 +287,13 @@ function CryptoExplorePage() {
             filteredAndSortedData.map((crypto, index) => (
               <Card
                 key={crypto.id}
-                className="group p-6 cursor-pointer hover:shadow-lg transition-all duration-200 bg-white/80 backdrop-blur-sm"
+                className="group cursor-pointer p-5 hover:border-amber"
+                role="link"
+                tabIndex={0}
                 onClick={() => handleCryptoClick(crypto.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") handleCryptoClick(crypto.id);
+                }}
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-4">
@@ -307,7 +312,7 @@ function CryptoExplorePage() {
                       />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+                      <h3 className="text-lg font-semibold text-gray-900 group-hover:text-amber">
                         {crypto.name}
                       </h3>
                       <p className="text-sm text-gray-500 uppercase font-medium">
@@ -316,7 +321,7 @@ function CryptoExplorePage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-bold text-gray-900">
+                    <p className="font-display text-4xl leading-none text-cream tabular">
                       {formatAUD(crypto.current_price)}
                     </p>
                     <PriceChange

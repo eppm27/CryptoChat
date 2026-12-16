@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import DefaultImage from "../assets/default-pfp.png";
 import { logoutUser, fetchUserData } from "../services/userAPI";
 import { Card, Button, Skeleton, Badge } from "../components/ui";
 import { cn } from "../utils/cn";
@@ -62,7 +61,7 @@ const ProfilePage = () => {
     <Card
       className={cn(
         "p-4 cursor-pointer transition-all duration-200 hover:shadow-lg",
-        "bg-white/80 backdrop-blur-sm group"
+        "group"
       )}
       onClick={onClick}
     >
@@ -102,7 +101,7 @@ const ProfilePage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
+      <div className="min-h-screen p-4">
         <div className="max-w-2xl mx-auto">
           {/* Profile Header Skeleton */}
           <Card className="p-6 mb-6 text-center">
@@ -143,17 +142,25 @@ const ProfilePage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
+    <div className="min-h-screen p-4">
       <div className="max-w-2xl mx-auto">
         {/* Profile Header */}
-        <Card className="p-6 mb-6 text-center bg-white/80 backdrop-blur-sm">
-          <div className="relative inline-block mb-4">
-            <img
-              src={userData?.profileImage || DefaultImage}
-              alt="Profile"
-              className="w-24 h-24 rounded-full border-4 border-white shadow-lg"
-            />
-            <div className="absolute -bottom-2 -right-2 w-6 h-6 bg-success-500 rounded-full border-2 border-white"></div>
+        <Card className="mb-4 p-6 text-center" focus>
+          <div className="mb-4 flex justify-center">
+            {userData?.profileImage ? (
+              <img
+                src={userData.profileImage}
+                alt=""
+                className="h-24 w-24 border border-amber object-cover"
+              />
+            ) : (
+              <div
+                className="flex h-24 w-24 items-center justify-center border border-amber bg-selected font-display text-6xl text-amber"
+                aria-hidden="true"
+              >
+                {`${userData?.firstName?.[0] || ""}${userData?.lastName?.[0] || ""}`.toUpperCase() || "?"}
+              </div>
+            )}
           </div>
 
           <h1 className="text-2xl font-bold text-neutral-900 mb-1">

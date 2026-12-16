@@ -3,7 +3,7 @@ import { message } from "antd";
 import { useNavigate } from "react-router-dom";
 import { fetchUserData, updateCryptoAmount } from "../services/userAPI.jsx";
 import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
-import { Card, Button, Skeleton, PriceChange, Input } from "../components/ui";
+import { Card, Button, Skeleton, PriceChange, Input, BitMessage } from "../components/ui";
 import { cn } from "../utils/cn";
 import AddModal from "../components/AddModal.jsx";
 import { formatAUD } from "../utils/currency";
@@ -204,118 +204,54 @@ const WalletPage = () => {
     const profitLossPercent =
       purchaseValue > 0 ? (totalProfitLoss / purchaseValue) * 100 : 0;
 
+    const signed = (value) =>
+      `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatAUD(Math.abs(value), { cents: true })}`;
+    const tone = (value) => (value > 0 ? "text-up" : value < 0 ? "text-down" : "text-muted");
+    const symbol = (item.symbol || item.cryptoSymbol || "N/A").toUpperCase();
+
     return (
-      <Card className="group hover:shadow-lg transition-all duration-200 bg-white/80 backdrop-blur-sm">
-        <div className="p-4">
-          {/* Header */}
-          <div className="flex items-center gap-3 mb-4">
-            <div className="relative">
-              <img
-                src={item.imageUrl || "/default-crypto-icon.png"}
-                alt={item.coin}
-                className="h-12 w-12 rounded-full"
-                onError={(e) => {
-                  e.target.src = "/default-crypto-icon.png";
-                }}
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-lg text-neutral-900 truncate">
-                {item.coin || item.cryptoName || "Unknown Crypto"}
-              </h3>
-              <p className="text-sm text-neutral-500 uppercase">
-                {item.symbol || item.cryptoSymbol || "N/A"}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-neutral-500">Holdings</p>
-              <p className="font-semibold text-neutral-900">
-                {quantity.toLocaleString()} {item.symbol || item.cryptoSymbol}
-              </p>
-              {purchasePrice !== currentPrice && (
-                <p className="text-xs text-neutral-500 mt-1">
-                  Avg. Cost: {formatAUD(purchasePrice, { cents: true })}
-                </p>
-              )}
+      <tr className="border-t border-rule hover:bg-selected">
+        <td className="px-3 py-2.5">
+          <div className="flex items-center gap-2">
+            <img
+              src={item.imageUrl || "/default-crypto-icon.png"}
+              alt=""
+              className="h-6 w-6 object-contain"
+              onError={(e) => {
+                e.target.src = "/default-crypto-icon.png";
+              }}
+            />
+            <div className="min-w-0">
+              <strong>{symbol}</strong>{" "}
+              <span className="hidden text-muted lg:inline">{item.coin || item.cryptoName || "Unknown Crypto"}</span>
             </div>
           </div>
-
-          {/* Price Info */}
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div>
-              <p className="text-sm text-neutral-500 mb-1">Current Price</p>
-              <p className="font-semibold text-neutral-900">
-                $
-                {currentPrice.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: currentPrice < 1 ? 6 : 2,
-                })}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-neutral-500 mb-1">Current Value</p>
-              <p className="font-bold text-lg text-neutral-900">
-                $
-                {currentValue.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </p>
-            </div>
+        </td>
+        <td className="hidden px-3 py-2.5 text-right md:table-cell">{quantity.toLocaleString("en-AU")}</td>
+        <td className="hidden px-3 py-2.5 text-right text-muted md:table-cell">{formatAUD(purchasePrice, { cents: true })}</td>
+        <td className="hidden px-3 py-2.5 text-right md:table-cell">{formatAUD(currentPrice, { cents: true })}</td>
+        <td className="px-3 py-2.5 text-right font-bold">{formatAUD(currentValue, { cents: true })}</td>
+        <td className="px-3 py-2.5 text-right">
+          <PriceChange value={item.change24h || 0} />
+        </td>
+        <td className={cn("px-3 py-2.5 text-right", tone(totalProfitLoss))}>
+          <div className="font-bold">{signed(totalProfitLoss)}</div>
+          <div className="text-xs">
+            ({profitLossPercent > 0 ? "+" : ""}
+            {profitLossPercent.toFixed(2)}%)
           </div>
-
-          {/* Performance */}
-          <div className="flex items-center justify-between pt-4 border-t border-neutral-100">
-            <div className="flex items-center gap-4">
-              <div className="text-center">
-                <p className="text-xs text-neutral-500 mb-1">24h Change</p>
-                <PriceChange value={item.change24h || 0} size="sm" />
-              </div>
-              <div className="text-center">
-                <p className="text-xs text-neutral-500 mb-1">Total P&L</p>
-                <p
-                  className={cn(
-                    "text-sm font-semibold",
-                    totalProfitLoss > 0
-                      ? "text-success-600"
-                      : totalProfitLoss < 0
-                      ? "text-danger-600"
-                      : "text-neutral-600"
-                  )}
-                >
-                  {totalProfitLoss > 0 ? "+" : ""}$
-                  {Math.abs(totalProfitLoss).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </p>
-                <p
-                  className={cn(
-                    "text-xs",
-                    profitLossPercent > 0
-                      ? "text-success-600"
-                      : profitLossPercent < 0
-                      ? "text-danger-600"
-                      : "text-neutral-600"
-                  )}
-                >
-                  ({profitLossPercent > 0 ? "+" : ""}
-                  {profitLossPercent.toFixed(2)}%)
-                </p>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-xs"
-              onClick={() => openTradeModal(item)}
-            >
-              Trade
-            </Button>
-          </div>
-        </div>
-      </Card>
+        </td>
+        <td className="px-3 py-2.5 text-right">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => openTradeModal(item)}
+            aria-label={`Trade ${symbol}`}
+          >
+            Trade
+          </Button>
+        </td>
+      </tr>
     );
   };
 
@@ -387,8 +323,8 @@ const WalletPage = () => {
     };
 
     return (
-      <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 px-4">
-        <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-6 relative">
+      <div className="fixed inset-0 bg-screen/80 flex justify-center items-center z-50 px-4">
+        <div className="relative w-full max-w-lg border border-amber bg-panel p-6">
           <button
             onClick={onClose}
             className="absolute right-4 top-4 p-2 hover:bg-neutral-100 rounded-full transition-colors"
@@ -565,8 +501,8 @@ const WalletPage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
-        <div className="max-w-4xl mx-auto">
+      <div className="min-h-screen p-4">
+        <div className="mx-auto max-w-6xl">
           {/* Header Skeleton */}
           <div className="mb-6">
             <Skeleton className="h-8 w-48 mb-2" />
@@ -626,163 +562,132 @@ const WalletPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl lg:text-3xl font-bold text-neutral-900">
-                My Crypto Wallet
-              </h1>
-              <p className="text-neutral-600">
-                Track and manage your cryptocurrency portfolio
-              </p>
-            </div>
-            {walletData.length > 0 && (
-              <Button
-                onClick={() => setShowAddModal(true)}
-                className="hidden md:flex"
-              >
-                Add Crypto
-              </Button>
-            )}
+    <div className="min-h-screen p-4">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1>My Crypto Wallet</h1>
+            <p className="mt-1 text-muted">{"// track and manage your holdings, priced in AUD."}</p>
           </div>
-
-          {/* Portfolio Overview */}
           {walletData.length > 0 && (
-            <Card className="p-6 mb-6 bg-gradient-to-r from-primary-500 to-primary-600 text-white">
-              <h2 className="text-lg font-semibold mb-4">Portfolio Overview</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <p className="text-primary-100 text-sm mb-1">Total Value (AUD)</p>
-                  <p className="text-2xl font-bold">
-                    $
-                    {totalValue.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-primary-100 text-sm mb-1">24h Change</p>
-                  <p
-                    className={cn(
-                      "text-lg font-semibold",
-                      totalChange24h > 0
-                        ? "text-success-200"
-                        : totalChange24h < 0
-                        ? "text-danger-200"
-                        : "text-white"
-                    )}
-                  >
-                    {totalChange24h > 0 ? "+" : ""}$
-                    {Math.abs(totalChange24h).toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-primary-100 text-sm mb-1">Holdings</p>
-                  <p className="text-lg font-semibold">
-                    {walletData.length} Crypto{walletData.length > 1 ? "s" : ""}
-                  </p>
-                </div>
-              </div>
-            </Card>
+            <Button onClick={() => setShowAddModal(true)} className="hidden md:flex">
+              Add Crypto
+            </Button>
           )}
         </div>
 
+        {walletData.length > 0 && (
+          <section className="term-panel-focus mb-4" aria-labelledby="wallet-overview">
+            <h2 id="wallet-overview" className="term-title-focus">
+              Portfolio Overview
+            </h2>
+            <dl className="grid grid-cols-1 divide-rule md:grid-cols-3 md:divide-x">
+              <div className="px-4 py-3">
+                <dt className="term-label">Total Value (AUD)</dt>
+                <dd className="mt-1 font-display text-5xl leading-none text-amber tabular">
+                  {formatAUD(totalValue, { cents: true })}
+                </dd>
+              </div>
+              <div className="px-4 py-3">
+                <dt className="term-label">24h Change</dt>
+                <dd
+                  className={cn(
+                    "mt-1 font-display text-5xl leading-none tabular",
+                    totalChange24h > 0 ? "text-up" : totalChange24h < 0 ? "text-down" : "text-cream"
+                  )}
+                >
+                  {totalChange24h > 0 ? "+" : totalChange24h < 0 ? "−" : ""}
+                  {formatAUD(Math.abs(totalChange24h), { cents: true })}
+                </dd>
+              </div>
+              <div className="px-4 py-3">
+                <dt className="term-label">Holdings</dt>
+                <dd className="mt-1 font-display text-5xl leading-none text-cream">
+                  {walletData.length} Crypto{walletData.length > 1 ? "s" : ""}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        )}
+
         {/* Error Display */}
         {error && (
-          <Card className="mb-6 p-4 bg-danger-50 border-danger-200">
-            <div className="flex items-center gap-3">
-              <div className="h-5 w-5 text-danger-600">
-                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-semibold text-danger-900">
-                  Error Loading Wallet
-                </h3>
-                <p className="text-sm text-danger-700">{error}</p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setError(null);
-                  window.location.reload();
-                }}
-                className="ml-auto"
-              >
-                Retry
-              </Button>
-            </div>
+          <Card title="Error Loading Wallet" className="mb-4">
+            <BitMessage
+              mood="error"
+              title="Error Loading Wallet"
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setError(null);
+                    window.location.reload();
+                  }}
+                >
+                  Retry
+                </Button>
+              }
+            >
+              {error}
+            </BitMessage>
           </Card>
         )}
 
         {/* Holdings */}
         {walletData.length === 0 ? (
-          <Card className="text-center py-12">
-            <div className="mx-auto h-24 w-24 text-neutral-400 mb-4">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h3 className="text-xl font-semibold text-neutral-900 mb-2">
-              Your wallet is empty
-            </h3>
-            <p className="text-neutral-600 mb-6">
-              Start building your crypto portfolio by adding your first
-              cryptocurrency
-            </p>
-            <Button onClick={() => setShowAddModal(true)} size="lg">
-              Add Your First Crypto
-            </Button>
+          <Card title="Holdings">
+            <BitMessage
+              mood="empty"
+              title="Your wallet is empty"
+              action={
+                <Button onClick={() => setShowAddModal(true)} size="lg">
+                  Add Your First Crypto
+                </Button>
+              }
+            >
+              Start building your crypto portfolio by adding your first cryptocurrency
+            </BitMessage>
           </Card>
         ) : (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-neutral-900">
-                Your Holdings
-              </h2>
+          <section className="term-panel" aria-labelledby="wallet-holdings">
+            <h2 id="wallet-holdings" className="term-title">
+              Your Holdings
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm tabular">
+                <thead>
+                  <tr className="text-xs uppercase text-muted">
+                    <th className="px-3 py-2 text-left font-medium">Asset</th>
+                    <th className="hidden px-3 py-2 text-right font-medium md:table-cell">Qty</th>
+                    <th className="hidden px-3 py-2 text-right font-medium md:table-cell">Avg cost</th>
+                    <th className="hidden px-3 py-2 text-right font-medium md:table-cell">Last</th>
+                    <th className="px-3 py-2 text-right font-medium">Value</th>
+                    <th className="px-3 py-2 text-right font-medium">24h</th>
+                    <th className="px-3 py-2 text-right font-medium">P&amp;L</th>
+                    <th className="px-3 py-2">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {walletData.map((item, index) => (
+                    <WalletItem key={`${item.coin}-${index}`} item={item} />
+                  ))}
+                </tbody>
+              </table>
             </div>
-
-            {walletData.map((item, index) => (
-              <WalletItem key={`${item.coin}-${index}`} item={item} />
-            ))}
-
-            {/* Mobile Add Button */}
-            <div className="md:hidden pt-4">
-              <Button
-                onClick={() => setShowAddModal(true)}
-                className="w-full"
-                size="lg"
-              >
+            <div className="border-t border-rule p-3 md:hidden">
+              <Button onClick={() => setShowAddModal(true)} className="w-full" size="lg">
                 Add Crypto
               </Button>
             </div>
-          </div>
+          </section>
         )}
 
         {/* Quick Stats */}
         {walletData.length > 0 && (
-          <Card className="mt-6 p-4">
-            <h3 className="font-semibold text-neutral-900 mb-3">Quick Stats</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          <Card title="Quick Stats" className="mt-4">
+            <div className="grid grid-cols-2 gap-4 p-3 md:grid-cols-4">
               <div>
                 <p className="text-sm text-neutral-500 mb-1">Best Performer</p>
                 <p className="font-semibold text-success-600">

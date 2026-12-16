@@ -5,7 +5,7 @@ use live prices, news and your own portfolio, with charts drawn into the convers
 
 Built with React, Node.js (Express), MongoDB and Google Gemini.
 
-![The AI chat answering a question about Bitcoin with a 30-day price chart](docs/screenshots/ai-chat.png)
+![Bit, the AI assistant, answering a question about Bitcoin with a 30-day price chart](docs/screenshots/ai-chat.png)
 
 ## What it does
 
@@ -21,6 +21,31 @@ Built with React, Node.js (Express), MongoDB and Google Gemini.
 | Dashboard | Wallet | Coin page |
 | --- | --- | --- |
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Wallet](docs/screenshots/wallet.png) | ![Bitcoin page](docs/screenshots/coin-details.png) |
+
+## Design
+
+CryptoChat looks like a trading terminal: amber on near-black, monospace throughout, square
+panels with title bars, a live ticker and a status bar with the time in AEST/AEDT. The assistant
+is called **Bit**. It shows its state with a small text face: `[•‿•]` ready, `[•_•]` thinking,
+`[^‿^]` a green day, `[x_x]` an error, `[o_o]` nothing here yet.
+
+- **Fonts**: IBM Plex Mono for everything, VT323 for big numbers and page titles. Both are bundled
+  with the app, so nothing loads from a font CDN.
+- **Colour**: amber `#FFB000` for focus and actions, cyan `#7FD8FF` for Bit, green `#5FE08A` and
+  red `#FF6B6B` for up and down. Candles are hollow when the price closed up and filled when it
+  closed down, so the chart still reads without colour.
+- **Theme**: `frontend/tailwind.config.js` maps the usual colour names onto the terminal palette,
+  and chart colours live in `frontend/src/utils/chartTheme.js`.
+
+Keyboard shortcuts work anywhere except while you're typing:
+
+| Key | Goes to |
+| --- | --- |
+| `1`–`7` | Dashboard, Chat, Watchlist, Wallet, News, Explore, Saved |
+| `9` | Profile |
+| `/` | The command line (dashboard) or the chat box |
+| `?` | List of shortcuts |
+| `Esc` | Close the list |
 
 ## Try the demo
 
@@ -53,7 +78,7 @@ React (Vite) ──► Express API ──► MongoDB (users, chats, cached marke
   days, otherwise the login ends when the browser closes. Logins and sign-ups are rate-limited,
   and each account gets an hourly allowance of AI messages. Wallet and profile input is
   validated. Password-reset links are single-use and expire after an hour.
-- **Reports**: the "!" on an AI answer saves it to a `reports` collection for review.
+- **Reports**: **[Report]** on an AI answer saves it to a `reports` collection for review.
 
 ## Run it locally
 

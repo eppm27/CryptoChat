@@ -44,7 +44,7 @@ describe("ProfilePage", () => {
 
     render(<ProfilePage />);
 
-    expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(document.querySelectorAll(".shimmer").length).toBeGreaterThan(0);
 
     await waitFor(() => {
       expect(screen.getByText("John Doe")).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe("ProfilePage", () => {
 
     render(<ProfilePage />);
 
-    expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(document.querySelectorAll(".shimmer").length).toBeGreaterThan(0);
 
     await waitFor(() => {
       expect(console.error).toHaveBeenCalledWith(

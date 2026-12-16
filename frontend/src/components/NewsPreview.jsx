@@ -27,35 +27,47 @@ const NewsPreview = () => {
   }, []);
 
   if (loading) {
-    return <p className="text-gray-500">Loading news...</p>;
+    return <p className="p-3 text-muted">loading news…</p>;
+  }
+
+  if (newsList.length === 0) {
+    return <p className="p-3 text-muted">No news on the wire right now.</p>;
   }
 
   return (
-    <div className="space-y-3">
-      {newsList.map((article) => (
-        <a
-          key={article._id || article.url}
-          href={article.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block bg-white shadow-md rounded-xl p-4 border border-gray-200 hover:shadow-lg transition cursor-pointer"
-        >
-          <div className="flex justify-between items-start">
-            <h3 className="text-md font-semibold text-gray-800 leading-tight text-left">
-              {article.title}
-            </h3>
-            {article.source && (
-              <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-0.5 rounded">
-                {article.source}
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-gray-600 mt-1 line-clamp-3 text-left">
-            {article.summary}
-          </p>
-        </a>
-      ))}
-    </div>
+    <ul className="divide-y divide-rule">
+      {newsList.map((article) => {
+        const score = Number(article.sentiment_score);
+        const hasScore = Number.isFinite(score);
+        const tone = !hasScore ? null : score >= 0.15 ? "POS" : score <= -0.15 ? "NEG" : "NEU";
+        return (
+          <li key={article._id || article.url}>
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block px-3 py-2.5 hover:bg-selected"
+            >
+              <div className="flex flex-wrap items-center gap-x-2 text-xs">
+                {tone && (
+                  <span
+                    className={
+                      tone === "POS" ? "text-up" : tone === "NEG" ? "text-down" : "text-muted"
+                    }
+                  >
+                    [{score >= 0 ? "+" : ""}
+                    {score.toFixed(2)} {tone}]
+                  </span>
+                )}
+                {article.source && <span className="text-amber">{article.source}</span>}
+              </div>
+              <h3 className="mt-1 font-bold leading-snug text-cream">{article.title}</h3>
+              <p className="mt-1 line-clamp-2 text-sm text-muted">{article.summary}</p>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
   );
 };
 

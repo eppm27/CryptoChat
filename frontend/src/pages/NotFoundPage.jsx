@@ -1,15 +1,28 @@
 import { Link } from "react-router-dom";
-import { Button, Card } from "../components/ui";
+import { Card, BitFace } from "../components/ui";
 
+// App already wraps every page in <main>, so this page brings its own section only.
 const NotFoundPage = () => (
-  <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-secondary-50 p-4">
-    <Card className="max-w-lg p-8 text-center">
-      <p className="text-sm font-semibold uppercase tracking-wider text-primary-600">404 error</p>
-      <h1 className="mt-2 text-3xl font-bold text-neutral-900">This page moved off-chain</h1>
-      <p className="mt-3 text-neutral-600">The address may be incorrect, or the page may no longer exist.</p>
-      <Link to="/"><Button className="mt-6">Return to CryptoChat</Button></Link>
+  <section className="flex min-h-[60vh] items-center justify-center p-4">
+    <Card title="404 error" focus className="w-full max-w-lg">
+      <div className="space-y-3 p-6">
+        <BitFace mood="error" className="block text-5xl text-down" />
+        <h1>This page moved off-chain</h1>
+        <p className="text-muted">
+          The address may be incorrect, or the page may no longer exist.
+        </p>
+        <p className="text-sm text-muted">
+          <span className="text-amber">BIT&gt;</span> try [1] for the dashboard, or:
+        </p>
+        <Link
+          to="/"
+          className="inline-flex min-h-[40px] items-center bg-amber px-4 font-bold uppercase text-screen hover:bg-[#FFD36B]"
+        >
+          Return to CryptoChat
+        </Link>
+      </div>
     </Card>
-  </main>
+  </section>
 );
 
 export default NotFoundPage;

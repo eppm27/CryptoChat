@@ -1,14 +1,14 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { message } from "antd";
-import { Button, Card, Skeleton, PriceChange, Badge } from "../components/ui";
+import { Button, Card, Skeleton, PriceChange, Badge, BitMessage } from "../components/ui";
 import {
   fetchUserData,
   addCryptoToWatchlist,
   deleteCryptoFromWatchlist,
 } from "../services/userAPI.jsx";
 import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
-import { ExternalLink, BookmarkPlus, BookmarkMinus, Clock3 } from "lucide-react";
+import { ExternalLink, Clock3 } from "lucide-react";
 import PropTypes from "prop-types";
 import { formatAUD } from "../utils/currency";
 import { demoNews, isDemoMode } from "../demo/demoStore";
@@ -378,35 +378,25 @@ const CryptoDetailsPage = () => {
 
   if (isCryptoLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-          <Card className="p-6 space-y-4">
-            <Skeleton className="h-10 w-64" />
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-72 w-full" />
-          </Card>
-          <Card className="p-6">
-            <Skeleton className="h-6 w-40 mb-4" />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <Skeleton key={index} className="h-20 w-full" />
-              ))}
-            </div>
-          </Card>
-        </div>
+      <div className="mx-auto max-w-6xl space-y-4 px-4 py-5">
+        <Skeleton className="h-14 w-72" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-80 w-full" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 flex items-center justify-center px-4">
-        <Card className="max-w-lg w-full p-8 text-center space-y-4">
-          <h1 className="text-2xl font-semibold text-neutral-900">
-            We couldn't load this crypto
-          </h1>
-          <p className="text-neutral-600">{error}</p>
-          <Button onClick={() => window.location.reload()}>Try Again</Button>
+      <div className="mx-auto max-w-lg px-4 py-10">
+        <Card title="Error">
+          <BitMessage
+            mood="error"
+            title="We couldn't load this crypto"
+            action={<Button onClick={() => window.location.reload()}>Try Again</Button>}
+          >
+            {error}
+          </BitMessage>
         </Card>
       </div>
     );
@@ -419,311 +409,224 @@ const CryptoDetailsPage = () => {
   const percentageChange24h = Number.parseFloat(
     cryptoData.price_change_percentage_24h_in_currency
   );
-  const priceChange24h = Number.parseFloat(cryptoData.price_change_24h);
+  const reportedChange = Number.parseFloat(cryptoData.price_change_24h);
+  // Work the dollar move out from the percentage when the feed leaves it out.
+  const priceChange24h = Number.isFinite(reportedChange)
+    ? reportedChange
+    : Number.isFinite(percentageChange24h) && Number.isFinite(cryptoData.current_price)
+      ? cryptoData.current_price - cryptoData.current_price / (1 + percentageChange24h / 100)
+      : NaN;
   const primaryWebsite = websiteLinks[0]?.href;
+  const symbol = cryptoData.symbol?.toUpperCase() || "";
+  const sentimentTone =
+    sentiment?.label === "Positive"
+      ? "text-up"
+      : sentiment?.label === "Negative"
+        ? "text-down"
+        : "text-cream";
+
+  const linkClass =
+    "inline-flex items-center gap-1.5 border border-rule px-2 py-1 text-xs uppercase text-cream hover:border-amber hover:text-amber";
+
+  const stripCell = "border-rule px-3 py-2";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <Card className="p-6 space-y-6">
-          <div className="flex flex-col gap-6 lg:flex-row lg:justify-between lg:items-start">
-            <div className="flex items-start gap-4">
-              <img
-                src={cryptoData.image || "/default-crypto-icon.png"}
-                alt={`${cryptoData.name} logo`}
-                className="h-16 w-16 rounded-2xl bg-white shadow"
-                onError={(event) => {
-                  event.currentTarget.src = "/default-crypto-icon.png";
-                }}
-              />
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-neutral-900">
-                    {cryptoData.name}
-                  </h1>
-                  <Badge className="uppercase">
-                    {cryptoData.symbol}
-                  </Badge>
-                </div>
-                {categoryBadges.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {categoryBadges.map((category) => (
-                      <Badge key={category} variant="primary">
-                        {category}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              {primaryWebsite && (
-                <a
-                  href={primaryWebsite}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-700 hover:border-primary-300 hover:text-primary-600"
-                >
-                  <ExternalLink className="h-4 w-4" /> Official Site
-                </a>
-              )}
-              <Button
-                onClick={handleWatchlistToggle}
-                loading={isTogglingWatchlist}
-                className="flex items-center gap-2"
-              >
-                {inWatchlist ? (
-                  <>
-                    <BookmarkMinus className="h-4 w-4" /> Remove from Watchlist
-                  </>
-                ) : (
-                  <>
-                    <BookmarkPlus className="h-4 w-4" /> Add to Watchlist
-                  </>
-                )}
-              </Button>
-            </div>
+    <div className="mx-auto max-w-6xl space-y-4 px-4 py-5">
+      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <img
+              src={cryptoData.image || "/default-crypto-icon.png"}
+              alt=""
+              className="h-10 w-10 object-contain"
+              onError={(event) => {
+                event.currentTarget.src = "/default-crypto-icon.png";
+              }}
+            />
+            <h1 className="font-display text-5xl leading-none text-amber">{cryptoData.name}</h1>
+            <Badge>{symbol}</Badge>
           </div>
+          {categoryBadges.length > 0 && (
+            <p className="mt-2 text-xs uppercase text-muted">
+              {categoryBadges.join(" · ")}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {primaryWebsite && (
+            <a href={primaryWebsite} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "min-h-[40px] px-3")}>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Official Site
+            </a>
+          )}
+          <Button
+            onClick={handleWatchlistToggle}
+            loading={isTogglingWatchlist}
+            variant={inWatchlist ? "outline" : "primary"}
+          >
+            {inWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
+          </Button>
+        </div>
+      </section>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="space-y-3">
-              <p className="text-3xl font-bold text-neutral-900">
-                {formatCurrency(cryptoData.current_price)}
-              </p>
-              <div className="flex items-center gap-3">
-                <PriceChange value={percentageChange24h || 0} size="md" />
-                <span className="text-sm text-neutral-500">
-                  {Number.isFinite(priceChange24h)
-                    ? formatCurrency(priceChange24h)
-                    : "—"} {""} change (24h)
+      <section className="term-panel">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-2 px-3 pb-3 pt-2">
+          <p className="font-display text-7xl leading-none text-cream tabular">
+            {formatCurrency(cryptoData.current_price)}
+          </p>
+          <div className="flex items-center gap-3 pb-2">
+            <PriceChange value={percentageChange24h || 0} className="text-lg" />
+            <span className="text-sm text-muted">
+              {Number.isFinite(priceChange24h)
+                ? `${priceChange24h >= 0 ? "+" : "−"}${formatCurrency(Math.abs(priceChange24h))}`
+                : "—"}{" "}
+              24h
+            </span>
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 border-t border-rule text-sm md:grid-cols-4">
+          <div className={cn(stripCell, "border-r")}>
+            <dt className="term-label">Rank</dt>
+            <dd className="mt-1 font-bold">#{cryptoData.market_cap_rank || "—"}</dd>
+          </div>
+          <div className={cn(stripCell, "md:border-r")}>
+            <dt className="term-label">News sentiment</dt>
+            <dd className={cn("mt-1 font-bold", sentimentTone)}>
+              {isNewsLoading ? "…" : sentiment ? sentiment.label : "No recent news"}
+              {sentiment && !isNewsLoading && (
+                <span className="ml-2 text-xs font-normal text-muted">
+                  ({sentiment.count} article{sentiment.count === 1 ? "" : "s"})
                 </span>
-              </div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl bg-neutral-50 p-4">
-                <p className="text-xs uppercase text-neutral-500">Rank</p>
-                <p className="text-lg font-semibold text-neutral-900">
-                  #{cryptoData.market_cap_rank || "—"}
-                </p>
-              </div>
-              <div className="rounded-2xl bg-neutral-50 p-4">
-                <p className="text-xs uppercase text-neutral-500">News sentiment</p>
-                <p
-                  className={cn(
-                    "text-lg font-semibold",
-                    sentiment?.label === "Positive"
-                      ? "text-success-600"
-                      : sentiment?.label === "Negative"
-                        ? "text-danger-600"
-                        : "text-neutral-900"
-                  )}
-                >
-                  {isNewsLoading ? "…" : sentiment ? sentiment.label : "No recent news"}
-                </p>
-                {sentiment && !isNewsLoading && (
-                  <p className="text-xs text-neutral-500">
-                    From {sentiment.count} recent article{sentiment.count === 1 ? "" : "s"}
-                  </p>
-                )}
-              </div>
-            </div>
+              )}
+            </dd>
           </div>
-        </Card>
+          {marketStats.slice(0, 2).map((stat, index) => (
+            <div
+              key={stat.label}
+              className={cn(stripCell, "border-t md:border-t-0", index === 0 && "border-r")}
+            >
+              <dt className="term-label">{stat.label}</dt>
+              <dd className="mt-1 font-bold tabular">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-        <Card className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-neutral-900">
-              {cryptoData.name} Price Chart
-            </h2>
-          </div>
+      <Card focus title={`${cryptoData.name} Price Chart`} titleRight="AUD">
+        <div className="p-3">
           <Suspense fallback={<ChartLoading />}>
             <CryptoGraph cryptoId={cryptoId} />
           </Suspense>
+        </div>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="Key Metrics">
+          <dl className="divide-y divide-rule text-sm">
+            {marketStats.map((stat) => (
+              <div key={stat.label} className="flex items-baseline justify-between gap-4 px-3 py-2">
+                <dt className="text-muted">{stat.label}</dt>
+                <dd className="text-right font-bold tabular">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
         </Card>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold text-neutral-900 mb-4">
-              Key Metrics
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {marketStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-neutral-100 p-4 bg-white/70"
-                >
-                  <p className="text-xs uppercase text-neutral-500">
-                    {stat.label}
-                  </p>
-                  <p className="mt-1 text-base font-semibold text-neutral-900">
-                    {stat.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Card>
+        <Card title="Price Performance">
+          <dl className="divide-y divide-rule text-sm">
+            {priceRanges.map((range) => (
+              <div key={range.label} className="flex items-start justify-between gap-4 px-3 py-2">
+                <dt className="text-muted">{range.label}</dt>
+                <dd className="flex items-start gap-3 text-right tabular">
+                  <div>{range.value}</div>
+                  {Number.isFinite(range.change) && <PriceChange value={range.change} />}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      </div>
 
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold text-neutral-900 mb-4">
-              Price Performance
-            </h2>
-            <div className="space-y-2">
-              {priceRanges.map((range) => (
-                <div key={range.label} className="rounded-xl bg-neutral-50 p-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs uppercase text-neutral-500">
-                        {range.label}
-                      </p>
-                      <div className="mt-1 text-sm text-neutral-900">
-                        {range.value}
-                      </div>
-                    </div>
-                    {Number.isFinite(range.change) && (
-                      <PriceChange value={range.change} size="sm" />
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-
-        <Card className="p-6 space-y-4">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-[240px]">
-              <h2 className="text-lg font-semibold text-neutral-900 mb-2">
-                Official Links
-              </h2>
+      <Card title={`About ${cryptoData.name}`}>
+        <div className="space-y-4 p-3">
+          <CoinDescription description={cryptoData.description} />
+          <div className="grid gap-4 border-t border-rule pt-3 sm:grid-cols-2">
+            <div>
+              <h2 className="term-label mb-2">Official Links</h2>
               <div className="flex flex-wrap gap-2">
                 {websiteLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-primary-300 hover:text-primary-600"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
+                  <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     {link.label}
                   </a>
                 ))}
-                {websiteLinks.length === 0 && (
-                  <span className="text-sm text-neutral-500">N/A</span>
-                )}
+                {websiteLinks.length === 0 && <span className="text-sm text-muted">N/A</span>}
               </div>
             </div>
-
-            <div className="flex-1 min-w-[240px]">
-              <h2 className="text-lg font-semibold text-neutral-900 mb-2">
-                Communities
-              </h2>
+            <div>
+              <h2 className="term-label mb-2">Communities</h2>
               <div className="flex flex-wrap gap-2">
                 {communityLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-primary-300 hover:text-primary-600"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
+                  <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     {link.label}
                   </a>
                 ))}
-                {communityLinks.length === 0 && (
-                  <span className="text-sm text-neutral-500">N/A</span>
-                )}
+                {communityLinks.length === 0 && <span className="text-sm text-muted">N/A</span>}
               </div>
             </div>
           </div>
-        </Card>
+        </div>
+      </Card>
 
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-neutral-900">
-              About {cryptoData.name}
-            </h2>
-          </div>
-          <CoinDescription description={cryptoData.description} />
-        </Card>
+      <Card title={`${symbol} RSI Indicator`} titleRight="14-day">
+        <div className="p-3">
+          <Suspense fallback={<ChartLoading />}>
+            <RSIGraph cryptoId={cryptoData.id} />
+          </Suspense>
+        </div>
+      </Card>
 
-        <Card className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-neutral-900">
-              {cryptoData.symbol?.toUpperCase()} RSI Indicator
-            </h2>
+      <Card title="Latest News" titleRight="CryptoChat news engine">
+        {isNewsLoading ? (
+          <div className="space-y-2 p-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-16 w-full" />
+            ))}
           </div>
-          <div className="rounded-2xl border border-neutral-100 bg-white/70 p-4">
-            <Suspense fallback={<ChartLoading />}>
-              <RSIGraph cryptoId={cryptoData.id} />
-            </Suspense>
-          </div>
-        </Card>
-
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-neutral-900">
-              Latest News
-            </h2>
-            <span className="text-xs text-neutral-500">
-              Powered by CryptoChat News Engine
-            </span>
-          </div>
-
-          {isNewsLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <Skeleton key={index} className="h-24 w-full" />
-              ))}
-            </div>
-          ) : news.length > 0 ? (
-            <div className="space-y-3">
-              {news.map((article) => (
+        ) : news.length > 0 ? (
+          <ul className="divide-y divide-rule">
+            {news.map((article) => (
+              <li key={article._id || article.url}>
                 <a
-                  key={article._id || article.url}
                   href={article.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block rounded-2xl border border-transparent bg-white/60 p-4 transition hover:border-primary-200 hover:shadow-lg"
+                  className="block px-3 py-2.5 hover:bg-selected"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-semibold uppercase text-primary-600">
-                      {article.source || "Unknown Source"}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-x-3 text-xs">
+                    <span className="text-amber">{article.source || "Unknown Source"}</span>
                     {article.published_at && (
-                      <span className="text-xs text-neutral-500 flex items-center gap-1">
-                        <Clock3 className="h-3 w-3" />
-                        {new Date(article.published_at).toLocaleDateString()}
+                      <span className="flex items-center gap-1 text-muted">
+                        <Clock3 className="h-3 w-3" aria-hidden="true" />
+                        {new Date(article.published_at).toLocaleDateString("en-AU")}
                       </span>
                     )}
+                    {article.tickers?.length > 0 && (
+                      <span className="text-bit">{article.tickers.join(" ")}</span>
+                    )}
                   </div>
-                  <h3 className="text-base font-semibold text-neutral-900">
-                    {article.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-neutral-600 line-clamp-3">
-                    {article.summary}
-                  </p>
-                  {article.tickers?.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {article.tickers.map((ticker) => (
-                        <Badge key={ticker} variant="secondary">
-                          {ticker}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
+                  <h3 className="mt-1 font-bold text-cream">{article.title}</h3>
+                  <p className="mt-1 line-clamp-2 text-sm text-muted">{article.summary}</p>
                 </a>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-neutral-500">
-              No related news articles right now. Check back soon!
-            </p>
-          )}
-        </Card>
-      </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <BitMessage mood="empty" title="Quiet wire">
+            No related news articles right now. Check back soon!
+          </BitMessage>
+        )}
+      </Card>
     </div>
   );
 };

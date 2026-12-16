@@ -31,17 +31,14 @@ const SavedPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
+    <div className="min-h-screen p-4">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="p-6 bg-white/80 backdrop-blur-sm">
+        <Card className="p-5">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             {savedPromptsData ? (
               <>
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary-100 rounded-lg">
-                    <span className="text-2xl">💾</span>
-                  </div>
                   <div>
                     <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
                       Saved Prompts
@@ -113,7 +110,7 @@ const SavedPage = () => {
             </div>
           )
         ) : (
-          <Card className="p-6 bg-white/80 backdrop-blur-sm">
+          <Card className="p-5">
             <div className="space-y-4">
               {Array.from({ length: 6 }).map((_, index) => (
                 <div key={index} className="flex items-start space-x-4 p-4">

@@ -53,7 +53,7 @@ describe("ChatPage", () => {
     );
 
     expect(
-      await screen.findByText(/hello! i'm.*cryptogpt/i)
+      await screen.findByText(/hello! i'm bit/i)
     ).toBeInTheDocument();
   });
 
@@ -82,7 +82,7 @@ describe("ChatPage", () => {
       </MemoryRouter>
     );
 
-    await screen.findByText(/hello! i'm.*cryptogpt/i);
+    await screen.findByText(/hello! i'm bit/i);
 
     fireEvent.change(screen.getByPlaceholderText(/ask me anything/i), {
       target: { value: "price of ETH?" },
@@ -97,7 +97,7 @@ describe("ChatPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/hello! i'm.*cryptogpt/i)
+        screen.getByText(/hello! i'm bit/i)
       ).toBeInTheDocument();
     });
   });
@@ -115,7 +115,7 @@ describe("ChatPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/hello! i'm.*cryptogpt/i)
+        screen.getByText(/hello! i'm bit/i)
       ).toBeInTheDocument();
     });
 
@@ -137,7 +137,7 @@ describe("ChatPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/hello! i'm.*cryptogpt/i)
+        screen.getByText(/hello! i'm bit/i)
       ).toBeInTheDocument();
     });
 
@@ -175,7 +175,7 @@ describe("ChatPage", () => {
       </MemoryRouter>
     );
 
-    const welcome = await screen.findByText(/hello! i'm.*cryptogpt/i);
+    const welcome = await screen.findByText(/hello! i'm bit/i);
     expect(welcome).toBeInTheDocument();
 
     expect(screen.getByLabelText("Download bot response")).toBeInTheDocument();

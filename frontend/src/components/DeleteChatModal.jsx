@@ -24,8 +24,8 @@ const DeleteChatModal = ({ closeModal, chatId, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 bg-neutral-900/60 backdrop-blur-sm">
-      <Card className="w-full max-w-md p-6 space-y-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 bg-screen/80">
+      <Card className="w-full max-w-md space-y-6 border-down p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs uppercase text-danger-600 font-semibold">

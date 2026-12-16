@@ -64,7 +64,6 @@ describe("EditProfile", () => {
       expect(updateUserInfo).toHaveBeenCalledWith({
         firstName: "Jane",
         lastName: "Doe",
-        pfp: expect.any(String),
       });
     });
   });

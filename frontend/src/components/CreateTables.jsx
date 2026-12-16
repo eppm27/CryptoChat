@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { TableVirtuoso } from "react-virtuoso";
 import PropTypes from "prop-types";
+import { CHART } from "../utils/chartTheme";
 import { useNavigate } from "react-router-dom";
 import savedPromptColumn from "../placeholderData/savedPromptColumn.json";
 import walletColumns from "../placeholderData/walletList.json";
@@ -56,7 +57,7 @@ const TableCell = ({ align = "left", variant, style, sx, children, ...rest }) =>
     <Tag
       {...rest}
       style={{ textAlign: align, ...css, ...(bgcolor ? { backgroundColor: bgcolor } : {}), ...style }}
-      className={variant === "head" ? "border-b-2 border-blue-500/10 font-semibold" : undefined}
+      className={variant === "head" ? "border-b border-amber text-xs uppercase tracking-wider" : undefined}
     >
       {children}
     </Tag>
@@ -71,7 +72,7 @@ TableCell.propTypes = {
 };
 
 const TableRow = (props) => (
-  <tr {...props} className="transition-colors duration-200 hover:bg-blue-500/5" />
+  <tr {...props} className="hover:bg-selected" />
 );
 
 const VirtuosoTableComponents = {
@@ -79,14 +80,14 @@ const VirtuosoTableComponents = {
     <div
       {...props}
       ref={ref}
-      className="w-full overflow-x-auto rounded-xl border border-white/20 bg-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.1)] backdrop-blur-md"
+      className="w-full overflow-x-auto border border-rule bg-panel"
     />
   )),
   Table: (props) => (
     <table {...props} className="w-full table-fixed border-separate border-spacing-0" />
   ),
   TableHead: React.forwardRef((props, ref) => (
-    <thead {...props} ref={ref} className="sticky top-0 z-[2] bg-slate-50/95 backdrop-blur-md" />
+    <thead {...props} ref={ref} className="sticky top-0 z-[2] bg-panel" />
   )),
   TableRow,
   TableBody: React.forwardRef((props, ref) => <tbody {...props} ref={ref} />),
@@ -175,7 +176,7 @@ const MobileCard = ({
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg shadow-lg p-3">
+        <div className="border border-amber bg-panel p-3 text-xs">
           <p className="text-sm font-semibold text-gray-900">
             ${payload[0].value?.toFixed(4)}
           </p>
@@ -192,7 +193,7 @@ const MobileCard = ({
 
   return (
     <Card
-      className="p-4 cursor-pointer hover:shadow-lg transition-all duration-200 bg-white/90 backdrop-blur-sm border border-gray-200"
+      className="cursor-pointer border border-rule bg-panel p-4 hover:border-amber"
       onClick={handleCardClick}
     >
       {/* Header Row */}
@@ -226,7 +227,7 @@ const MobileCard = ({
 
           {/* Desktop Dropdown */}
           {showDropdown && (
-            <div className="absolute right-0 top-8 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2">
+            <div className="absolute right-0 top-8 z-50 w-48 border border-amber bg-panel py-1">
               {/* View Details */}
               <button
                 className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center"
@@ -244,7 +245,7 @@ const MobileCard = ({
               {(inputTableType === "watchlistPage" ||
                 inputTableType === "watchlist") && (
                 <button
-                  className="w-full px-4 py-2 text-left hover:bg-blue-50 text-blue-600 flex items-center"
+                  className="w-full px-4 py-2 text-left hover:bg-selected text-bit flex items-center"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowDropdown(false);
@@ -429,7 +430,7 @@ const MobileCard = ({
             inputTableType === "watchlist") && (
             <Button
               variant="outline"
-              className="w-full justify-start text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+              className="w-full justify-start text-bit"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowActions(false);
@@ -561,22 +562,21 @@ function fixedHeaderContent(inputTableType) {
                 ? 0
                 : "auto",
             borderRight:
-              index > 0 ? "1px solid rgba(59, 130, 246, 0.1)" : "none",
+              index > 0 ? `1px solid ${CHART.rule}` : "none",
             boxShadow:
               (inputTableType === "watchlistPage" ||
                 inputTableType === "watchlist") &&
               index === 0
-                ? "4px 0 12px rgba(59, 130, 246, 0.15)"
+                ? "none"
                 : "none",
             zIndex: 2,
           }}
           sx={{
             padding: "12px 18px",
-            fontWeight: 600,
-            fontSize: "0.875rem",
-            color: "rgb(55, 65, 81)",
-            backgroundColor: "rgba(248, 250, 252, 0.95)",
-            backdropFilter: "blur(10px)",
+            fontWeight: 700,
+            fontSize: "0.75rem",
+            color: CHART.amber,
+            backgroundColor: CHART.panel,
           }}
         >
           {column.label}
@@ -637,8 +637,11 @@ function rowContent(
           sx={{
             padding: "12px 18px",
             minHeight: "56px",
-            bgcolor: "transparent",
-            borderBottom: "1px solid rgba(229, 231, 235, 0.8)",
+            bgcolor:
+              (inputTableType === "watchlistPage" || inputTableType === "watchlist") && index === 0
+                ? CHART.panel
+                : "transparent",
+            borderBottom: `1px solid ${CHART.rule}`,
             position:
               (inputTableType === "watchlistPage" ||
                 inputTableType === "watchlist") &&
@@ -655,9 +658,9 @@ function rowContent(
               (inputTableType === "watchlistPage" ||
                 inputTableType === "watchlist") &&
               index === 0
-                ? "4px 0 12px rgba(59, 130, 246, 0.1)"
+                ? `1px 0 0 ${CHART.rule}`
                 : "none",
-            borderRight: index > 0 ? "1px solid rgba(0, 0, 0, 0.1)" : "none",
+            borderRight: "none",
             zIndex: 1,
           }}
           onClick={() => {
@@ -709,7 +712,7 @@ function rowContent(
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg shadow-lg p-2">
+                          <div className="border border-amber bg-panel p-2 text-xs">
                             <p className="text-xs font-semibold text-gray-900">
                               ${payload[0].value?.toFixed(4)}
                             </p>

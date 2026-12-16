@@ -1,392 +1,287 @@
-import React, { useState, useEffect } from "react";
-import { fetchUserData, logoutUser } from "../services/userAPI.jsx";
-import DefaultPfp from "../assets/default-pfp.png";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { fetchUserData } from "../services/userAPI.jsx";
+import { fetchCryptoDetailsDatabase } from "../services/cryptoAPI.jsx";
+import { isDemoMode } from "../demo/demoStore";
 import { cn } from "../utils/cn";
-import { Button } from "../components/ui/index";
 
-// Icons (you can replace these with react-icons or heroicons)
-const HomeIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-    />
-  </svg>
-);
+// Pages, each with the number key that opens it.
+const NAV_ITEMS = [
+  { key: "1", path: "/dashboard", label: "Dash" },
+  { key: "2", path: "/chat", label: "Chat" },
+  { key: "3", path: "/watchlist", label: "Watch" },
+  { key: "4", path: "/wallet", label: "Wallet" },
+  { key: "5", path: "/news", label: "News" },
+  { key: "6", path: "/cryptos", label: "Explore" },
+  { key: "7", path: "/saved", label: "Saved" },
+  { key: "9", path: "/profile", label: "Profile" },
+];
 
-const ChatIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-    />
-  </svg>
-);
+const PHONE_ITEMS = ["/dashboard", "/chat", "/watchlist", "/wallet", "/profile"];
 
-const WalletIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-    />
-  </svg>
-);
+const isActivePath = (pathname, path) =>
+  pathname === path ||
+  (path === "/chat" && pathname.startsWith("/chat")) ||
+  (path === "/cryptos" && pathname.startsWith("/cryptoDetails")) ||
+  (path === "/profile" && pathname === "/editProfile");
 
-const ExploreIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-    />
-  </svg>
-);
+const isTyping = (target) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
-const NewsIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
-    />
-  </svg>
-);
-
-const BookmarkIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-    />
-  </svg>
-);
-
-const WatchlistIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-    />
-  </svg>
-);
-
-const UserIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-    />
-  </svg>
-);
-
-const MenuIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M4 6h16M4 12h16M4 18h16"
-    />
-  </svg>
-);
-
-const CloseIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M6 18L18 6M6 6l12 12"
-    />
-  </svg>
-);
-
-const LogoutIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-    />
-  </svg>
-);
-
-const MobileNavigation = () => {
-  const location = useLocation();
-
-  const navItems = [
-    { path: "/dashboard", label: "Home", icon: HomeIcon },
-    { path: "/chat", label: "Chat", icon: ChatIcon },
-    { path: "/cryptos", label: "Explore", icon: ExploreIcon },
-    { path: "/wallet", label: "Wallet", icon: WalletIcon },
-    { path: "/profile", label: "Profile", icon: UserIcon },
-  ];
-
-  return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-neutral-200/50 z-50 md:hidden">
-      <div className="grid grid-cols-5 gap-1 p-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive =
-            location.pathname === item.path ||
-            (item.path === "/chat" && location.pathname.startsWith("/chat"));
-
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={cn(
-                "flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-200",
-                isActive
-                  ? "text-primary-600 bg-primary-50"
-                  : "text-neutral-500 hover:text-neutral-700 hover:bg-neutral-50"
-              )}
-            >
-              <Icon />
-              <span className="text-xs font-medium mt-1">{item.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
+const useClock = () => {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  return useMemo(() => {
+    const parts = new Intl.DateTimeFormat("en-AU", {
+      weekday: "short",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZoneName: "short",
+    }).formatToParts(now);
+    const get = (type) => parts.find((p) => p.type === type)?.value || "";
+    return `${get("weekday")} ${get("day")} ${get("month")} ${get("hour")}:${get("minute")} ${get("timeZoneName")}`.toUpperCase();
+  }, [now]);
 };
 
-const DesktopHeader = () => {
-  const [userData, setUserData] = useState(null);
+// Keyboard shortcuts: number keys open pages, "/" jumps to the command line, "?" shows help.
+const useShortcuts = (setHelpOpen) => {
+  const navigate = useNavigate();
   useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      try {
-        const user = await fetchUserData();
-        if (mounted) setUserData(user);
-      } catch {
-        // ignore - user may not be logged in
+    const onKey = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
+      if (event.key === "Escape") {
+        setHelpOpen(false);
+        return;
+      }
+      if (event.key === "?") {
+        event.preventDefault();
+        setHelpOpen((open) => !open);
+        return;
+      }
+      if (event.key === "/") {
+        event.preventDefault();
+        const input = document.querySelector("[data-command-input]");
+        if (input) input.focus();
+        else navigate("/chat");
+        return;
+      }
+      const item = NAV_ITEMS.find((nav) => nav.key === event.key);
+      if (item) {
+        event.preventDefault();
+        setHelpOpen(false);
+        navigate(item.path);
       }
     };
-    load();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate, setHelpOpen]);
+};
+
+const Ticker = () => {
+  const [coins, setCoins] = useState([]);
+  useEffect(() => {
+    let mounted = true;
+    fetchCryptoDetailsDatabase([], "default")
+      .then((data) => {
+        if (!mounted || !Array.isArray(data)) return;
+        const top = [...data]
+          .filter((coin) => Number.isFinite(Number(coin.current_price)))
+          .sort((a, b) => (Number(b.market_cap) || 0) - (Number(a.market_cap) || 0))
+          .slice(0, 10);
+        setCoins(top);
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
     };
   }, []);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const navItems = [
-    { path: "/dashboard", label: "Dashboard", icon: HomeIcon },
-    { path: "/chat", label: "Chats", icon: ChatIcon },
-    { path: "/watchlist", label: "Watchlist", icon: WatchlistIcon },
-    { path: "/saved", label: "Saved", icon: BookmarkIcon },
-    { path: "/wallet", label: "Wallet", icon: WalletIcon },
-    { path: "/news", label: "News", icon: NewsIcon },
-    { path: "/cryptos", label: "Explore", icon: ExploreIcon },
-  ];
+  if (coins.length === 0) return null;
 
-  const handleLogout = async () => {
-    try {
-      await logoutUser();
-      navigate("/");
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
+  const item = (coin, copy) => {
+    const change = Number(coin.price_change_percentage_24h);
+    const up = change >= 0;
+    return (
+      <Link
+        key={`${copy}-${coin.id}`}
+        to={`/cryptoDetails/${coin.id}`}
+        tabIndex={copy ? -1 : undefined}
+        aria-hidden={copy ? "true" : undefined}
+        className="shrink-0 hover:underline"
+      >
+        <span className="text-amber">{String(coin.symbol).toUpperCase()}</span>{" "}
+        <span className="tabular">
+          {Number(coin.current_price).toLocaleString("en-AU", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}
+        </span>{" "}
+        {Number.isFinite(change) && (
+          <span className={up ? "text-up" : "text-down"}>
+            {up ? "▲ +" : "▼ "}
+            {change.toFixed(2)}%
+          </span>
+        )}
+      </Link>
+    );
   };
 
   return (
-    <header className="hidden md:block fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-md border-b border-neutral-200/50 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo (use favicon image) */}
-          <Link to="/dashboard" className="flex items-center space-x-2">
-            <img
-              src="/image.png"
-              alt="CryptoChat"
-              className="w-8 h-8 rounded-xl object-contain"
-            />
-            <span className="text-xl font-bold text-neutral-900">
-              CryptoChat
-            </span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                location.pathname === item.path ||
-                (item.path === "/chat" &&
-                  location.pathname.startsWith("/chat"));
-
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={cn(
-                    "flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200",
-                    isActive
-                      ? "text-primary-600 bg-primary-50"
-                      : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50"
-                  )}
-                >
-                  <Icon />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Profile & Menu */}
-          <div className="flex items-center space-x-4">
-            <Link
-              to="/profile"
-              className="flex items-center space-x-2 p-2 rounded-xl hover:bg-neutral-50 transition-colors"
-            >
-              <img
-                src={userData?.pfp || DefaultPfp}
-                alt="Profile"
-                className="w-8 h-8 rounded-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.src = DefaultPfp;
-                }}
-              />
-            </Link>
-
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden p-2 rounded-xl hover:bg-neutral-50 transition-colors"
-            >
-              {isMenuOpen ? <CloseIcon /> : <MenuIcon />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile dropdown menu */}
-        {isMenuOpen && (
-          <div className="lg:hidden absolute top-16 left-0 right-0 bg-white/95 backdrop-blur-md border-b border-neutral-200/50 shadow-lg">
-            <div className="p-4 space-y-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  location.pathname === item.path ||
-                  (item.path === "/chat" &&
-                    location.pathname.startsWith("/chat"));
-
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={cn(
-                      "flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200",
-                      isActive
-                        ? "text-primary-600 bg-primary-50"
-                        : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50"
-                    )}
-                  >
-                    <Icon />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-              <hr className="my-2 border-neutral-200" />
-              <button
-                onClick={handleLogout}
-                className="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-danger-600 hover:bg-danger-50 transition-all duration-200 w-full"
-              >
-                <LogoutIcon />
-                <span>Logout</span>
-              </button>
-            </div>
-          </div>
-        )}
+    <div
+      className="group relative overflow-hidden border-b border-rule text-xs"
+      aria-label="Price ticker, Australian dollars"
+      role="region"
+    >
+      <div className="flex w-max gap-8 whitespace-nowrap px-4 py-1.5 motion-safe:animate-[ticker_60s_linear_infinite] group-hover:[animation-play-state:paused]">
+        {coins.map((coin) => item(coin, false))}
+        {coins.map((coin) => item(coin, true))}
       </div>
-    </header>
+      <style>{`@keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }`}</style>
+    </div>
   );
 };
 
+const HelpPanel = ({ onClose }) => (
+  <div className="fixed inset-0 z-[60] flex items-center justify-center bg-screen/80 p-4" onClick={onClose}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="keys-title"
+      className="term-panel-focus w-full max-w-md"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <h2 id="keys-title" className="term-title-focus">
+        Keys <span>[ESC] close</span>
+      </h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 p-5 text-sm">
+        {NAV_ITEMS.map((item) => (
+          <React.Fragment key={item.key}>
+            <dt className="text-amber">{item.key}</dt>
+            <dd>{item.label}</dd>
+          </React.Fragment>
+        ))}
+        <dt className="text-amber">/</dt>
+        <dd>Command line (or chat)</dd>
+        <dt className="text-amber">?</dt>
+        <dd>This help</dd>
+      </dl>
+      <p className="border-t border-rule px-5 py-3 text-xs text-muted">
+        Keys work anywhere you aren&apos;t typing. Everything can also be clicked or tapped.
+      </p>
+    </div>
+  </div>
+);
+
 const Navigation = () => {
+  const location = useLocation();
+  const clock = useClock();
+  const [user, setUser] = useState(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  useShortcuts(setHelpOpen);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchUserData()
+      .then((data) => mounted && setUser(data))
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const demo = isDemoMode();
+  const name = (user?.firstName || "you").toUpperCase();
+
   return (
     <>
-      <DesktopHeader />
-      <MobileNavigation />
+      <header className="border-b border-rule">
+        <a
+          href="#main"
+          className="absolute left-2 top-[-60px] z-[70] bg-amber px-3 py-2 font-bold text-screen focus:top-2"
+        >
+          Skip to content
+        </a>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 bg-amber px-4 py-1 text-xs font-bold text-screen">
+          <Link to="/dashboard" className="hover:underline">
+            ■ CRYPTOCHAT//TERM
+          </Link>
+          <span className="hidden sm:inline">
+            AUD · {clock} · {demo ? "DEMO DATA" : "FEED ● LIVE"} · USER {name}
+          </span>
+          <span className="sm:hidden">AUD · {demo ? "DEMO" : "● LIVE"}</span>
+        </div>
+
+        <nav aria-label="Main" className="no-scrollbar flex gap-0.5 overflow-x-auto px-3 py-2">
+          {NAV_ITEMS.map((item) => {
+            const active = isActivePath(location.pathname, item.path);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                aria-current={active ? "page" : undefined}
+                aria-keyshortcuts={item.key}
+                className={cn(
+                  "inline-flex min-h-[36px] shrink-0 items-center gap-2 px-3 text-sm uppercase",
+                  item.path === "/profile" && "ml-auto",
+                  active ? "bg-amber font-bold text-screen" : "text-cream hover:text-amber"
+                )}
+              >
+                <span
+                  className={cn(
+                    "border px-1 text-xs leading-5",
+                    active ? "border-screen" : "border-muted text-amber"
+                  )}
+                >
+                  {item.key}
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className="hidden min-h-[36px] shrink-0 items-center gap-2 px-3 text-sm uppercase text-cream hover:text-amber md:inline-flex"
+            aria-keyshortcuts="?"
+          >
+            <span className="border border-muted px-1 text-xs leading-5 text-amber">?</span>
+            Keys
+          </button>
+        </nav>
+        <Ticker />
+      </header>
+
+      <nav
+        aria-label="Main, phone"
+        className="safe-area-bottom fixed bottom-0 left-0 right-0 z-50 grid grid-cols-5 border-t border-amber bg-screen md:hidden"
+      >
+        {NAV_ITEMS.filter((item) => PHONE_ITEMS.includes(item.path)).map((item) => {
+          const active = isActivePath(location.pathname, item.path);
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-h-[56px] flex-col items-center justify-center text-xs uppercase",
+                active ? "bg-amber font-bold text-screen" : "text-cream"
+              )}
+            >
+              <span className={active ? "" : "text-amber"}>{item.key}</span>
+              {item.path === "/profile" ? "Me" : item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {helpOpen && <HelpPanel onClose={() => setHelpOpen(false)} />}
     </>
   );
 };

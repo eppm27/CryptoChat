@@ -159,8 +159,13 @@ const NewsPage = () => {
 
   const NewsCard = ({ article }) => (
     <Card
-      className="group hover:shadow-lg transition-all duration-200 cursor-pointer bg-white/80 backdrop-blur-sm"
+      className="group cursor-pointer hover:border-amber"
+      role="link"
+      tabIndex={0}
       onClick={() => window.open(article.url, "_blank", "noopener,noreferrer")}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") window.open(article.url, "_blank", "noopener,noreferrer");
+      }}
     >
       <div className="p-4">
         {/* Header */}
@@ -183,7 +188,7 @@ const NewsPage = () => {
 
         {/* Content */}
         <div className="space-y-3">
-          <h2 className="text-lg font-semibold text-neutral-900 leading-tight group-hover:text-primary-600 transition-colors">
+          <h2 className="text-lg font-semibold text-neutral-900 leading-tight group-hover:text-amber">
             {article.title}
           </h2>
 
@@ -199,13 +204,13 @@ const NewsPage = () => {
               {article.tickers.slice(0, 4).map((ticker) => (
                 <span
                   key={ticker}
-                  className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700"
+                  className="inline-flex items-center border border-rule px-1.5 text-xs text-bit"
                 >
                   {ticker}
                 </span>
               ))}
               {article.tickers.length > 4 && (
-                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600">
+                <span className="inline-flex items-center px-1.5 text-xs text-muted">
                   +{article.tickers.length - 4}
                 </span>
               )}
@@ -257,7 +262,7 @@ const NewsPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/30 p-4 pb-20 lg:pb-4">
+    <div className="min-h-screen p-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-6">
@@ -269,16 +274,17 @@ const NewsPage = () => {
           </p>
 
           {/* Category Filter */}
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+          <div className="no-scrollbar flex gap-1 overflow-x-auto pb-2" role="group" aria-label="Filter by topic">
             {categories.map((category) => (
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
+                aria-pressed={selectedCategory === category}
                 className={cn(
-                  "px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+                  "min-h-[36px] whitespace-nowrap border px-3 text-sm uppercase",
                   selectedCategory === category
-                    ? "bg-primary-500 text-white shadow-md"
-                    : "bg-white text-neutral-700 hover:bg-neutral-100 border border-neutral-200"
+                    ? "border-amber bg-amber font-bold text-screen"
+                    : "border-rule text-cream hover:border-amber hover:text-amber"
                 )}
               >
                 {category.charAt(0).toUpperCase() + category.slice(1)}
@@ -312,7 +318,7 @@ const NewsPage = () => {
             <p className="text-neutral-600 mb-4">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+              className="min-h-[40px] bg-amber px-4 font-bold uppercase text-screen hover:bg-[#FFD36B]"
             >
               Try Again
             </button>
@@ -338,7 +344,7 @@ const NewsPage = () => {
             </p>
             <button
               onClick={() => setSelectedCategory("all")}
-              className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+              className="min-h-[40px] bg-amber px-4 font-bold uppercase text-screen hover:bg-[#FFD36B]"
             >
               Show All News
             </button>
@@ -347,60 +353,31 @@ const NewsPage = () => {
           <div className="space-y-4">
             {/* Featured Article */}
             {filteredNews.length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-lg font-semibold text-neutral-900 mb-4">
+              <section className="term-panel-focus mb-4" aria-labelledby="featured-news">
+                <h2 id="featured-news" className="term-title-focus">
                   Featured
                 </h2>
-                <Card
-                  className="group hover:shadow-xl transition-all duration-300 cursor-pointer bg-gradient-to-r from-primary-500 to-primary-600 text-white overflow-hidden"
-                  onClick={() =>
-                    window.open(
-                      filteredNews[0].url,
-                      "_blank",
-                      "noopener,noreferrer"
-                    )
-                  }
+                <a
+                  href={filteredNews[0].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block p-5 hover:bg-selected"
                 >
-                  <div className="p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      {filteredNews[0].source && (
-                        <Badge
-                          variant="secondary"
-                          className="bg-white/20 text-white border-white/20"
-                        >
-                          {filteredNews[0].source}
-                        </Badge>
-                      )}
-                      <span className="text-primary-100 text-sm">
-                        Featured Article
-                      </span>
-                    </div>
-
-                    <h2 className="text-xl lg:text-2xl font-bold mb-4 leading-tight">
-                      {filteredNews[0].title}
-                    </h2>
-
-                    <p className="text-primary-100 mb-6 leading-relaxed">
-                      {filteredNews[0].summary}
-                    </p>
-
-                    <div className="flex items-center text-white font-medium">
-                      <span>Read Full Article</span>
-                      <svg
-                        className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                </Card>
-              </div>
+                  <p className="text-xs uppercase">
+                    {filteredNews[0].source && (
+                      <span className="text-amber">{filteredNews[0].source}</span>
+                    )}
+                    <span className="text-muted"> · Featured Article</span>
+                  </p>
+                  <h3 className="mt-2 font-display text-4xl leading-none text-cream group-hover:text-amber">
+                    {filteredNews[0].title}
+                  </h3>
+                  <p className="mt-3 text-muted">{filteredNews[0].summary}</p>
+                  <p className="mt-4 text-sm font-bold uppercase text-amber">
+                    [Enter] Read Full Article
+                  </p>
+                </a>
+              </section>
             )}
 
             {/* News Grid */}

@@ -17,81 +17,17 @@ import {
 import { message } from "antd";
 import ChatChart from "../components/ChatChart";
 import promptList from "../components/PromptList";
-import { Button, Card, Skeleton, BottomSheet } from "../components/ui/index";
+import { Button, Skeleton, BottomSheet, BitFace } from "../components/ui/index";
 import { cn } from "../utils/cn";
 import { isDemoMode, recordDemoMessages } from "../demo/demoStore";
 import { demoReply } from "../demo/demoChat";
 
-// Icons - moved outside component to prevent recreation
-const SendIcon = () => (
-  <svg
-    className="w-5 h-5"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-    />
-  </svg>
-);
-
-const BookmarkIcon = () => (
-  <svg
-    className="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-    />
-  </svg>
-);
-
-const SparklesIcon = () => (
-  <svg
-    className="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM13 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2h-2zM5 13a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM13 13a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2z"
-    />
-  </svg>
-);
-
-const MicIcon = () => (
-  <svg
-    className="w-5 h-5"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
-    />
-  </svg>
-);
-
-// MessageBubble component - moved outside to prevent recreation
+// One line of the session log: YOU> or BIT>, then the text and its actions.
 const MessageBubble = React.memo(
   ({ message, onSavePrompt, onReport, isStreaming, isThinking }) => {
     const isUser = message.role === "user";
     const isBot = message.role === "chatBot";
+    const [copied, setCopied] = useState(false);
 
     const downloadResponse = () => {
       const url = URL.createObjectURL(new Blob([message.content], { type: "text/plain" }));
@@ -104,7 +40,16 @@ const MessageBubble = React.memo(
       URL.revokeObjectURL(url);
     };
 
-    // Memoize the visualization prop to prevent unnecessary re-renders
+    const copyResponse = async () => {
+      try {
+        await navigator.clipboard.writeText(message.content);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      } catch {
+        setCopied(false);
+      }
+    };
+
     const visualizationData = useMemo(() => {
       if (!message.visualization) return null;
       return Array.isArray(message.visualization)
@@ -112,106 +57,90 @@ const MessageBubble = React.memo(
         : message.visualization;
     }, [message.visualization]);
 
-    return (
-      <div
-        className={cn("flex w-full", isUser ? "justify-end" : "justify-start")}
-      >
-        <div
-          className={cn(
-            "max-w-[85%] md:max-w-[70%] rounded-2xl px-4 py-3 md:px-5 md:py-4 break-words transition-all duration-200",
-            isUser
-              ? "bg-primary-600 hover:bg-primary-700 text-white ml-2 md:ml-4 shadow-lg"
-              : "bg-white border border-neutral-200 mr-2 md:mr-4 shadow-md hover:shadow-lg"
-          )}
-        >
-          {isBot && !message.isError && (
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center space-x-2">
-                <div className="w-6 h-6 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-full flex items-center justify-center">
-                  <SparklesIcon />
-                </div>
-                <span className="text-sm font-medium text-neutral-600">
-                  CryptoGPT
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onSavePrompt(message.content)}
-                aria-label="Save prompt"
-                className="h-6 w-6 p-0"
-              >
-                <BookmarkIcon />
-              </Button>
-              <Button variant="ghost" size="sm" onClick={downloadResponse} aria-label="Download bot response" className="h-6 w-6 p-0">
-                ↓
-              </Button>
-              {onReport && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onReport(message.content)}
-                aria-label="Report this answer"
-                title="Report this answer as wrong or unhelpful"
-                className="h-6 w-6 p-0 text-neutral-400 hover:text-danger-600"
-              >
-                !
-              </Button>
-              )}
-            </div>
-          )}
+    const time = new Date(
+      message.timestamp || message.createdAt || new Date()
+    ).toLocaleTimeString("en-AU", { hour: "2-digit", minute: "2-digit", hour12: false });
 
+    const action = "px-1 uppercase text-muted hover:text-amber focus-visible:text-amber";
+
+    return (
+      <div className={cn("grid grid-cols-[3.5rem,1fr] gap-x-2 py-3 md:grid-cols-[4rem,1fr]", isUser && "bg-panel")}>
+        <span
+          className={cn(
+            "pl-2 font-bold",
+            isUser ? "text-amber" : message.isError ? "text-down" : "text-bit"
+          )}
+          aria-hidden="true"
+        >
+          {isUser ? "YOU>" : "BIT>"}
+        </span>
+        <div className="min-w-0 pr-2">
+          <span className="sr-only">{isUser ? "You said:" : "Bit said:"}</span>
+          {message.isError && <BitFace mood="error" className="mr-2 text-down" />}
           <div
             className={cn(
-              "chat-markdown max-w-none",
-              isUser ? "prose-invert" : "",
-              message.isError ? "text-danger-600" : ""
+              "chat-markdown max-w-none break-words",
+              isUser && "text-cream",
+              message.isError && "inline text-down"
             )}
           >
             {message.content ? (
               <ReactMarkdown>{message.content}</ReactMarkdown>
             ) : isBot && isThinking ? (
-              <div className="flex items-center space-x-2 text-sm text-neutral-500">
-                <div className="flex space-x-1">
-                  {[1, 2, 3].map((i) => (
-                    <div
-                      key={i}
-                      className="w-2.5 h-2.5 bg-primary-500 rounded-full animate-bounce"
-                      style={{
-                        animationDelay: `${i * 0.15}s`,
-                        animationDuration: "1s",
-                      }}
-                    />
-                  ))}
-                </div>
-                <span>Thinking...</span>
-              </div>
+              <p className="text-muted">
+                <BitFace mood="thinking" className="mr-2 text-bit" />
+                thinking
+                <span className="term-cursor" aria-hidden="true" />
+              </p>
             ) : null}
-            {isStreaming && isBot && (
-              <span className="inline-flex items-center ml-1">
-                <div className="w-1 h-4 bg-primary-500 animate-pulse" />
-              </span>
+            {isStreaming && isBot && message.content && (
+              <span className="term-cursor" aria-hidden="true" />
             )}
           </div>
 
           {message.visualization && (
-            <div className="mt-4 rounded-xl overflow-hidden">
+            <div className="mt-3 border border-rule">
               <ChatChart visualization={visualizationData} />
             </div>
           )}
 
-          <div
-            className={cn(
-              "text-xs mt-2 opacity-70",
-              isUser ? "text-right text-primary-100" : "text-neutral-500"
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+            <time>{time}</time>
+            {isBot && !message.isError && message.content && (
+              <>
+                <span aria-hidden="true">·</span>
+                <button type="button" onClick={copyResponse} className={action}>
+                  {copied ? "[Copied]" : "[Copy]"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSavePrompt(message.content)}
+                  aria-label="Save prompt"
+                  className={action}
+                >
+                  [Save]
+                </button>
+                <button
+                  type="button"
+                  onClick={downloadResponse}
+                  aria-label="Download bot response"
+                  className={action}
+                >
+                  [.txt]
+                </button>
+                {onReport && (
+                  <button
+                    type="button"
+                    onClick={() => onReport(message.content)}
+                    aria-label="Report this answer"
+                    title="Report this answer as wrong or unhelpful"
+                    className="px-1 uppercase text-muted hover:text-down"
+                  >
+                    [Report]
+                  </button>
+                )}
+              </>
             )}
-          >
-            {new Date(
-              message.timestamp || message.createdAt || new Date()
-            ).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
           </div>
         </div>
       </div>
@@ -249,7 +178,7 @@ const ChatPage = () => {
     {
       id: "welcome-msg",
       content:
-        "👋 Hello! I'm **CryptoGPT**, your AI crypto assistant.\n\nI can help you with:\n• Real-time crypto prices and market data\n• Technical analysis and trends\n• Investment strategies and insights\n• News and market updates\n\nTry asking me: *'What's the current price of Bitcoin?'* or *'Show me the top trending cryptocurrencies'* 📈",
+        "Hello! I'm **Bit**, CryptoChat's crypto assistant.\n\nAsk me about:\n- live prices and market data\n- technical analysis and trends\n- strategies and risk\n- the news and what it means\n\nTry *What's the current price of Bitcoin?* or *Show me the top trending coins.*",
       role: "chatBot",
       isError: false,
       visualization: null,
@@ -597,171 +526,147 @@ const ChatPage = () => {
     previousMessageCount.current = messages.length;
   }, [messages]);
 
-  return (
-    <div className="fixed inset-0 flex flex-col bg-gradient-to-b from-neutral-50 to-primary-50/20 z-10 pt-0 md:pt-16">
-      {/* Chat Header */}
-      <div className="flex-shrink-0 bg-white/95 backdrop-blur-md border-b border-neutral-200/50 px-4 py-3 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-100 transition-colors md:hidden"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-            <div>
-              <h1 className="font-semibold text-neutral-900">CryptoGPT</h1>
-              <p className="text-sm text-neutral-500">
-                Your AI crypto assistant
-              </p>
-            </div>
-          </div>
+  // The chat log fills the space under the header, so measure where it starts.
+  const shellRef = useRef(null);
+  const [shellTop, setShellTop] = useState(0);
+  useEffect(() => {
+    const measure = () => {
+      if (shellRef.current) {
+        setShellTop(shellRef.current.getBoundingClientRect().top + window.scrollY);
+      }
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
 
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="ghost"
-              size="sm"
+  const userTurns = messages.filter((m) => m.role === "user").length;
+
+  return (
+    <div
+      ref={shellRef}
+      className="mx-auto flex max-w-5xl flex-col px-2 pt-3 [--chat-gap:5rem] md:px-4 md:[--chat-gap:2rem]"
+      style={{ height: `calc(100dvh - ${shellTop}px - var(--chat-gap))`, minHeight: "22rem" }}
+    >
+      <div className="term-panel-focus flex min-h-0 flex-1 flex-col">
+        <div className="term-title-focus flex items-center justify-between gap-3">
+          <h1 className="truncate">
+            Bit · Session {currentChatId ? currentChatId.slice(-6) : "new"}
+          </h1>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden sm:inline">{userTurns} asked</span>
+            <button
+              type="button"
+              onClick={() => setShowPrompts(true)}
+              className="hover:underline"
+            >
+              [P] Prompts
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setMessages(getWelcomeMsg());
                 setCurrentChatId(null);
                 hasUserSentMessage.current = false;
               }}
+              className="hover:underline"
             >
               Clear Chat
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowPrompts(true)}
-              icon={<SparklesIcon />}
-              className="hidden md:flex"
-            >
-              Prompts
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowPrompts(true)}
-              className="md:hidden w-9 h-9 p-0"
-            >
-              <SparklesIcon />
-            </Button>
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* Messages Container */}
-      <div
-        ref={chatContainerRef}
-        className="flex-1 overflow-y-auto px-3 md:px-4 py-4 md:py-6 space-y-4 md:space-y-6 min-h-0"
-        style={{ scrollBehavior: "smooth" }}
-      >
-        <span className="sr-only">Hello! I'm CryptoGPT, your crypto assistant.</span>
-        {isLoading && messages.length === 0 ? (
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="flex justify-start">
-                <div className="max-w-[70%] space-y-2">
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-16 w-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          messages.map((message) => {
-            const isActiveBotMessage =
-              activeBotMessageId && message.id === activeBotMessageId;
-            return (
-              <MessageBubble
-                key={message.id || message.timestamp}
-                message={message}
-                onSavePrompt={handleSavePrompt}
-                onReport={currentChatId ? handleReport : undefined}
-                isStreaming={Boolean(isActiveBotMessage && isStreaming)}
-                isThinking={Boolean(isActiveBotMessage && isLoading)}
-              />
-            );
-          })
-        )}
-      </div>
-
-      {/* Input Section */}
-      <div className="flex-shrink-0 bg-white/95 backdrop-blur-md border-t border-neutral-200/50 p-3 md:p-4 pb-20 md:pb-4 safe-area-bottom">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-end space-x-2 md:space-x-3">
-            <div className="flex-1 relative">
-              <textarea
-                ref={inputRef}
-                value={input}
-                onChange={handleInputChange}
-                onKeyDown={handleKeyDown}
-                placeholder="Ask me anything about Crypto..."
-                className="w-full min-h-[52px] max-h-32 px-5 py-4 pr-14 text-base border-2 border-neutral-200 rounded-2xl bg-white/90 backdrop-blur-sm placeholder-neutral-400 resize-none transition-all duration-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 focus:outline-none hover:border-neutral-300"
-                rows={1}
-                style={{
-                  height: "auto",
-                  minHeight: "52px",
-                }}
-              />
-              <button
-                onClick={() => handleSendMessage()}
-                disabled={!input.trim() || isLoading}
-                aria-label="Send message"
-                className={cn(
-                  "absolute bottom-2 right-2 w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200",
-                  input.trim() && !isLoading
-                    ? "bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg active:scale-95"
-                    : "bg-neutral-200 text-neutral-400 cursor-not-allowed"
-                )}
-              >
-                <SendIcon />
-              </button>
+        <div
+          ref={chatContainerRef}
+          className="min-h-0 flex-1 divide-y divide-rule/60 overflow-y-auto"
+          style={{ scrollBehavior: "smooth" }}
+          aria-live="polite"
+        >
+          <span className="sr-only">Hello! I&apos;m Bit, your crypto assistant.</span>
+          {isLoading && messages.length === 0 ? (
+            <div className="space-y-3 p-3">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-12 w-full" />
+              ))}
             </div>
-          </div>
-
-          <div className="flex items-center justify-between mt-2 md:mt-3 text-xs text-neutral-500">
-            <span className="hidden md:inline">
-              Press Enter to send, Shift + Enter for new line
-            </span>
-            <span className="md:hidden">Tap send or press Enter</span>
-            <span>{input.length}/2000</span>
-          </div>
+          ) : (
+            messages.map((message) => {
+              const isActiveBotMessage =
+                activeBotMessageId && message.id === activeBotMessageId;
+              return (
+                <MessageBubble
+                  key={message.id || message.timestamp}
+                  message={message}
+                  onSavePrompt={handleSavePrompt}
+                  onReport={currentChatId ? handleReport : undefined}
+                  isStreaming={Boolean(isActiveBotMessage && isStreaming)}
+                  isThinking={Boolean(isActiveBotMessage && isLoading)}
+                />
+              );
+            })
+          )}
         </div>
-      </div>
 
-      {/* Quick Prompts Bottom Sheet */}
+        <form
+          className="flex items-end gap-2 border-t border-amber p-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSendMessage();
+          }}
+        >
+          <label htmlFor="chat-input" className="py-2 pl-1 font-bold text-amber">
+            YOU&gt;
+          </label>
+          <textarea
+            id="chat-input"
+            ref={inputRef}
+            data-command-input
+            value={input}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
+            placeholder="Ask me anything about crypto…"
+            maxLength={2000}
+            rows={1}
+            className="max-h-32 min-h-[40px] min-w-0 flex-1 resize-none bg-transparent py-2 text-cream focus:outline-none"
+          />
+          <Button
+            type="submit"
+            size="sm"
+            disabled={!input.trim() || isLoading}
+            aria-label="Send message"
+            className="shrink-0"
+          >
+            Send
+          </Button>
+        </form>
+      </div>
+      <p className="flex justify-between px-1 pt-1 text-xs text-muted">
+        <span className="hidden md:inline">[Enter] send · [Shift+Enter] new line · [/] jump here</span>
+        <span className="md:hidden">Enter to send</span>
+        <span className="tabular">{input.length}/2000</span>
+      </p>
+
       <BottomSheet
         isOpen={showPrompts}
         onClose={() => setShowPrompts(false)}
         title="Quick Start Prompts"
       >
-        <div className="space-y-3 max-h-80 overflow-y-auto">
+        <ul className="max-h-80 overflow-y-auto">
           {promptList.map((prompt, index) => (
-            <button
-              key={index}
-              onClick={() => {
-                handleSendMessage(prompt);
-                setShowPrompts(false);
-              }}
-              className="w-full cursor-pointer p-3 text-left bg-neutral-50 hover:bg-neutral-100 rounded-xl border border-neutral-200 transition-colors"
-            >
-              <p className="text-sm font-medium text-neutral-900">{prompt}</p>
-            </button>
+            <li key={index}>
+              <button
+                type="button"
+                onClick={() => {
+                  handleSendMessage(prompt);
+                  setShowPrompts(false);
+                }}
+                className="w-full px-2 py-2 text-left text-bit hover:bg-selected"
+              >
+                &gt; {prompt}
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       </BottomSheet>
     </div>
   );

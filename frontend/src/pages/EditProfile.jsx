@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import DefaultImage from "../assets/default-pfp.png";
 import { fetchUserData, updateUserInfo } from "../services/userAPI";
 import { message } from "antd";
-import { Skeleton } from "../components/ui";
+import { Button, Card, Input, Skeleton } from "../components/ui";
 
 const EditProfile = () => {
   const navigate = useNavigate();
-  const [pfp, setPfp] = useState();
   const [userData, setUserData] = useState();
   const [isLoading, setIsLoading] = useState(true);
 
@@ -17,7 +15,6 @@ const EditProfile = () => {
         const successMessage = await updateUserInfo({
           firstName: userData.firstName,
           lastName: userData.lastName,
-          pfp: pfp,
         });
         message.success(successMessage);
       } catch (err) {
@@ -30,6 +27,7 @@ const EditProfile = () => {
   };
 
   useEffect(() => {
+    document.title = "Edit Profile - CryptoChat";
     const loadUserData = async () => {
       try {
         const user = await fetchUserData();
@@ -42,51 +40,16 @@ const EditProfile = () => {
     };
 
     loadUserData();
-    setPfp(DefaultImage);
   }, []);
 
-  return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-50 px-4">
-      <div className="bg-white shadow-xl rounded-2xl px-8 py-10 w-full max-w-md flex flex-col items-center gap-6 border border-gray-200">
-        {/* Info Section */}
-        <div className="w-full flex flex-col gap-4">
-          <div>
-            <label className="block text-gray-600 text-sm font-medium mb-1">
-              Name
-            </label>
-            {isLoading ? (
-              <Skeleton className="h-[45px] w-full" />
-            ) : (
-              <div className="flex flex-col gap-2">
-                <input
-                  type="text"
-                  value={userData?.firstName || ""}
-                  onChange={(e) =>
-                    setUserData((prev) => ({
-                      ...prev,
-                      firstName: e.target.value,
-                    }))
-                  }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
-                />
-                <input
-                  type="text"
-                  value={userData?.lastName || ""}
-                  onChange={(e) =>
-                    setUserData((prev) => ({
-                      ...prev,
-                      lastName: e.target.value,
-                    }))
-                  }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
-                />
-              </div>
-            )}
-          </div>
-        </div>
+  const setField = (field) => (event) =>
+    setUserData((prev) => ({ ...prev, [field]: event.target.value }));
 
-        {/* Buttons */}
-        <div className="flex flex-col gap-3 w-full mt-4">
+  return (
+    <div className="mx-auto max-w-md px-4 py-8">
+      <h1 className="mb-4">Edit Profile</h1>
+      <Card focus title="Name">
+        <div className="space-y-4 p-5">
           {isLoading ? (
             <>
               <Skeleton className="h-[45px] w-full" />
@@ -94,22 +57,32 @@ const EditProfile = () => {
             </>
           ) : (
             <>
-              <button
-                className="w-full py-2 px-4 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
-                onClick={saveUpdate}
-              >
-                Save Changes
-              </button>
-              <button
-                className="w-full py-2 px-4 rounded-lg bg-gray-300 text-gray-800 hover:bg-gray-400 transition"
-                onClick={() => navigate("/profile")}
-              >
-                Cancel
-              </button>
+              <Input
+                name="firstName"
+                label="First name"
+                autoComplete="given-name"
+                value={userData?.firstName || ""}
+                onChange={setField("firstName")}
+              />
+              <Input
+                name="lastName"
+                label="Last name"
+                autoComplete="family-name"
+                value={userData?.lastName || ""}
+                onChange={setField("lastName")}
+              />
+              <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+                <Button className="flex-1" onClick={saveUpdate}>
+                  Save Changes
+                </Button>
+                <Button variant="ghost" className="flex-1 border border-rule" onClick={() => navigate("/profile")}>
+                  Cancel
+                </Button>
+              </div>
             </>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

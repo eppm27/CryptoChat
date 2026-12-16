@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import AuthShell from "../components/AuthShell";
+import { Button, Input } from "../components/ui";
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState("");
@@ -30,57 +32,51 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen">
-      <div className="text-center mb-12">
-        <h2 className="text-2xl font-medium mt-32">Forgot Your Password?</h2>
-        <h1 className="text-4xl font-bold mt-2">Reset It Here</h1>
-      </div>
-
-      <div className="w-full max-w-md flex flex-col items-center">
-        <input
+    <AuthShell
+      title="Password reset"
+      heading="Reset It Here"
+      subheading="Forgot Your Password?"
+      footer={
+        <>
+          Remembered your password?{" "}
+          <button type="button" className="font-bold text-amber hover:underline" onClick={() => navigate("/")}>
+            Log in
+          </button>
+        </>
+      }
+    >
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleResetPassword();
+        }}
+        noValidate
+      >
+        <Input
           type="email"
+          name="email"
+          label="Email Address"
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
-            setMessage(""); // clear message on change
-            setErrorExist(false); // clear error on change
+            setMessage("");
+            setErrorExist(false);
           }}
           placeholder="Enter your email"
+          autoComplete="email"
           required
-          className="w-[80%] h-12 mt-40 px-4 py-2 text-lg rounded-md border border-customNavyBlue placeholder-gray-500 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-customNavyBlue transition"
-          style={{ backgroundColor: "rgba(248, 250, 252, 0.8)" }}
         />
-      </div>
-
-      {message && (
-        <p
-          className={`mt-4 text-center absolute ${
-            errorExist ? "text-red-500" : "text-green-500"
-          }`}
-        >
-          {message}
-        </p>
-      )}
-
-      <button
-        onClick={handleResetPassword}
-        disabled={isLoading}
-        className="bg-customNavyBlue mt-48 text-white font-bold text-2xl w-[80%] h-16 rounded-lg shadow-md hover:bg-[#1e3a8a] active:bg-[#162d6a] transition"
-      >
-        Reset Password
-      </button>
-
-      <hr className="my-4 border-t-2 border-customNavyBlue w-full mt-4" />
-      <p className="text-lg font-md text-center">
-        Remembered your password?{" "}
-        <span
-          className="text-[#D97706] font-bold hover:underline cursor-pointer"
-          onClick={() => navigate("/")}
-        >
-          Log in
-        </span>
-      </p>
-    </div>
+        {message && (
+          <p role="status" className={`text-sm ${errorExist ? "text-red-500" : "text-green-500"}`}>
+            {message}
+          </p>
+        )}
+        <Button type="submit" size="lg" className="w-full" loading={isLoading}>
+          Reset Password
+        </Button>
+      </form>
+    </AuthShell>
   );
 };
 
