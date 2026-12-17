@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { changeToday } from "../utils/portfolio";
 import { message } from "antd";
 import { useNavigate } from "react-router-dom";
 import { fetchUserData, updateCryptoAmount } from "../services/userAPI.jsx";
@@ -89,8 +90,7 @@ const WalletPage = () => {
             const itemValue =
               parseFloat(item.currentPrice || 0) *
               parseFloat(item.quantity || 0);
-            const change = parseFloat(item.change24h || 0);
-            return sum + (itemValue * change) / 100;
+            return sum + changeToday(itemValue, item.change24h);
           }, 0);
 
           setTotalValue(total);
@@ -161,8 +161,7 @@ const WalletPage = () => {
           const itemValue =
             parseFloat(item.currentPrice || 0) *
             parseFloat(item.quantity || 0);
-          const change = parseFloat(item.change24h || 0);
-          return sum + (itemValue * change) / 100;
+          return sum + changeToday(itemValue, item.change24h);
         }, 0);
 
         setTotalValue(total);
@@ -206,7 +205,7 @@ const WalletPage = () => {
       purchaseValue > 0 ? (totalProfitLoss / purchaseValue) * 100 : 0;
 
     const signed = (value) =>
-      `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatAUD(Math.abs(value), { cents: true })}`;
+      `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatAUD(Math.abs(value))}`;
     const tone = (value) => (value > 0 ? "text-up" : value < 0 ? "text-down" : "text-muted");
     const symbol = (item.symbol || item.cryptoSymbol || "N/A").toUpperCase();
 
@@ -229,21 +228,23 @@ const WalletPage = () => {
           </div>
         </td>
         <td className="hidden px-2 sm:px-3 py-2.5 text-right md:table-cell">{quantity.toLocaleString("en-AU")}</td>
-        <td className="hidden px-2 sm:px-3 py-2.5 text-right text-muted md:table-cell">{formatAUD(purchasePrice, { cents: true })}</td>
-        <td className="hidden px-2 sm:px-3 py-2.5 text-right md:table-cell">{formatAUD(currentPrice, { cents: true })}</td>
+        <td className="hidden px-2 sm:px-3 py-2.5 text-right text-muted md:table-cell">{formatAUD(purchasePrice)}</td>
+        <td className="hidden px-2 sm:px-3 py-2.5 text-right md:table-cell">{formatAUD(currentPrice)}</td>
         <td className="px-2 sm:px-3 py-2.5 text-right">
-          {formatAUD(currentValue, { cents: true })}
+          {formatAUD(currentValue)}
           <div className={cn("text-sm sm:hidden", tone(totalProfitLoss))}>{signed(totalProfitLoss)}</div>
         </td>
         <td className="hidden px-2 sm:px-3 py-2.5 text-right sm:table-cell">
           <PriceChange value={item.change24h || 0} className="font-normal" />
         </td>
         <td className={cn("hidden px-2 sm:table-cell sm:px-3 py-2.5 text-right", tone(totalProfitLoss))}>
-          <div>{signed(totalProfitLoss)}</div>
-          <div className="text-sm">
-            ({profitLossPercent > 0 ? "+" : ""}
-            {profitLossPercent.toFixed(2)}%)
-          </div>
+          <span className="whitespace-nowrap">
+            {signed(totalProfitLoss)}{" "}
+            <span className="text-sm">
+              ({profitLossPercent > 0 ? "+" : ""}
+              {profitLossPercent.toFixed(1)}%)
+            </span>
+          </span>
         </td>
         <td className="px-2 sm:px-3 py-2.5 text-right">
           <Button
@@ -350,27 +351,12 @@ const WalletPage = () => {
             </svg>
           </button>
 
-          <div className="text-center mb-6">
-            <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg
-                className="w-6 h-6 text-primary-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h2 className="text-2xl font-bold text-neutral-900">
+          <div className="mb-6 pr-10">
+            <h2 className="text-xl font-medium text-cream">
               Trade {item?.coin || item?.cryptoName}
             </h2>
-            <p className="text-neutral-600 mt-1">
-              Adjust your holdings for {item?.symbol?.toUpperCase()}
+            <p className="mt-1 text-muted">
+              Record a buy or sell of {item?.symbol?.toUpperCase()}. No real money moves.
             </p>
           </div>
 
@@ -410,70 +396,35 @@ const WalletPage = () => {
               </p>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-neutral-50 rounded-2xl p-4">
+            <dl className="grid grid-cols-2 gap-4 border-y border-rule py-4">
               <div>
-                <p className="text-xs text-neutral-500 mb-1">Current Holdings</p>
-                <p className="text-base font-semibold text-neutral-900">
-                  {currentQuantity.toLocaleString()} {item?.symbol?.toUpperCase()}
-                </p>
-                <p className="text-xs text-neutral-500">
-                  ${
-                    (currentQuantity * currentPrice).toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })
-                  }
-                </p>
+                <dt className="text-sm text-muted">You own now</dt>
+                <dd className="mt-1 text-cream">
+                  {currentQuantity.toLocaleString("en-AU")} {item?.symbol?.toUpperCase()}
+                </dd>
+                <dd className="text-sm text-muted">{formatAUD(currentQuantity * currentPrice)}</dd>
               </div>
               <div>
-                <p className="text-xs text-neutral-500 mb-1">After Trade</p>
-                <p className="text-base font-semibold text-neutral-900">
-                  {nextQuantity.toLocaleString(undefined, {
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 8,
-                  })}{" "}
+                <dt className="text-sm text-muted">After this trade</dt>
+                <dd className="mt-1 text-cream">
+                  {nextQuantity.toLocaleString("en-AU", { maximumFractionDigits: 8 })}{" "}
                   {item?.symbol?.toUpperCase()}
-                </p>
-                <p
-                  className={cn(
-                    "text-xs",
-                    valueDelta > 0
-                      ? "text-success-600"
-                      : valueDelta < 0
-                      ? "text-danger-600"
-                      : "text-neutral-500"
+                </dd>
+                <dd className="text-sm text-muted">
+                  {formatAUD(nextValue)}
+                  {valueDelta !== 0 && (
+                    <span className={valueDelta > 0 ? "text-up" : "text-down"}>
+                      {" "}({valueDelta > 0 ? "+" : "−"}
+                      {formatAUD(Math.abs(valueDelta))})
+                    </span>
                   )}
-                >
-                  {valueDelta > 0 ? "+" : ""}$
-                  {Math.abs(valueDelta).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                  {" "}(Value)
-                </p>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-neutral-500">Price (est.)</p>
-                <p className="text-sm font-semibold text-neutral-900">
-                  ${currentPrice.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: currentPrice < 1 ? 6 : 2,
-                  })}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-neutral-500">Post-Trade Value</p>
-                <p className="text-sm font-semibold text-neutral-900">
-                  ${nextValue.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </p>
-              </div>
-            </div>
+            <p className="text-sm text-muted">
+              Price per coin now: <span className="text-cream">{formatAUD(currentPrice)}</span>
+            </p>
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row sm:justify-end gap-3">
@@ -495,7 +446,7 @@ const WalletPage = () => {
               }
               className="sm:w-auto w-full"
             >
-              Confirm Trade
+              Confirm trade
             </Button>
           </div>
         </div>
@@ -521,18 +472,18 @@ const WalletPage = () => {
 
   const gain = totalValue - totalCost;
   const signedAUD = (value) =>
-    `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatAUD(Math.abs(value), { cents: true })}`;
+    `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatAUD(Math.abs(value))}`;
   const toneOf = (value) => (value > 0 ? "text-up" : value < 0 ? "text-down" : "text-cream");
 
   return (
     <div className="px-4 pb-16 pt-10 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          title="My Crypto Wallet"
+          title="Wallet"
           purpose="The coins you own: what you paid, what they're worth now, and your gain or loss."
           actions={
             walletData.length > 0 ? (
-              <Button onClick={() => setShowAddModal(true)}>Add Crypto</Button>
+              <Button onClick={() => setShowAddModal(true)}>Add a coin</Button>
             ) : null
           }
         />
@@ -542,22 +493,22 @@ const WalletPage = () => {
             <h2 id="wallet-overview" className="sr-only">
               Overview
             </h2>
-            <dl className="flex flex-wrap gap-x-14 gap-y-6">
-              <div>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-14 sm:gap-y-6">
+              <div className="col-span-2">
                 <dt className="text-sm text-muted">Worth now</dt>
                 <dd className="mt-1 font-display text-[2.75rem] leading-none sm:text-[3.5rem] tabular">
-                  {formatAUD(totalValue, { cents: true })}
+                  {formatAUD(totalValue)}
                 </dd>
               </div>
               <div>
                 <dt className="text-sm text-muted">Change today</dt>
-                <dd className={cn("mt-1 font-display text-[2.75rem] leading-none sm:text-[3.5rem] tabular", toneOf(totalChange24h))}>
+                <dd className={cn("mt-1 font-display text-[2rem] leading-none sm:text-[3.5rem] tabular", toneOf(totalChange24h))}>
                   {signedAUD(totalChange24h)}
                 </dd>
               </div>
               <div>
                 <dt className="text-sm text-muted">Gain or loss since you bought</dt>
-                <dd className={cn("mt-1 font-display text-[2.75rem] leading-none sm:text-[3.5rem] tabular", toneOf(gain))}>
+                <dd className={cn("mt-1 font-display text-[2rem] leading-none sm:text-[3.5rem] tabular", toneOf(gain))}>
                   {signedAUD(gain)}
                 </dd>
               </div>
@@ -568,7 +519,7 @@ const WalletPage = () => {
         {error && (
           <BitMessage
             mood="error"
-            title="Error Loading Wallet"
+            title="Couldn't load your wallet"
             className="mb-6 border-y border-rule"
             action={
               <Button
@@ -593,7 +544,7 @@ const WalletPage = () => {
             className="border-y border-rule"
             action={
               <Button onClick={() => setShowAddModal(true)} size="lg">
-                Add Your First Crypto
+                Add your first coin
               </Button>
             }
           >
@@ -602,7 +553,7 @@ const WalletPage = () => {
         ) : (
           <section aria-labelledby="wallet-holdings">
             <h2 id="wallet-holdings" className="mb-3 text-sm font-medium text-muted">
-              Your Holdings
+              Your coins
             </h2>
             <div className="overflow-x-auto border-b border-rule">
               <table className="w-full tabular">

@@ -24,4 +24,19 @@ export const formatAUD = (value, { compact = false, cents } = {}) => {
   }).format(n);
 };
 
+// Short labels for chart axes: "$105K", "$231", "$23.5". No trailing zeros.
+export const formatAxisAUD = (value) => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "";
+  const big = Math.abs(n) >= 1000;
+  return new Intl.NumberFormat(LOCALE, {
+    style: "currency",
+    currency: "AUD",
+    currencyDisplay: "narrowSymbol",
+    notation: big ? "compact" : "standard",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: big ? 1 : Math.abs(n) < 1 ? 4 : Math.abs(n) < 100 ? 2 : 0,
+  }).format(n);
+};
+
 export const CURRENCY_LABEL = "AUD";

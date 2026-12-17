@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { formatAUD } from "../utils/currency";
 import { message } from "antd";
 import PropTypes from "prop-types";
 import "@ant-design/v5-patch-for-react-19";
@@ -45,18 +46,6 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
       .slice(0, 10);
   }, [cryptos, searchQuery]);
 
-  const popularCryptos = useMemo(() => {
-    const popularIds = [
-      "bitcoin",
-      "ethereum",
-      "binancecoin",
-      "cardano",
-      "solana",
-      "polkadot",
-    ];
-
-    return cryptos.filter((crypto) => popularIds.includes(crypto.id));
-  }, [cryptos]);
 
   const portfolioImpact = useMemo(() => {
     if (!selectedCrypto || !cryptoAmount || !purchasePrice) {
@@ -264,18 +253,18 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
             </svg>
           </div>
           <h3 className="text-2xl font-bold text-neutral-900 mb-2">
-            Successfully Added!
+            Added to your wallet
           </h3>
           <p className="text-neutral-600 mb-4">
             {cryptoAmount} {selectedCrypto?.symbol?.toUpperCase()} has been
             added to your wallet
           </p>
           {portfolioImpact && (
-            <div className="bg-primary-50 rounded-xl p-4">
+            <div className="bg-primary-50  p-4">
               <p className="text-sm text-primary-700">
-                Investment Value:{" "}
+                You paid:{" "}
                 <span className="font-semibold">
-                  ${portfolioImpact.investmentAmount.toFixed(2)}
+                  {formatAUD(portfolioImpact.investmentAmount)}
                 </span>
               </p>
             </div>
@@ -313,35 +302,20 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
             </svg>
           </button>
 
-          <div className="text-center">
-            <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg
-                className="w-6 h-6 text-primary-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h2 className="text-2xl font-bold text-neutral-900">
+          <div className="pr-10">
+            <h2 className="text-xl font-medium text-cream">
               {modalType === "wallet"
-                ? "Add Crypto to Wallet"
+                ? "Add a coin to your wallet"
                 : modalType === "watchlist"
-                ? "Add to Watchlist"
-                : "Save Prompt"}
+                ? "Add to your watchlist"
+                : "Save question"}
             </h2>
-            <p className="text-neutral-600 mt-1">
+            <p className="mt-1 text-muted">
               {modalType === "wallet"
-                ? "Simulate your crypto investments"
+                ? "Pick a coin and say how much you bought. No real money moves."
                 : modalType === "watchlist"
-                ? "Track your favorite cryptocurrencies"
-                : "Save your favorite prompts"}
+                ? "Pick a coin to keep an eye on."
+                : "Write a question to ask Bit later."}
             </p>
           </div>
 
@@ -364,7 +338,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                   >
                     1
                   </div>
-                  <span className="text-sm font-medium">Select Crypto</span>
+                  <span className="text-sm font-medium">Choose a coin</span>
                 </div>
                 <div
                   className={cn(
@@ -388,7 +362,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                   >
                     2
                   </div>
-                  <span className="text-sm font-medium">Set Amount</span>
+                  <span className="text-sm font-medium">Set the amount</span>
                 </div>
               </div>
             </div>
@@ -401,8 +375,8 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
               {(modalType !== "wallet" || step === 1) && (
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-sm font-semibold text-neutral-700 mb-3">
-                      Search Cryptocurrency
+                    <label className="block text-sm text-muted mb-2">
+                      Search coins
                     </label>
                     <div className="relative">
                       <svg
@@ -420,8 +394,8 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                       </svg>
                       <input
                         type="text"
-                        className="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
-                        placeholder="Search Bitcoin, Ethereum, etc..."
+                        className="w-full pl-10 pr-4 py-3 border border-neutral-300 bg-screen text-cream focus:border-amber outline-none"
+                        placeholder="Bitcoin, ETH, Solana…"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         disabled={loading || cryptoLoading}
@@ -429,74 +403,11 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                     </div>
                   </div>
 
-                  {!searchQuery && popularCryptos.length > 0 && (
-                    <div>
-                      <label className="block text-sm font-semibold text-neutral-700 mb-3">
-                        🔥 Popular Cryptocurrencies
-                      </label>
-                      <div className="grid grid-cols-2 gap-3">
-                        {popularCryptos.slice(0, 6).map((crypto) => (
-                          <button
-                            key={crypto.id}
-                            onClick={() => {
-                              setSelectedCrypto(crypto);
-                              if (modalType === "wallet") {
-                                setStep(2);
-                              }
-                              resetErrors();
-                            }}
-                            disabled={loading}
-                            className={cn(
-                              "p-3 rounded-xl border-2 transition-all hover:shadow-md text-left",
-                              selectedCrypto?.id === crypto.id
-                                ? "border-primary-500 bg-primary-50"
-                                : "border-neutral-200 hover:border-primary-300"
-                            )}
-                          >
-                            <div className="flex items-center space-x-3">
-                              <img
-                                src={crypto.image}
-                                alt={crypto.name}
-                                className="w-8 h-8 rounded-full"
-                                onError={(event) => {
-                                  event.target.src = "/default-crypto-icon.png";
-                                }}
-                              />
-                              <div className="flex-1 min-w-0">
-                                <p className="font-medium text-neutral-900 truncate">
-                                  {crypto.name}
-                                </p>
-                                <p className="text-sm text-neutral-500">
-                                  {crypto.symbol}
-                                </p>
-                              </div>
-                              {crypto.current_price && (
-                                <div className="text-right">
-                                  <p className="text-sm font-semibold text-neutral-900">
-                                    $
-                                    {crypto.current_price.toLocaleString(
-                                      undefined,
-                                      {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits:
-                                          crypto.current_price < 1 ? 6 : 2,
-                                      }
-                                    )}
-                                  </p>
-                                </div>
-                              )}
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   <div>
-                    <label className="block text-sm font-semibold text-neutral-700 mb-3">
+                    <label className="block text-sm text-muted mb-2">
                       {searchQuery
-                        ? `Search Results (${filteredCryptos.length})`
-                        : "All Cryptocurrencies"}
+                        ? `${filteredCryptos.length} found`
+                        : "All coins"}
                     </label>
 
                     {cryptoLoading ? (
@@ -504,7 +415,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                         {Array.from({ length: 5 }).map((_, index) => (
                           <div
                             key={index}
-                            className="animate-pulse p-4 border border-neutral-200 rounded-xl"
+                            className="animate-pulse p-4 border border-neutral-200 "
                           >
                             <div className="flex items-center space-x-3">
                               <div className="w-10 h-10 bg-neutral-200 rounded-full" />
@@ -518,7 +429,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                         ))}
                       </div>
                     ) : (
-                      <div className="max-h-64 overflow-y-auto space-y-2 border border-neutral-200 rounded-xl">
+                      <div className="max-h-64 overflow-y-auto space-y-2 border border-neutral-200 ">
                         {filteredCryptos.map((crypto) => (
                           <button
                             key={crypto.id}
@@ -533,7 +444,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                             className={cn(
                               "w-full p-4 hover:bg-neutral-50 transition-all flex items-center space-x-3",
                               selectedCrypto?.id === crypto.id
-                                ? "bg-primary-50 border-l-4 border-primary-500"
+                                ? "bg-selected shadow-[inset_2px_0_0_#FFB000]"
                                 : ""
                             )}
                           >
@@ -550,21 +461,13 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                                 {crypto.name}
                               </p>
                               <p className="text-sm text-neutral-500">
-                                {crypto.symbol}
+                                {crypto.symbol?.toUpperCase()}
                               </p>
                             </div>
                             {crypto.current_price && (
                               <div className="text-right">
                                 <p className="text-sm font-semibold text-neutral-900">
-                                  $
-                                  {crypto.current_price.toLocaleString(
-                                    undefined,
-                                    {
-                                      minimumFractionDigits: 2,
-                                      maximumFractionDigits:
-                                        crypto.current_price < 1 ? 6 : 2,
-                                    }
-                                  )}
+                                  {formatAUD(crypto.current_price)}
                                 </p>
                                 {typeof crypto.price_change_percentage_24h ===
                                   "number" && (
@@ -596,7 +499,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                     {errorExist &&
                       (errorType === "Crypto already exists in wallet" ||
                         errorType === "Crypto already exists in watchlist") && (
-                        <div className="mt-3 p-3 bg-danger-50 border border-danger-200 rounded-lg text-danger-700 text-sm">
+                        <div className="mt-3 p-3 bg-danger-50 border border-danger-200  text-danger-700 text-sm">
                           {selectedCrypto?.name} is already in your{" "}
                           {errorType.includes("wallet")
                             ? "wallet"
@@ -626,25 +529,17 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                             {selectedCrypto?.name}
                           </h3>
                           <p className="text-sm text-neutral-500">
-                            {selectedCrypto?.symbol}
+                            {selectedCrypto?.symbol?.toUpperCase()}
                           </p>
                         </div>
                       </div>
                       {selectedCrypto?.current_price && (
                         <div className="text-right">
                           <p className="text-sm text-neutral-500">
-                            Current Price
+                            Price now
                           </p>
                           <p className="text-lg font-semibold text-neutral-900">
-                            $
-                            {selectedCrypto.current_price.toLocaleString(
-                              undefined,
-                              {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits:
-                                  selectedCrypto.current_price < 1 ? 6 : 2,
-                              }
-                            )}
+                            {formatAUD(selectedCrypto.current_price)}
                           </p>
                         </div>
                       )}
@@ -653,8 +548,8 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold text-neutral-700 mb-2">
-                        Amount Purchased
+                      <label className="block text-sm text-muted mb-2">
+                        Amount bought
                       </label>
                       <input
                         type="number"
@@ -666,13 +561,13 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                           resetErrors();
                         }}
                         placeholder="e.g. 2.5"
-                        className="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                        className="w-full px-4 py-3 border border-neutral-300 bg-screen text-cream focus:border-amber outline-none"
                         disabled={loading}
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-neutral-700 mb-2">
-                        Purchase Price (AUD)
+                      <label className="block text-sm text-muted mb-2">
+                        Price you paid per coin (AUD)
                       </label>
                       <input
                         type="number"
@@ -684,7 +579,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                           resetErrors();
                         }}
                         placeholder="e.g. 32000"
-                        className="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                        className="w-full px-4 py-3 border border-neutral-300 bg-screen text-cream focus:border-amber outline-none"
                         disabled={loading}
                       />
                     </div>
@@ -692,8 +587,8 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
 
                   {errorExist &&
                     errorType === "Crypto already exists in wallet" && (
-                      <div className="p-3 bg-danger-50 border border-danger-200 rounded-lg text-danger-700 text-sm">
-                        This cryptocurrency is already in your wallet.
+                      <div className="p-3 bg-danger-50 border border-danger-200  text-danger-700 text-sm">
+                        This coin is already in your wallet.
                       </div>
                     )}
 
@@ -713,28 +608,28 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                             d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                           />
                         </svg>
-                        Investment Preview
+                        Preview
                       </h4>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <p className="text-sm text-neutral-600">
-                            Total Investment
+                            Total cost
                           </p>
                           <p className="text-lg font-semibold text-neutral-900">
-                            ${portfolioImpact.investmentAmount.toFixed(2)}
+                            {formatAUD(portfolioImpact.investmentAmount)}
                           </p>
                         </div>
                         <div>
                           <p className="text-sm text-neutral-600">
-                            Current Value
+                            Worth now
                           </p>
                           <p className="text-lg font-semibold text-neutral-900">
-                            ${portfolioImpact.currentValue.toFixed(2)}
+                            {formatAUD(portfolioImpact.currentValue)}
                           </p>
                         </div>
                         <div>
                           <p className="text-sm text-neutral-600">
-                            Unrealized P&L
+                            Gain or loss
                           </p>
                           <p
                             className={cn(
@@ -746,12 +641,12 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                                 : "text-neutral-600"
                             )}
                           >
-                            {portfolioImpact.profitLoss > 0 ? "+" : ""}$
-                            {portfolioImpact.profitLoss.toFixed(2)}
+                            {portfolioImpact.profitLoss > 0 ? "+" : ""}
+                            {formatAUD(portfolioImpact.profitLoss)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm text-neutral-600">Return %</p>
+                          <p className="text-sm text-neutral-600">Gain or loss %</p>
                           <p
                             className={cn(
                               "text-lg font-semibold",
@@ -777,13 +672,13 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
           {modalType === "savedPrompts" && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-neutral-700 mb-2">
-                  Prompt Text
+                <label className="block text-sm text-muted mb-2">
+                  Question
                 </label>
                 <textarea
-                  className="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all resize-none"
+                  className="w-full px-4 py-3 border border-neutral-300 bg-screen text-cream focus:border-amber outline-none resize-none"
                   rows="4"
-                  placeholder="Enter your prompt here..."
+                  placeholder="For example: How is Solana doing this week?"
                   value={savePrompt}
                   onChange={(event) => {
                     setSavePrompt(event.target.value);
@@ -801,7 +696,7 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
 
                 {errorExist &&
                   errorType === "Prompt already exists in saved" && (
-                    <div className="mt-2 p-3 bg-danger-50 border border-danger-200 rounded-lg text-danger-700 text-sm">
+                    <div className="mt-2 p-3 bg-danger-50 border border-danger-200  text-danger-700 text-sm">
                       This prompt already exists in your saved prompts.
                     </div>
                   )}
@@ -856,10 +751,10 @@ const AddModal = ({ closeModal, onSuccess, modalType, userData }) => {
                 : loading
                 ? "Processing..."
                 : modalType === "wallet"
-                ? "Add to Wallet"
+                ? "Add to wallet"
                 : modalType === "watchlist"
-                ? "Add to Watchlist"
-                : "Save Prompt"}
+                ? "Add to your watchlist"
+                : "Save question"}
             </Button>
           </div>
         </div>

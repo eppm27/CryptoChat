@@ -53,7 +53,7 @@ describe("ResetPasswordPage Component", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Reset Your Password")).toBeInTheDocument();
+      expect(screen.getByText("Reset your password")).toBeInTheDocument();
     });
   });
 
@@ -69,17 +69,17 @@ describe("ResetPasswordPage Component", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Reset Your Password")).toBeInTheDocument();
+      expect(screen.getByText("Reset your password")).toBeInTheDocument();
     });
 
-    fireEvent.change(screen.getByLabelText("New Password"), {
+    fireEvent.change(screen.getByLabelText("New password"), {
       target: { value: "password123" },
     });
-    fireEvent.change(screen.getByLabelText("Confirm New Password"), {
+    fireEvent.change(screen.getByLabelText("Confirm new password"), {
       target: { value: "password456" },
     });
 
-    fireEvent.click(screen.getByText("Update Password"));
+    fireEvent.click(screen.getByText("Update password"));
 
     expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
   });
@@ -100,17 +100,17 @@ describe("ResetPasswordPage Component", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Reset Your Password")).toBeInTheDocument();
+      expect(screen.getByText("Reset your password")).toBeInTheDocument();
     });
 
-    fireEvent.change(screen.getByLabelText("New Password"), {
+    fireEvent.change(screen.getByLabelText("New password"), {
       target: { value: "password123" },
     });
-    fireEvent.change(screen.getByLabelText("Confirm New Password"), {
+    fireEvent.change(screen.getByLabelText("Confirm new password"), {
       target: { value: "password123" },
     });
 
-    fireEvent.click(screen.getByText("Update Password"));
+    fireEvent.click(screen.getByText("Update password"));
 
     await waitFor(() => {
       expect(

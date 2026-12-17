@@ -27,7 +27,7 @@ const EditProfile = () => {
   };
 
   useEffect(() => {
-    document.title = "Edit Profile - CryptoChat";
+    document.title = "Edit profile - CryptoChat";
     const loadUserData = async () => {
       try {
         const user = await fetchUserData();
@@ -46,10 +46,10 @@ const EditProfile = () => {
     setUserData((prev) => ({ ...prev, [field]: event.target.value }));
 
   return (
-    <div className="mx-auto max-w-md px-6 pb-16 pt-10">
-      <h1>Edit Profile</h1>
+    <div className="mx-auto max-w-[720px] px-4 pb-16 pt-10 sm:px-6">
+      <h1>Edit profile</h1>
       <p className="mb-8 mt-2 text-muted">Change the name CryptoChat and Bit use for you.</p>
-      <div>
+      <div className="max-w-md">
         <div className="space-y-4">
           {isLoading ? (
             <>
@@ -74,7 +74,7 @@ const EditProfile = () => {
               />
               <div className="flex flex-col gap-2 pt-2 sm:flex-row">
                 <Button className="flex-1" onClick={saveUpdate}>
-                  Save Changes
+                  Save changes
                 </Button>
                 <Button variant="outline" className="flex-1" onClick={() => navigate("/profile")}>
                   Cancel

@@ -154,7 +154,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
           <div className="rounded-2xl border border-neutral-100 bg-white/70 p-4 space-y-4">
             <div className="flex flex-wrap items-center gap-3 justify-between">
               <div>
-                <p className="text-sm text-neutral-500">Spot Price</p>
+                <p className="text-sm text-neutral-500">Price now</p>
                 <p className="text-lg font-semibold text-neutral-900">
                   {rowData.price || "—"}
                 </p>
@@ -184,7 +184,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
               </div>
               {rowData.marketCap && (
                 <div>
-                  <p className="text-sm text-neutral-400">Market Cap</p>
+                  <p className="text-sm text-neutral-400">Market value</p>
                   <p className="font-semibold text-neutral-900">
                     {rowData.marketCap}
                   </p>
@@ -203,7 +203,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
           <div className="rounded-2xl border border-primary-100 bg-primary-50/60 p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm text-primary-600">Current Amount</p>
+                <p className="text-sm text-primary-600">Amount you own</p>
                 <p className="text-lg font-semibold text-neutral-900">
                   {rowData.amount}
                 </p>
@@ -225,11 +225,9 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
         )}
 
         {isSaved && (
-          <div className="rounded-2xl border border-neutral-100 bg-white/70 p-4 space-y-3">
+          <div className="border border-rule p-4 space-y-3">
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">
-                Saved Insight
-              </Badge>
+              <span className="text-sm text-muted">Saved question</span>
               <span className="text-xs text-neutral-400">
                 Keep a note of ideas worth revisiting.
               </span>
@@ -274,7 +272,7 @@ const DeleteModal = ({ closeModal, rowData, modalType, onSuccess }) => {
                 loading={isUpdating}
                 className="flex items-center gap-2"
               >
-                Update Holding
+                Update holding
               </Button>
             )}
             <Button

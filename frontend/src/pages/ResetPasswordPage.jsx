@@ -58,7 +58,7 @@ const ResetPasswordPage = () => {
         <BitMessage
           mood="error"
           title="Error"
-          action={<Button onClick={() => navigate("/forgot")}>Request New Link</Button>}
+          action={<Button onClick={() => navigate("/forgot")}>Request a new link</Button>}
         >
           {message}
         </BitMessage>
@@ -67,7 +67,7 @@ const ResetPasswordPage = () => {
   }
 
   return (
-    <AuthShell title="Reset Your Password" heading="New password">
+    <AuthShell title="Reset your password" heading="New password">
       {message && (
         <p
           role="status"
@@ -80,7 +80,7 @@ const ResetPasswordPage = () => {
         <Input
           type="password"
           id="password"
-          label="New Password"
+          label="New password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -89,14 +89,14 @@ const ResetPasswordPage = () => {
         <Input
           type="password"
           id="confirmPassword"
-          label="Confirm New Password"
+          label="Confirm new password"
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
         <Button type="submit" size="lg" className="w-full" disabled={isLoading || !isValidToken}>
-          {isLoading ? "Updating..." : "Update Password"}
+          {isLoading ? "Updating..." : "Update password"}
         </Button>
       </form>
     </AuthShell>

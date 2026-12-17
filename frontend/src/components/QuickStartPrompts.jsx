@@ -39,7 +39,7 @@ export default function CreateQuickStartPrompts() {
           key={index}
           type="button"
           data-testid="quick-start-prompt"
-          className="px-2 py-1.5 text-left text-bit hover:bg-selected"
+          className="px-2 py-1.5 text-left text-cream hover:bg-selected hover:text-amber"
           onClick={() => promptClicked(prompt)}
         >
           &gt; {prompt}

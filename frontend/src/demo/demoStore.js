@@ -69,14 +69,14 @@ export const demoCryptos = usdSample.map((coin, index) => {
 });
 
 export const demoChats = [
-  { _id: "demo-market", title: "Portfolio check-in", lastMessage: `Bitcoin is trading at $${demoCryptos[0].current_price.toLocaleString("en-AU")} in the sample data.`, updatedAt: new Date().toISOString() },
+  { _id: "demo-market", title: "How is Bitcoin doing?", lastMessage: `Bitcoin is trading at $${demoCryptos[0].current_price.toLocaleString("en-AU")} in the sample data.`, updatedAt: new Date().toISOString() },
 ];
 
 
 export const demoNews = [
-  { _id: "news-1", sentiment_score: 0.32, title: "Bitcoin holds above a key market level", summary: "Digital-asset markets remained active as traders assessed liquidity, risk appetite and upcoming macroeconomic data.", source: "CryptoChat Demo", tickers: ["BTC"], url: "https://www.coindesk.com/", published_at: new Date(Date.now() - 3600000).toISOString() },
-  { _id: "news-2", sentiment_score: 0.41, title: "Ethereum ecosystem activity continues to grow", summary: "Developers and market participants are watching scaling adoption and network usage across the Ethereum ecosystem.", source: "CryptoChat Demo", tickers: ["ETH"], url: "https://ethereum.org/", published_at: new Date(Date.now() - 7200000).toISOString() },
-  { _id: "news-3", sentiment_score: 0.05, title: "Risk management remains central for crypto portfolios", summary: "Diversification, position sizing and volatility awareness remain important considerations for digital-asset investors.", source: "CryptoChat Demo", tickers: ["BTC", "ETH", "SOL"], url: "https://www.investor.gov/", published_at: new Date(Date.now() - 10800000).toISOString() },
+  { _id: "news-1", sentiment_score: 0.32, title: "Bitcoin holds above a key market level", summary: "Digital-asset markets remained active as traders assessed liquidity, risk appetite and upcoming macroeconomic data.", source: "CryptoChat Demo", tickers: ["BTC"], published_at: new Date(Date.now() - 3600000).toISOString() },
+  { _id: "news-2", sentiment_score: 0.41, title: "Ethereum ecosystem activity continues to grow", summary: "Developers and market participants are watching scaling adoption and network usage across the Ethereum ecosystem.", source: "CryptoChat Demo", tickers: ["ETH"], published_at: new Date(Date.now() - 7200000).toISOString() },
+  { _id: "news-3", sentiment_score: 0.05, title: "Risk management remains central for crypto portfolios", summary: "Diversification, position sizing and volatility awareness remain important considerations for digital-asset investors.", source: "CryptoChat Demo", tickers: ["BTC", "ETH", "SOL"], published_at: new Date(Date.now() - 10800000).toISOString() },
 ];
 
 // Chats started in the demo live in memory for the visit, so a new chat keeps its messages

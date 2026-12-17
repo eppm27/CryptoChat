@@ -31,7 +31,7 @@ describe("EditProfile", () => {
     vi.clearAllMocks();
   });
 
-  it("updates user info when Save Changes is clicked", async () => {
+  it("updates user info when Save changes is clicked", async () => {
     fetchUserData.mockResolvedValueOnce({
       firstName: "John",
       lastName: "Doe",
@@ -57,7 +57,7 @@ describe("EditProfile", () => {
     });
 
     // Click Save Changes
-    fireEvent.click(screen.getByText("Save Changes"));
+    fireEvent.click(screen.getByText("Save changes"));
 
     // Wait for the updateUserInfo API call
     await waitFor(() => {

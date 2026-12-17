@@ -57,7 +57,7 @@ describe("ProfilePage", () => {
     await waitFor(() => {
       expect(screen.getByText("John Doe")).toBeInTheDocument();
       expect(screen.getByText("john@example.com")).toBeInTheDocument();
-      expect(screen.getByText("Account Settings")).toBeInTheDocument();
+      expect(screen.getByText("Account")).toBeInTheDocument();
     });
   });
 
@@ -84,10 +84,10 @@ describe("ProfilePage", () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText("Edit Profile")).toBeInTheDocument();
+      expect(screen.getByText("Edit profile")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Edit Profile"));
+    fireEvent.click(screen.getByText("Edit profile"));
 
     expect(mockNavigate).toHaveBeenCalledWith("/editProfile");
   });
@@ -102,11 +102,11 @@ describe("ProfilePage", () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText("Sign Out")).toBeInTheDocument();
+      expect(screen.getByText("Sign out")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Sign Out"));
-    fireEvent.click(screen.getAllByRole("button", { name: "Sign Out" }).at(-1));
+    fireEvent.click(screen.getByText("Sign out"));
+    fireEvent.click(screen.getAllByRole("button", { name: "Sign out" }).at(-1));
 
     await waitFor(() => {
       expect(logoutUser).toHaveBeenCalledTimes(1);
@@ -124,11 +124,11 @@ describe("ProfilePage", () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText("Sign Out")).toBeInTheDocument();
+      expect(screen.getByText("Sign out")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Sign Out"));
-    fireEvent.click(screen.getAllByRole("button", { name: "Sign Out" }).at(-1));
+    fireEvent.click(screen.getByText("Sign out"));
+    fireEvent.click(screen.getAllByRole("button", { name: "Sign out" }).at(-1));
 
     await waitFor(() => {
       expect(logoutUser).toHaveBeenCalledTimes(1);

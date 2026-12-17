@@ -7,7 +7,7 @@ const ink = {
   50: "#0C0D0A", // screen
   100: "#10120D", // panel
   200: "#2E2E24", // rules and dividers
-  300: "#5A5640", // input borders
+  300: "#6E6A52", // borders of anything you can click or type in (3.5:1 on the screen)
   400: "#9A9580", // muted text (6:1 on the screen)
   500: "#9A9580",
   600: "#B5AF97",

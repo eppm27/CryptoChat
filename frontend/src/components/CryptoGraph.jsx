@@ -13,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import { fetchCryptoGraphData } from "../services/cryptoAPI";
-import { formatAUD } from "../utils/currency";
+import { formatAUD, formatAxisAUD } from "../utils/currency";
 import { cn } from "../utils/cn";
 import { CHART, tick, tooltipProps } from "../utils/chartTheme";
 import { BitMessage, Button, Skeleton } from "./ui";
@@ -108,7 +108,7 @@ const CandleTooltip = ({ active, payload }) => {
   const row = (name, value) => (
     <div className="flex justify-between gap-4">
       <span className="text-muted">{name}</span>
-      <span className="font-medium">{formatAUD(value, { cents: true })}</span>
+      <span className="font-medium">{formatAUD(value)}</span>
     </div>
   );
   return (
@@ -198,7 +198,7 @@ const CryptoGraph = ({ cryptoId }) => {
   const yAxis = (
     <YAxis
       domain={["auto", "auto"]}
-      tickFormatter={(value) => formatAUD(value, { compact: true })}
+      tickFormatter={formatAxisAUD}
       tick={tick}
       width={72}
       axisLine={false}
@@ -268,7 +268,7 @@ const CryptoGraph = ({ cryptoId }) => {
         </BitMessage>
       ) : series.length > 0 ? (
         <div>
-          <div className="h-[300px]">
+          <div className="h-[240px] sm:h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               {isCandles ? (
                 <ComposedChart key={`${selectedPeriod}-candles`} data={series} margin={{ top: 5, right: 8, left: 0, bottom: 5 }}>
@@ -292,7 +292,7 @@ const CryptoGraph = ({ cryptoId }) => {
                   <Tooltip
                     {...tooltipProps}
                     labelFormatter={(time) => new Date(time).toLocaleString("en-AU")}
-                    formatter={(value) => [formatAUD(value, { cents: true }), title]}
+                    formatter={(value) => [formatAUD(value), title]}
                   />
                   <Area
                     type="monotone"

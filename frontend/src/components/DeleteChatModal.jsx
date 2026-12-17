@@ -29,7 +29,7 @@ const DeleteChatModal = ({ closeModal, chatId, onSuccess }) => {
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <p className="text-sm text-danger-600 font-semibold">
-              Delete Chat
+              Delete chat
             </p>
             <h2 className="text-2xl font-semibold text-neutral-900">
               Remove conversation?
@@ -59,7 +59,7 @@ const DeleteChatModal = ({ closeModal, chatId, onSuccess }) => {
             loading={isDeleting}
             className="flex items-center gap-2"
           >
-            <Trash2 className="h-4 w-4" /> Delete Chat
+            <Trash2 className="h-4 w-4" /> Delete chat
           </Button>
         </div>
       </Card>

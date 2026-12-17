@@ -102,7 +102,7 @@ const createHyperlinkBox = (inputLinks, type) => {
         href={link}
         target="_blank"
         rel="noopener noreferrer"
-        className="border border-rule px-3 py-1 text-xs text-bit inline-block hover:border-amber hover:text-amber"
+        className="inline-flex min-h-[44px] items-center border border-neutral-300 px-3 text-xs text-cream hover:border-amber hover:text-amber"
       >
         {label}
       </a>

@@ -72,7 +72,7 @@ const RegisterPage = () => {
         <Input
           type="text"
           name="firstName"
-          label="First Name"
+          label="First name"
           placeholder="Satoshi"
           value={formData.firstName}
           onChange={handleChange}
@@ -82,7 +82,7 @@ const RegisterPage = () => {
         <Input
           type="text"
           name="lastName"
-          label="Last Name"
+          label="Last name"
           placeholder="Nakamoto"
           value={formData.lastName}
           onChange={handleChange}
@@ -93,7 +93,7 @@ const RegisterPage = () => {
       <Input
         type="email"
         name="email"
-        label="Email Address"
+        label="Email address"
         placeholder="you@example.com"
         value={formData.email}
         onChange={handleChange}
@@ -116,7 +116,7 @@ const RegisterPage = () => {
         loading={loading}
         className="w-full"
       >
-        Create Account
+        Create account
       </Button>
     </form>
     </AuthShell>
